@@ -50,7 +50,7 @@ export function surface(s,m,x){
  {vec3 rV=reflect(normalize(wP-cameraPosition),normalize(normal*mat3(viewMatrix)));float az=atan(rV.x,rV.z)*7.+(wP.x+wP.z)*.045,rc=floor(az),rh=.10+.55*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05)+wP.y*.004;float bl=smoothstep(rh+.02,rh-.02,el);vec2 rw=fract(vec2(az*7.,el*26.));float ww=step(.3,rw.x)*step(.35,rw.y);reflectedLight.indirectSpecular*=mix(1.35,.34+.16*ww,bl);}`);
  // shop windows: a real room behind the glass. The ray is followed to a counter, the back wall, sides, floor or ceiling
  if(k==='shop')f=f.replace('#include <map_fragment>',`vec3 shE;{vec2 cu=vMapUv*vec2(4.,2.),cc=floor(cu),q=cu-cc;if(q.y>.875){vec4 t=texture2D(map,vMapUv);diffuseColor*=t;shE=t.rgb;}else{
-  vec2 S=vec2(7.3,2.9);vec3 V=normalize(wP-cameraPosition),o=vec3((q.x-.016)/.968*S.x,q.y/.873*S.y,0.),r=vec3(wN.x>0.?-V.z:V.z,V.y,max(abs(V.x),.02));const float D=3.0,M=1.15,CH=.98;float ld=clamp(log2(wD*.16)+.5,0.,6.);
+  vec2 S=vec2(7.3,2.9);vec3 V=normalize(wP-cameraPosition),o=vec3((q.x-.016)/.968*S.x,q.y/.873*S.y,0.),r=abs(wN.z)>.5?vec3(wN.z>0.?V.x:-V.x,V.y,max(abs(V.z),.02)):vec3(wN.x>0.?-V.z:V.z,V.y,max(abs(V.x),.02));const float D=3.0,M=1.15,CH=.98;float ld=clamp(log2(wD*.16)+.5,0.,6.);
   float tx=(r.x>0.?S.x-o.x:o.x)/max(abs(r.x),1e-4),ty=(r.y>0.?S.y-o.y:o.y)/max(abs(r.y),1e-4),tz=D/r.z,t=min(tz,min(tx,ty));vec3 h=o+r*t;vec3 c;
   #define AT(a,b) textureLod(map,(cc+vec2(clamp(a,.02,.98),b))/vec2(4.,2.),ld).rgb
   vec3 wl=textureLod(map,(cc+vec2(.5,.80))/vec2(4.,2.),6.).rgb;
