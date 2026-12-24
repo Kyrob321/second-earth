@@ -103,40 +103,7 @@ def loft(b,st,m,cap=True):
         A_,B_=st[k],st[k+1]; n=len(A_)
         for i in range(n-1): b.q([A_[i],A_[i+1],B_[i+1],B_[i]],m if isinstance(m,str) else m(k,i,n))
     if cap: b.q(st[0][::-1],m if isinstance(m,str) else m(0,-1,0)); b.q(st[-1],m if isinstance(m,str) else m(len(st)-2,-1,0))
-def vehicle(name,LL,wd,body,roof,wheel,wr,cab=False,box=None):
-    """body: (y, bottom, shoulder, top, width factor); roof: (y, z, width factor)"""
-    b=B(); sec=lambda y,zb,zs,zt,f:(lambda w:[(-w*.86,y,zb),(-w,y,zb+.13),(-w*1.0,y,(zb+zs)/2+.05),(-w*.97,y,zs),(-w*.80,y,zt),(0,y,zt+.035),(w*.80,y,zt),(w*.97,y,zs),(w*1.0,y,(zb+zs)/2+.05),(w,y,zb+.13),(w*.86,y,zb),(-w*.86,y,zb)])(wd*f)
-    loft(b,[sec(*q) for q in body],'paint_k'); o=b.obj('body',0,True); s=o.modifiers.new('s','SUBSURF'); s.levels=s.render_levels=1
-    g=B(); gs=lambda y,z,f,zb:(lambda w:[(-w*.90,y,zb),(-w*.74,y,z-.05),(-w*.60,y,z),(w*.60,y,z),(w*.74,y,z-.05),(w*.90,y,zb)])(wd*f)
-    zb=body[len(body)//2][3]-.05
-    if roof:
-        ga=[gs(y,z,f,zb) for y,z,f in roof]; loft(g,ga,'glass'); g=g.obj('glass',0,False); p=B()
-        n=len(roof); r0=[i for i in range(n) if roof[i][1]>max(r[1] for r in roof)-.12]; a,c=r0[0],r0[-1]
-        t=lambda q,dz,dx=0:(q[0]*(1+dx),q[1],q[2]+dz)
-        loft(p,[[t(v,.018,.012) for v in ga[i][1:5]] for i in range(a,c+1)],'paint_k')
-        for s in(1,4): # pillars
-            for i,j in((0,a),(c,n-1)): e=ga[i][0 if s==1 else 5] if i==0 else ga[i][s]; h=ga[j][s] if j==a else ga[j][0 if s==1 else 5]; p.bar(e,h,.045,'paint_k')
-            for i in range(a,c+1)[::max(1,(c-a))] if c-a>1 else []: pass
-            ym=(ga[a][s][1]+ga[c][s][1])/2; xs=ga[a][s][0]; xb=ga[a][0 if s==1 else 5][0]; p.bar((xb*1.01,ym,zb),(xs*1.01,ym,ga[a][s][2]),.05,'iron')
-        g2=[g,p.obj('roof',0,False)]
-    else: g2=[]
-    d=B(); y0,y1=body[0][0],body[-1][0]
-    for s in(-1,1):
-        for y in wheel:
-            x=s*wd; d.cyl((x-(.005 if s>0 else -.0)-(.0),y,wr),wr*1.2,.012,'rubber',22,ax=0) if s>0 else d.cyl((x-.008,y,wr),wr*1.2,.012,'rubber',22,ax=0)
-            x0=x-.20 if s>0 else x-.035; d.cyl((x0,y,wr),wr,.235,'rubber',22,ax=0); xr=x+.036 if s>0 else x-.05; d.cyl((xr,y,wr),wr*.66,.014,'chrome',16,ax=0)
-            for k in range(5): a=k*1.2566; d.bar((xr+(.02 if s>0 else -.004),y,wr),(xr+(.02 if s>0 else -.004),y+math.cos(a)*wr*.6,wr+math.sin(a)*wr*.6),.022,'iron')
-        zt=body[1][2]; d.box(*sorted((s*wd*.92,s*wd*.52))[:1],y0-.03,zt-.17,sorted((s*wd*.92,s*wd*.52))[1],y0+.14,zt,'tail'); zf=body[-2][2]
-        d.box(*sorted((s*wd*.88,s*wd*.50))[:1],y1-.16,zf-.17,sorted((s*wd*.88,s*wd*.50))[1],y1+.02,zf-.04,'head')
-        if roof: d.box(*sorted((s*wd*.98,s*wd*1.17))[:1],roof[-1][0]-.55,zb+.02,sorted((s*wd*.98,s*wd*1.17))[1],roof[-1][0]-.38,zb+.17,'paint_k')
-        for y in(-.35,.62) if not box else (): d.box(*sorted((s*wd*1.0,s*wd*1.018))[:1],y-.09,zt-.10,sorted((s*wd*1.0,s*wd*1.018))[1],y+.09,zt-.065,'chrome')
-    d.box(-wd*.62,y1-.05,body[-1][1]+.05,wd*.62,y1+.03,body[-1][1]+.24,'iron'); d.box(-.26,y0-.045,body[0][1]+.18,.26,y0,body[0][1]+.32,'white_k'); d.box(-wd*.95,y0-.02,body[0][1]-.05,wd*.95,y0+.2,body[0][1]+.07,'iron')
-    if box: d.box(-box[0],box[1],box[3],box[0],box[2],box[4],'white_k'); d.box(-box[0]-.02,box[1]-.02,box[3]-.12,box[0]+.02,box[2]+.02,box[3],'iron')
-    if name=='sedan': pass
-    done([o]+g2+[d.obj('parts')],name)
-vehicle('sedan',4.7,.91,[(-2.34,.34,.72,.86,.86),(-2.22,.26,.80,.98,.95),(-1.5,.22,.84,1.02,1),(-.4,.22,.86,1.0,1),(.9,.22,.84,.98,1),(1.6,.24,.78,.90,.98),(2.2,.28,.68,.76,.92),(2.36,.36,.60,.66,.82)],[(-1.75,1.0,.92),(-1.0,1.40,.97),(-.2,1.45,1),(.35,1.41,1),(1.2,.98,.95)],(-1.42,1.42),.335)
-vehicle('suv',4.8,.97,[(-2.36,.42,.92,1.05,.90),(-2.28,.34,.98,1.12,.97),(-1.5,.30,1.0,1.14,1),(0,.30,1.0,1.14,1),(1.0,.30,.98,1.12,1),(1.7,.32,.94,1.06,.98),(2.24,.36,.86,.96,.94),(2.38,.44,.74,.82,.86)],[(-2.2,1.12,.95),(-1.95,1.70,.95),(-.6,1.76,1),(.3,1.72,1),(1.15,1.12,.96)],(-1.45,1.45),.385)
-vehicle('van',6.4,1.02,[(1.2,.42,1.05,1.3,1),(1.7,.38,1.1,1.34,1),(2.4,.38,1.1,1.32,1),(3.0,.40,1.02,1.18,.97),(3.2,.48,.86,.98,.90)],[(1.2,2.2,1),(1.5,2.24,1),(2.0,2.18,1),(2.75,1.3,.98)],(-2.0,2.3),.40,box=(1.08,-3.3,1.22,.72,3.05))
+exec(open(HERE+'/cars.py').read())
 b=B(); b.box(-.34,-.16,0,.34,.02,.17,'amber_k'); done([b.obj('x',.02)],'cabtop')
 b=B(); b.box(-.6,-.12,0,.6,.12,.05,'iron'); b.box(-.6,-.12,.05,-.05,.12,.17,'red_l'); b.box(.05,-.12,.05,.6,.12,.17,'energy_k'); done([b.obj('x')],'copbar')
 # ---------- e-bike and first-person bars (+y is forward)

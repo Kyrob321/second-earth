@@ -1,26 +1,27 @@
-import * as THREE from 'three';
+import * as THREE from 'three'; import {W,KIND,surface} from './surface.js';
 const L=new THREE.TextureLoader();
 const sign=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};export{sign};
 export const tex=(f,srgb,rep=1)=>{const t=L.load('assets/'+f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
-export const noise=tex('noise.png');
+export const noise=tex('noise.png');W.uN.value=noise;
 // the eclipse: every surface knows where the planet's shadow edge is. x edge z, y softness, z sun allowed anyway (fire phase)
 export const E={uE:{value:new THREE.Vector4(-9999,40,0,0)},uEA:{value:new THREE.Vector3(1,1,1)}};
-export const patch=(m,clip)=>{m.userData.clip=clip;m.onBeforeCompile=s=>{Object.assign(s.uniforms,E);if(clip)s.uniforms.uC=clip;
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uE;uniform vec3 uEA;'+(clip?'uniform vec2 uC;varying vec3 vO;':'')).replace('#include <clipping_planes_fragment>',clip?'float cj=sin(vO.x*1.9+vO.z*1.3)*.5+sin(vO.z*3.1)*.35;if(vO.y<uC.x+cj||vO.y>uC.y+cj)discard;':'')
- .replace('#include <lights_fragment_begin>','vec3 eW=cameraPosition+(-vViewPosition)*mat3(viewMatrix);float eM=smoothstep(uE.x-uE.y,uE.x+uE.y,eW.z+eW.y*.25);\n'+THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=max(eM,uE.z);'))
+let kid=0;const kids={};
+export const patch=(m,clip,x={})=>{KIND.set(m,x);m.userData.clip=clip;m.onBeforeCompile=s=>{Object.assign(s.uniforms,E,x.uniforms);if(clip)s.uniforms.uC=clip;if(x.vert)s.vertexShader=x.vert(s.vertexShader);if(x.frag)s.fragmentShader=x.frag(s.fragmentShader);surface(s,m,x);
+ s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>','float eM=smoothstep(uE.x-uE.y,uE.x+uE.y,wP.z+wP.y*.25);\n'+THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );','getDirectionalLightInfo( directionalLight, directLight );directLight.color*=max(eM,uE.z);'))
  .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nvec3 eA=mix(uEA,vec3(1.),eM);reflectedLight.indirectDiffuse*=eA;reflectedLight.indirectSpecular*=eA;');
- if(clip)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;')};m.customProgramCacheKey=()=>clip?'eclip':'ecl';return m};
-export const clipMat=m=>{const c=m.clone();c.side=THREE.DoubleSide;c.userData={};return patch(c,{value:new THREE.Vector2(0,99)})};
-const std=(o)=>patch(new THREE.MeshStandardMaterial(o)), M={};
-const br=(n,c)=>{const o=std({color:c,map:brick,normalMap:brickN,roughness:.9});M['Brick '+n]=o};
-const brick=tex('brick.jpg',true),brickN=tex('brick_n.jpg'); for(const t of[brick,brickN])t.repeat.set(1/2.2,1/1.8);
-br('red',0xa8593f);br('brown',0x8a6450);br('tan',0xb99a78);br('soot',0x6d5a52);
-const conc=()=>({map:tex('Concrete034_Color.jpg',true),normalMap:tex('Concrete034_NormalGL.jpg'),roughnessMap:tex('Concrete034_Roughness.jpg')});
-export const road=std({map:tex('Asphalt031_Color.jpg',true),normalMap:tex('Asphalt031_NormalGL.jpg'),roughnessMap:tex('Asphalt031_Roughness.jpg'),color:0x74787d,roughness:.62});
-export const walk=std({...conc(),color:0x6f6b64});
-M['Sidewalk']=walk; M['Stone trim']=std({color:0x8c8578,roughness:.85}); M['Painted iron']=std({color:0x1a1c1e,roughness:.5,metalness:.5}); M['Window frame']=std({color:0x3a3a3a,roughness:.6});
-M['Glass dark']=std({color:0x0b1014,roughness:.08,metalness:.4,envMapIntensity:1.6});
-export const lit={}; const em=(n,c,e,i)=>{const m=std({color:c,emissive:e,emissiveIntensity:i,roughness:/Window/.test(n)?.1:.4,metalness:/Window/.test(n)?.4:0,envMapIntensity:1.6});m.userData.base=i;M[n]=m;return m};
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uE;uniform vec3 uEA;'+(clip?'uniform vec2 uC;varying vec3 vO;':'')).replace('#include <clipping_planes_fragment>',clip?'float cj=sin(vO.x*1.9+vO.z*1.3)*.5+sin(vO.z*3.1)*.35;if(vO.y<uC.x+cj||vO.y>uC.y+cj)discard;':'');
+ if(clip)s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvO=position;')};const id=x.vert||x.frag?'x'+(++kid):'';m.customProgramCacheKey=()=>(clip?'eclip':'ecl')+(x.kind||'')+id;return m};
+export const clipMat=m=>{const c=m.clone();c.side=THREE.DoubleSide;c.userData={};return patch(c,{value:new THREE.Vector2(0,99)},KIND.get(m)||{})};
+const std=(o,kind,maps)=>patch(new THREE.MeshStandardMaterial(o),null,{kind,maps}), M={};
+// scanned materials, Poly Haven (CC0). size = metres covered by the photo
+const ph=(k,size)=>{const t=[tex(`ph/${k}_diff.jpg`,true),tex(`ph/${k}_nor.jpg`),tex(`ph/${k}_arm.jpg`)];if(size)for(const q of t)q.repeat.set(1/size,1/size);return t};
+const scan=(k,size,o,kind='wall')=>{const[a,b,c]=ph(k,size);return std({map:a,normalMap:b,roughnessMap:c,aoMap:c,roughness:1,...o},kind)};
+M['Brick red']=scan('red_brick',1.4,{color:0xe0c4ba});M['Brick brown']=scan('factory_brick',1.5,{color:0xc9b0a2});M['Brick tan']=scan('brick_wall_003',4,{color:0xf2e6d6});M['Brick soot']=scan('brick_wall_10',1.9,{color:0xffece2});
+export const road=std({color:0xd4d6da,roughness:1},'road',ph('asphalt_02'));
+export const walk=std({color:0xb9b6b0,roughness:1},'walk',ph('concrete_pavement'));
+M['Sidewalk']=walk; M['Stone trim']=scan('concrete_wall_008',2.7,{color:0xc9c2b6}); M['Painted iron']=std({color:0x1f2123,roughness:.5,metalness:.5},'metal'); M['Window frame']=std({color:0x3a3a3a,roughness:.6});
+M['Glass dark']=std({color:0x0b1014,roughness:.05,metalness:.4,envMapIntensity:1.7},'glass');
+export const lit={}; const em=(n,c,e,i)=>{const m=std({color:c,emissive:e,emissiveIntensity:i,roughness:/Window/.test(n)?.1:.4,metalness:/Window/.test(n)?.4:0,envMapIntensity:1.6},/Window/.test(n)?'win':undefined);m.userData.base=i;M[n]=m;return m};
 lit.w1=em('Window warm',0x0d1115,0xffa04e,1.5);lit.w2=em('Window dim',0x0c1013,0xff8a34,.55);lit.w3=em('Window TV',0x0a1015,0x74a8ff,.75);
 lit.shop=em('Shop light',0x20160c,0xffb469,.75);lit.lamp=em('Lamp head',0xffe0b0,0xffbd78,14);
 // eight shops: a sign and a window each, drawn into one atlas (4 x 2 cells)
@@ -36,19 +37,26 @@ export const shopTex=(()=>{const c=document.createElement('canvas');c.width=c.he
   if(i%2){g.fillStyle='#e8242e';g.font='700 46px Helvetica';g.textAlign='left';g.strokeStyle='#e8242e';g.lineWidth=5;g.strokeRect(330,255,150,64);g.fillText('OPEN',340,290)}
   g.fillStyle='#fff2';g.beginPath();g.moveTo(60,1024);g.lineTo(280,128);g.lineTo(380,128);g.lineTo(160,1024);g.fill();g.restore()});
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
-export const shopMat=patch(new THREE.MeshStandardMaterial({map:shopTex,emissive:0xffffff,emissiveMap:shopTex,emissiveIntensity:.4,roughness:.25,metalness:0}));
+export const shopMat=patch(new THREE.MeshStandardMaterial({map:shopTex,emissive:0xffffff,emissiveMap:shopTex,emissiveIntensity:.4,roughness:.25,metalness:0}),null,{kind:'shop'});
 lit.shop.emissiveMap=null;
-em('Tail light',0x300000,0xff1408,5);em('Head light',0xffffff,0xfff0d0,7);em('Signal red',0x300000,0xff1a08,6);em('Beacon',0x300000,0xff1a08,5);em('Neon',0x300000,0xff3018,4);em('Reflector',0x400402,0x000000,0);
+lit.tail=em('Tail light',0x380404,0xff1408,4);lit.head=em('Head light',0xdfe4ea,0xfff0d0,5.5);em('Signal red',0x300000,0xff1a08,6);em('Beacon',0x300000,0xff1a08,5);em('Neon',0x300000,0xff3018,4);em('Reflector',0x400402,0x000000,0);
 em('K sign_g',0x0a3018,0x2cff7a,3.2);
-M['K paint']=std({color:0xffffff,roughness:.28,metalness:.25,envMapIntensity:1.5});M['K cloth']=std({color:0xffffff,roughness:.95});
+M['K paint']=std({color:0xffffff,roughness:.27,metalness:.10,envMapIntensity:1.7},'paint');M['K cloth']=std({color:0xffffff,roughness:.95});
 M['Tyre']=std({color:0x121212,roughness:.9});M['Chrome']=std({color:0x777777,roughness:.35,metalness:.9});M['Tank wood']=std({color:0x4a3527,roughness:.9});M['Signal case']=std({color:0x8a6a10,roughness:.6});M['Bag black']=std({color:0x101012,roughness:.4});
 M['Car blu']=std({color:0x1c3a66,roughness:.5});M['Civ skin']=std({color:0xb07c5c,roughness:.7});M['Civ jean']=std({color:0x2a3547,roughness:.95});M['Civ hair']=std({color:0x1c140e,roughness:.9});M['Civ coat1']=std({color:0x333943});M['Civ coat2']=std({color:0x7a3526,roughness:.8});M['Civ coat3']=std({color:0x67625a});
 
 const kk={lime:[0xb9ad98,.85],cream:[0xd8cfba,.7],shipd:[0x3a4148,.45,.5],spire:[0xa9b0b4,.3,.8],copper:[0x4f8a78,.7],gold:[0xd9a62e,.3,.7],bike:[0x1763d6,.4],red:[0xc22a22,.6],umb:[0xf2c21a,.7],umb2:[0x1a4fb0,.7],shed:[0x1f5a3a,.7],ply:[0x9c7a4e,.9],white:[0xe6e6e2,.5],suit:[0xeef0ee,.45,.1],armor:[0x1a1522,.35,.6]};
-for(const k in kk)M['K '+k]=std({color:kk[k][0],roughness:kk[k][1],metalness:kk[k][2]||0});M['K lime'].map=tex('Concrete034_Color.jpg',true);M['K lime'].map.repeat.set(.25,.25);M['K lime'].color.set(0xe2d3b6);
+for(const k in kk)M['K '+k]=std({color:kk[k][0],roughness:kk[k][1],metalness:kk[k][2]||0});M['K lime']=scan('concrete_wall_008',2.7,{color:0xffeccb},'ashlar');M['K cream']=scan('concrete_wall_008',2.7,{color:0xfff6e4});for(const k of['shipd','white','bike','red','shed'])patch(M['K '+k],null,{kind:'paint'});for(const k of['copper','spire','ply'])patch(M['K '+k],null,{kind:'metal'});
 M['K glassw']=std({color:0x31414c,roughness:.06,metalness:.85,envMapIntensity:1.5});M['K glassb']=std({color:0x203444,roughness:.05,metalness:.9,envMapIntensity:1.5});
 M['K ship']=std({color:0xc9d0d4,roughness:.38,metalness:.35,map:sign(512,512,(g,w,h)=>{g.fillStyle='#e8eaea';g.fillRect(0,0,w,h);let s=5;const R=()=>(s=s*16807%2147483647)/2147483647;g.strokeStyle='#8a9296';g.lineWidth=2;for(let i=0;i<60;i++){const x=(R()*16|0)*32,y=(R()*16|0)*32;g.fillStyle=`rgba(90,100,106,${R()*.16})`;g.fillRect(x,y,32+(R()*3|0)*32,32+(R()*2|0)*32);g.strokeRect(x,y,64,64)}})});
 lit.glow=em('K glow',0x103038,0x5fe0ff,5);em('K bay',0x9aa4a8,0xbfe6ee,.55);em('K energy',0x0a3030,0x35f0ff,5);em('K evil',0x300020,0xff2f9a,7);em('K clock',0xf4ecd2,0xfff0c4,.5);em('K amber',0x553300,0xffb020,3);
 M['K cape']=patch(new THREE.MeshStandardMaterial({color:0x0e8f96,roughness:.8,side:THREE.DoubleSide}));
 M['K sign_y']=std({color:0x222222,emissive:0xf2c21a,emissiveIntensity:1.1});M['K hazard']=std({map:sign(256,64,(g,w,h)=>{g.fillStyle='#e8e4da';g.fillRect(0,0,w,h);g.fillStyle='#d8481a';for(let x=-64;x<w;x+=64){g.beginPath();g.moveTo(x,h);g.lineTo(x+32,h);g.lineTo(x+64,0);g.lineTo(x+32,0);g.fill()}}),roughness:.6});
-export const mats=M; for(const n of['Civ skin','Civ jean'])M[n].color.set(0xffffff); export const get=n=>M[n]||(console.warn('no material',n),M[n]=std({color:0x888888}));
+// a leafy twig card, four kinds, and bark. Both sway with the wind, more the higher they are
+const SW=`float wh=max(position.y-1.2,0.);vec2 wo=instanceMatrix[3].xz;transformed.xz+=vec2(sin(uT*1.25+wo.x)+.45*sin(uT*2.7+wo.y+position.x*1.7),cos(uT*1.05+wo.y)+.4*sin(uT*2.3+position.z*1.9))*wh*.016;`,wind=x=>s=>s.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>','#include <begin_vertex>\n'+SW+x);
+const twig=sign(1024,1024,(g)=>{let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;const H=[[44,62,42],[33,70,40],[64,45,30],[24,68,34]];for(let k=0;k<4;k++){const X=k%2*512+256,Y=(k>>1)*512+256;for(let i=0;i<120;i++){const a=R()*6.28,r=Math.sqrt(R())*205,x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r,[h,sa,l]=H[k];g.save();g.translate(x,y);g.rotate(R()*6.28);g.fillStyle=`hsl(${h+R()*22-11} ${sa}% ${l*(.55+R()*.75)}%)`;g.beginPath();g.ellipse(0,0,24+R()*12,9+R()*5,0,0,7);g.fill();g.strokeStyle='#0003';g.lineWidth=1.5;g.beginPath();g.moveTo(-24,0);g.lineTo(24,0);g.stroke();g.restore()}}});
+M['K leafy']=patch(new THREE.MeshStandardMaterial({map:twig,alphaTest:.42,side:THREE.DoubleSide,roughness:.75}),null,{uniforms:{uT:W.uT},vert:wind('transformed+=normal*sin(uT*5.+position.x*7.+position.y*5.)*.022;'),frag:s=>s.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(mix(normal,(viewMatrix*vec4(.1,1.,-.25,0.)).xyz,.62));')});
+M['K bark']=patch(new THREE.MeshStandardMaterial({color:0x4b4037,roughness:.95}),null,{kind:'metal',uniforms:{uT:W.uT},vert:wind('')});
+const flat=t=>{t.flipY=false;return t};M['K van']=std({roughness:.45,map:flat(sign(1024,512,(g,w,h)=>{g.fillStyle='#e9e9e4';g.fillRect(0,0,w,h);g.fillStyle='#1c5b46';g.fillRect(0,330,w,70);g.fillStyle='#e0a021';g.fillRect(0,400,w,16);g.fillStyle='#1c5b46';g.font='800 118px Helvetica,Arial';g.textAlign='center';g.fillText('HUDSON MOVING',w/2,200,w-90);g.font='600 46px Helvetica,Arial';g.fillText('& STORAGE   ·   NEW YORK CITY',w/2,275,w-120);g.fillStyle='#fff';g.fillText('We carry the heavy stuff',w/2,381)}))},'paint');
+export const grass=std({color:0xffffff,roughness:1},'grass');
+export const mats=M;  export const get=n=>M[n]||(console.warn('no material',n),M[n]=std({color:0x888888}));

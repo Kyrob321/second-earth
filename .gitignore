@@ -1,3 +1,5 @@
 refs/
 *.blend1
 renders/*.exr
+textures/polyhaven/
+blender/out/

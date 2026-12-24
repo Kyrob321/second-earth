@@ -27,9 +27,13 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 ## How it is made
 - `blender/kit.py` and `blender/nyc.py` build every model and export `game/assets/kit.glb`. `blender/earth_maps.py` and `blender/game_maps.py` make the planet, brick and noise textures.
 - `game/src/`: `layout` (the plan of a run), `world` (city), `sky` (planet and eclipse), `space` (the collision behind the menus), `fx` (fire, dust, falling buildings), `heroes`, `events` (what happens next, rifts, birds), `people`, `audio` (all synthesised), `ui`, `main` (player, clock, light, endings).
+- The look: `surface` (scanned materials, dirt, puddles, ripples and wet reflections, ground mist, rooms behind the shop windows), `weather` (rain, splashes, leaves, embers), `post` (contact shadows, glow, AgX film colour, light motion blur).
+- `blender/cars.py` shapes the cars. `blender/people.py` makes the eight people with the MPFB add-on, and `tools/pack_people.py` packs them. `tools/get_textures.py` downloads the Poly Haven scans and makes the smaller copies the game uses.
+- `tools/shot.swift` takes pictures and timings without opening a browser (`swiftc -O tools/shot.swift -o /tmp/shot`).
 - `tools/bot.js` plays the real game for balance checks: paste it in the console on a `?cam=start` page and run `__bot(0.8)`.
 
 ## Credits
 - three.js r187, MIT.
-- Asphalt031 and Concrete034 textures, ambientCG, CC0.
+- Poly Haven scans, CC0: red_brick, factory_brick, brick_wall_003, brick_wall_10, concrete_wall_008, asphalt_02, concrete_pavement.
+- People made with MPFB / MakeHuman and its asset packs, CC0.
 - Everything else was made for this project. Inspired by the Avengers: Doomsday trailer; no footage, characters or art from it is included.
