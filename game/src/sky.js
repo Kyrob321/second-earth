@@ -40,7 +40,7 @@ export class Sky{constructor(scene){const pk=tex('earth_pack.jpg'),day=tex('eart
   const f=k[5];
   // how far the disc has slid over the sun, in degrees: <0 clear, >1 fully hidden
   this.over=(ra-Math.acos(THREE.MathUtils.clamp(c.dot(SV),-1,1)))*57.3;const nt=sm(this.over,-1.3,.9);this.dark=nt;u.day.value=1-nt;u.ring.value=nt*(1-sm(p,.52,.66));
-  const w=this.warm||0;u.top.value.setRGB(L(L(.075,.10,w),L(.010,.014,f),nt),L(L(.21,.20,w),L(.012,.006,f),nt),L(L(.52,.44,w),L(.022,.006,f),nt));u.haze.value.setRGB(L(L(.50,.74,w),L(.115,.075,f),nt),L(L(.56,.52,w),L(.070,.020,f),nt),L(L(.60,.36,w),L(.060,.007,f),nt));
+  const w=this.warm||0;u.top.value.setRGB(L(L(.075,.10,w),L(.010,.012,f),nt),L(L(.21,.20,w),L(.012,.015,f),nt),L(L(.52,.44,w),L(.022,.030,f),nt));u.haze.value.setRGB(L(L(.50,.74,w),L(.115,.066,f),nt),L(L(.56,.52,w),L(.070,.036,f),nt),L(L(.60,.36,w),L(.060,.034,f),nt));
   let n=0;const low=el-ra,v=new THREE.Vector3();if(p>.28)for(const q of this.P){const g=sm(p,.28+q.k*.35,.5+q.k*.4);if(g<=0)continue;const sp=L(.10,.42,sm(p,.4,.85)),a=az+q.a*sp*1.6,hump=Math.exp(-Math.pow((a-az)/(sp*1.05),2)),edge=Math.max(-.02,low+Math.max(0,1-Math.cos((a-az)*1.1))*1.1),e2=edge-.05+q.t*(.05+.40*hump*sm(p,.4,.9))*q.h;v.set(Math.sin(a)*Math.cos(e2),Math.sin(e2),-Math.cos(a)*Math.cos(e2));
    const D=2600,s=q.r*g*L(.34,1.25,sm(p,.4,.85))*(1-.35*q.t)*(.30+.85*hump);this.puffs.put(n++,v.x*D+cam.position.x,v.y*D,v.z*D+cam.position.z,s,q.q,.80+.22*hump,1)}this.puffs.end(n,t*.05)}}
 // burning, noise-displaced balls. used for the sky fire (large) and for street explosions and smoke (small)
