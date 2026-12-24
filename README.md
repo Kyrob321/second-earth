@@ -2,7 +2,7 @@
 
 ![Contact sheet](docs/contact-sheet.jpg)
 
-A first-person browser game. You are an ordinary person on your way home when another Earth starts to hit ours. You have 3:30 to reach the public shelter by the river.
+A first-person browser game. You are an ordinary person in Midtown Manhattan when another Earth starts to hit ours. A rescue ship is waiting in Madison Square Park, sixteen blocks downtown. You have seven minutes, and no two runs are the same.
 
 **Play:** double-click `Play Second Earth.command`. Needs a keyboard and mouse.
 
@@ -12,21 +12,24 @@ A first-person browser game. You are an ordinary person on your way home when an
 | W A S D | Walk |
 | Shift | Run (uses breath) |
 | Space | Jump |
-| M | Phone map with blocked streets |
-| Esc | Pause and help |
+| E | Use a bike, food cart or subway. Hold it to free someone. |
+| M | Phone map with your route and closed streets |
+| Esc | Pause and How to play |
 
-The first play teaches the controls before the clock starts. How to play is on the title and pause screens.
+The first play teaches the controls before the clock starts, and each new thing explains itself the first time you meet it. How to play is on the title and pause screens.
+
+## What changes every run
+Where you start, where the ship is, which streets are closed, which buildings fall, the shops and traffic, bikes and their battery, food carts, subway entrances, trapped strangers, rifts, when the heroes arrive and how they fight, how you are saved, when gravity slips, and who texts you. Add `?seed=8` to the address to replay one city. Dangers during the run are still random.
 
 ## Recording
-`?hud=0` hides the interface. `?cam=start|mid|hero|people|plaza|shelter|back` shows a fixed shot.
+`?hud=0` hides the interface. `?cam=hero|start|front|total|mid|late|park|people|back|high` shows a fixed shot.
 
 ## How it is made
-- `blender/kit.py` builds the street models and exports `game/assets/kit.glb`. `blender/earth_maps.py` and `blender/game_maps.py` make the planet, brick and noise textures.
-- `blender/scene.py` renders the look frames in `renders/`.
-- `game/src/`: `layout` (street plan, blocked streets), `world`, `sky` (planet and collision), `fx`, `people`, `audio` (all synthesised), `main` (player, clock, tutorial, endings).
-- `tools/bot.js` plays the real game for balance checks. Serve it and load it from the console, then run `__botMany(0.55, 8)`.
+- `blender/kit.py` and `blender/nyc.py` build every model and export `game/assets/kit.glb`. `blender/earth_maps.py` and `blender/game_maps.py` make the planet, brick and noise textures.
+- `game/src/`: `layout` (the plan of a run), `world` (city), `sky` (planet and eclipse), `space` (the collision behind the menus), `fx` (fire, dust, falling buildings), `heroes`, `events` (what happens next, rifts, birds), `people`, `audio` (all synthesised), `ui`, `main` (player, clock, light, endings).
+- `tools/bot.js` plays the real game for balance checks: paste it in the console on a `?cam=start` page and run `__bot(0.8)`.
 
 ## Credits
 - three.js r187, MIT.
 - Asphalt031 and Concrete034 textures, ambientCG, CC0.
-- Everything else was made for this project. Inspired by the Avengers: Doomsday trailer; no footage or art from it is included.
+- Everything else was made for this project. Inspired by the Avengers: Doomsday trailer; no footage, characters or art from it is included.

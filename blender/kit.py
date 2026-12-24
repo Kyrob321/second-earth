@@ -4,7 +4,7 @@ import sys, os
 HERE=os.path.dirname(os.path.abspath(__file__)); src=open(HERE+'/scene.py').read()
 sys.argv=['x','--','1']; __file__=HERE+'/scene.py'
 exec(src[:src.index('# ---------- street\n')]) # reuse the same builders as the look frames
-for n in('paint','cloth','hull','sign_g','sign_y','hazard'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
+for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
 KIT=[]
 def done(objs,name,shift=(0,0,0)):
     objs=[o for o in objs if o.type=='MESH']; bpy.ops.object.select_all(action='DESELECT')
@@ -16,19 +16,20 @@ def done(objs,name,shift=(0,0,0)):
 new=lambda f:(lambda b:(f(),[o for o in bpy.data.objects if o not in b])[1])(set(bpy.data.objects))
 # buildings: front face on x=0 looking +x, 8 m wide along y, 14 m deep
 SH=(RX+WK,0,0)
+def sides(fl,m): # windows on the end walls, seen at corners
+    b=B()
+    for s,y in((-1,-.03),(1,8.03)):
+        for f in range(fl):
+            for i in range(4):
+                x=-RX-WK-14+1.3+i*3.3; z=4.2+f*3.3+.7; p=[(x,y,z),(x+1.05,y,z),(x+1.05,y,z+1.75),(x,y,z+1.75)]; b.q(p if s<0 else p[::-1],pick()); b.box(x-.1,min(y,y+s*.09),z-.14,x+1.15,max(y,y+s*.09),z,'stone'); b.box(x,min(y,y+s*.04),z+.84,x+1.05,max(y,y+s*.04),z+.90,'frame')
+    return b
 for i,(fl,m,sh) in enumerate(((4,'red',1),(5,'brown',0),(4,'tan',1),(5,'dark',1),(6,'red',0),(5,'tan',0))):
-    R.seed(40+i); done([walkup(-1,0,8.0,fl,m,sh)],f'bld{i}',SH)
+    R.seed(40+i); done([walkup(-1,0,8.0,fl,m,sh),sides(fl,m).obj('sd')],f'bld{i}',(0,0,0) if 0 else SH)
     R.seed(40+i); g=4.2; H=g+fl*3.3+1.1; b=B(); b.box(-14,0,0,0,8,H,m) # far version: flat, windows as quads in the same places
     for f in range(fl):
         z=g+f*3.3+.55
         for k in range(3): a=k*8/3+(8/3-1.05)/2; b.q([(.03,a,z),(.03,a+1.05,z),(.03,a+1.05,z+1.85),(.03,a,z+1.85)],pick())
     b.box(-.2,0,H-.65,.45,8,H,'stone'); b.q([(.03,.3,.5),(.03,7.7,.5),(.03,7.7,3.4),(.03,.3,3.4)],'shop' if sh else 'glass'); done([b.obj('lo')],f'bld{i}_lo')
-car_o=new(lambda:car(0,0,0,'car_wht',True)); 
-for o in car_o:
-    o.data.materials.clear() if 0 else None
-    for i,mm in enumerate(o.data.materials):
-        if mm==M['car_wht']: o.data.materials[i]=M['paint_k']
-done(car_o,'car')
 b=B(); b.cyl((0,0,0),.13,.9,'iron',8,.09); b.cyl((0,0,.9),.075,6.6,'iron',8,.05); b.bar((0,0,7.4),(1.9,0,7.8),.04,'iron'); b.box(1.8,-.16,7.72,2.5,.16,7.88,'iron'); b.box(1.85,-.12,7.69,2.45,.12,7.72,'lamp'); done([b.obj('x')],'lamp')
 b=B(); b.cyl((0,0,0),.11,6.4,'iron',8); b.bar((0,0,6.3),(4.8,0,6.7),.06,'iron')
 for x in(2.4,4.6): b.box(x-.17,-.17,5.4,x+.17,.17,6.5,'yel'); [b.cyl((x,-.19,z),.12,.03,'stop' if z>6 else 'glass',10,ax=1) for z in(6.2,5.9,5.6)]
@@ -84,6 +85,7 @@ done([blob([(0,0,.03,.045,.05),(0,0,-.03,.062,.065),(0,0,-.15,.052,.056),(0,0,-.
 done([blob([(0,0,.02,.044,.046),(0,0,-.12,.042,.044),(0,.01,-.235,.034,.036),(0,.012,-.26,.026,.032),(0,.02,-.32,.022,.042),(0,.025,-.395,.014,.026)],[c,c,c,'skin','skin'],'f')],'p_farm')
 done([blob([(0,0,.06,.085,.095),(0,0,-.05,.088,.095),(0,0,-.22,.072,.078),(0,0,-.42,.056,.060)],['jean']*3,'th')],'p_thigh')
 done([blob([(0,0,.02,.056,.060),(0,-.012,-.12,.056,.064),(0,-.005,-.30,.042,.046),(0,0,-.38,.044,.05)],['jean']*3,'sh'),(lambda q:q)(blob([(0,.05,-.445,.045,.13),(0,.05,-.42,.05,.14),(0,.03,-.38,.045,.10),(0,0,-.35,.04,.05)],['rubber']*3,'ft'))],'p_shin')
+exec(open(HERE+'/nyc.py').read())
 bpy.ops.object.select_all(action='DESELECT')
 for o in KIT: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=ROOT+'/game/assets/kit.glb',use_selection=True,export_format='GLB',export_yup=True,export_apply=True,export_animations=False)

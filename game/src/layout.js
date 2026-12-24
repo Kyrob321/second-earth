@@ -1,33 +1,40 @@
-// City plan. x = east, z = south, so north (toward the river and the other Earth) is -z.
-export const PITCH=48.4, BLOCK=64, ROW=84.4, HALF=6, FRONT=10.2, AVES=4, ROWS=5;
-export const AX=a=>(a-1)*PITCH, ZS=r=>-r*ROW, NORTH=ZS(ROWS-1)-BLOCK; // NORTH: last building line
-export const SHELTER={x:72.6,z:NORTH-27};
-export const RIVER=NORTH-44;
-// blocked streets. 'open' ones look clear until you get close.
-export const BLOCKS=[
- {a:1,r:1,kind:'meteor',z:ZS(1)-34,hidden:true,say:'Something hit the street ahead. Go around.'},
- {a:3,r:1,kind:'bus',z:ZS(1)-30},
- {a:2,r:2,kind:'bus',z:ZS(2)-26},
- {a:3,r:2,kind:'police',z:ZS(2)-20},
- {a:0,r:3,kind:'collapse',z:ZS(3)-30,hidden:true,say:'That building is coming down. Turn back.'},
- {a:1,r:3,kind:'meteor',z:ZS(3)-32,hidden:true,say:'The road is gone. Try another avenue.'},
- {a:2,r:4,kind:'meteor',z:ZS(4)-30,hidden:true,say:'Blocked again. One more avenue over.'}];
-export const START={x:1.2,z:-5};
-export const inRow=z=>Math.floor(-z/ROW);
-export const aveOf=x=>Math.max(0,Math.min(AVES-1,Math.round(x/PITCH)+1));
-// route finder over avenue segments and cross streets, avoiding blocks passed in
+// Midtown, facing downtown. x = west, -z = south (toward the park, the ship and the other Earth).
+export const PITCH=48.4, BLOCK=64, ROW=84.4, HALF=6, FRONT=10.2, AVES=5, ROWS=16;
+export const AX=a=>(a-2)*PITCH, ZS=r=>-r*ROW, NORTH=ZS(ROWS-1)-BLOCK; // NORTH: last building line before the park
+export const AVN=['Madison Av','5 Av','Broadway','6 Av','7 Av'], STN=c=>`W ${42-c} St`; // c = crossing after row c-1
+export const crossZ=c=>-(c-1)*ROW-BLOCK-10.2;
+// ---- every run has its own seed; the whole plan comes from it
+const q=new URLSearchParams(location.search).get('seed');
+export const SEED=q?(+q||1):1+Math.floor(Math.random()*2147480000);
+let s=SEED%2147483646+1; for(let i=0;i<9;i++)s=s*48271%2147483647;
+export const rnd=()=>(s=s*48271%2147483647)/2147483647, rr=(a,b)=>a+rnd()*(b-a), pick=a=>a[(rnd()*a.length)|0];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=(rnd()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+export const ESB={a:1,r:8};
+export const SHIP={x:AX(1+((rnd()*3)|0))+rr(-8,8),z:NORTH-74}, GATE={x:SHIP.x,z:SHIP.z+27};
+export const START={a:(rnd()*AVES)|0}; START.x=AX(START.a)+1.2; START.z=-5;
+// street furniture you can use. t in metres down the block
+const slots=[];for(let r=0;r<ROWS;r++)for(let a=0;a<AVES;a++)slots.push({a,r,z:ZS(r)-rr(16,50)});
+const take=(n,f=()=>true)=>{const o=[];for(let i=0;i<slots.length&&o.length<n;i++)if(f(slots[i])){o.push(slots[i]);slots.splice(i--,1)}return o};shuffle(slots);
+export const RUN={
+ blocks:take(5+(rnd()*3|0),o=>o.r>0&&o.r<ROWS-1).map((o,i)=>({...o,kind:pick(['bus','police','bus','crane'])})),
+ bikes:[...take(1,o=>o.r<2&&Math.abs(o.a-START.a)<2),...take(9,o=>o.r>1)].map(o=>({...o,side:rnd()<.5?-1:1,charge:rr(.35,1)})),
+ carts:take(8,o=>o.r>0).map(o=>({...o,side:rnd()<.5?-1:1})),
+ help:take(8,o=>o.r>0&&o.r<ROWS-1).map(o=>({...o,x:AX(o.a)+rr(-3,3),gift:pick(['breath','bike','follow','follow'])})),
+ rifts:take(6,o=>o.r>1&&o.r<ROWS-2).map(o=>({...o,x:AX(o.a)+rr(-2,2),to:{a:(rnd()*AVES)|0,c:Math.max(1,Math.min(ROWS-1,o.r+1+(rnd()<.78?1+(rnd()*2|0):-2)))}})),
+ subs:take(3,o=>o.r>0&&o.r<ROWS-3).map(o=>({...o,side:rnd()<.5?-1:1})),
+ story:pick(['mom','other','other','sister']), fight:pick(['beams','slams','both']), save:pick(['carry','carry','shield']),
+ warm:rnd(), heroAt:rr(.17,.3), gravAt:[rr(.42,.55),rr(.68,.85)]};
+export const inRow=z=>Math.floor(-z/ROW), aveOf=x=>Math.max(0,Math.min(AVES-1,Math.round(x/PITCH)+2));
+// route finder over avenue segments and cross streets, avoiding the closed ones passed in
 export function route(x,z,shut){
-  if(z<NORTH-3)return{pts:[{x:SHELTER.x,z:SHELTER.z}],len:Math.hypot(x-SHELTER.x,z-SHELTER.z)};
-  const a0=aveOf(x), node=(a,c)=>a+c*AVES, N=AVES*(ROWS+1), cz=c=>ZS(c)-BLOCK-10.2; // c = cross street north of row c; c=-1 is the start line
-  const r=Math.max(0,Math.min(ROWS-1,inRow(z))), inCross=(-z)%ROW>BLOCK-2;
-  const dist=Array(N).fill(1e9),prev=Array(N).fill(-1),done=new Set();
-  const blocked=(a,row)=>shut.find(b=>b.a===a&&b.r===row);
-  const put=(n,d,p)=>{if(d<dist[n]){dist[n]=d;prev[n]=p}};
-  const cost=(a,c)=>Math.abs(AX(a)-x)+Math.abs(cz(c-1)-z);
-  if(inCross) put(node(a0,r+1),cost(a0,r+1),-1);
-  else{const b=blocked(a0,r); if(!b||b.z>z) put(node(a0,r+1),cost(a0,r+1),-1); if(!b||b.z<z) put(node(a0,r),cost(a0,r),-1)}
-  for(;;){let u=-1;for(let i=0;i<N;i++)if(!done.has(i)&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i; if(u<0)break; done.add(u);
-    const a=u%AVES,c=(u/AVES)|0; if(a>0&&c>0)put(u-1,dist[u]+PITCH,u); if(a<AVES-1&&c>0)put(u+1,dist[u]+PITCH,u);
-    if(c<ROWS&&!blocked(a,c))put(u+AVES,dist[u]+ROW,u); if(c>0&&!blocked(a,c-1))put(u-AVES,dist[u]+ROW,u)}
-  let best=-1,bd=1e9; for(let a=0;a<AVES;a++){const n=node(a,ROWS),d=dist[n]+Math.abs(AX(a)-SHELTER.x)+17; if(d<bd){bd=d;best=n}}
-  if(best<0)return{pts:[],len:1e9}; const pts=[{x:SHELTER.x,z:SHELTER.z}]; for(let n=best;n>=0;n=prev[n])pts.unshift({x:AX(n%AVES),z:cz(((n/AVES)|0)-1)}); return{pts,len:bd}}
+  if(z<NORTH-3)return{pts:[GATE],len:Math.hypot(x-GATE.x,z-GATE.z)};
+  const a0=aveOf(x),node=(a,c)=>a+c*AVES,N=AVES*(ROWS+1),r=Math.max(0,Math.min(ROWS-1,inRow(z))),inCross=(-z)%ROW>BLOCK-2;
+  const dist=Array(N).fill(1e9),prev=Array(N).fill(-1),done=new Set(),blocked=(a,row)=>shut.find(b=>b.a===a&&b.r===row);
+  const put=(n,d,p)=>{if(d<dist[n]){dist[n]=d;prev[n]=p}},cost=(a,c)=>Math.abs(AX(a)-x)+Math.abs(crossZ(c)-z);
+  if(inCross)put(node(a0,r+1),cost(a0,r+1),-1);
+  else{const b=blocked(a0,r);if(!b||b.z>z)put(node(a0,r+1),cost(a0,r+1),-1);if(!b||b.z<z)put(node(a0,r),cost(a0,r),-1)}
+  for(;;){let u=-1;for(let i=0;i<N;i++)if(!done.has(i)&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i;if(u<0)break;done.add(u);
+    const a=u%AVES,c=(u/AVES)|0;if(a>0&&c>0)put(u-1,dist[u]+PITCH,u);if(a<AVES-1&&c>0)put(u+1,dist[u]+PITCH,u);
+    if(c<ROWS&&!blocked(a,c))put(u+AVES,dist[u]+ROW,u);if(c>0&&!blocked(a,c-1))put(u-AVES,dist[u]+ROW,u)}
+  let best=-1,bd=1e9;for(let a=0;a<AVES;a++){const n=node(a,ROWS),d=dist[n]+Math.hypot(AX(a)-GATE.x,crossZ(ROWS)-GATE.z);if(d<bd){bd=d;best=n}}
+  if(best<0)return{pts:[],len:1e9};const pts=[GATE];for(let n=best;n>=0;n=prev[n])pts.unshift({x:AX(n%AVES),z:crossZ((n/AVES)|0)});return{pts,len:bd}}
