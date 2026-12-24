@@ -1,0 +1,13 @@
+/Users/kyleroberts/Claude/second-earth/blender/scene.py:15: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(n); m.use_nodes=True; T=m.node_tree; N=T.nodes; L=T.links; b=N['Principled BSDF']
+/Users/kyleroberts/Claude/second-earth/blender/scene.py:252: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('Other Earth'); m.use_nodes=True; T=m.node_tree;N=T.nodes;K=T.links;N.clear()
+/Users/kyleroberts/Claude/second-earth/blender/scene.py:300: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new('Atmosphere'); m.use_nodes=True; T=m.node_tree;N=T.nodes;K=T.links;N.clear(); geo=nd('NewGeometry')
+/Users/kyleroberts/Claude/second-earth/blender/scene.py:339: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  W=bpy.data.worlds.new('Sky'); S.world=W; W.use_nodes=True; T=W.node_tree;N=T.nodes;K=T.links;N.clear(); tc=nd('TexCoord').outputs['Generated']; sp=nd('SeparateXYZ'); K.new(tc,sp.inputs[0])
+00:06.390  render           | Saved: '/Users/kyleroberts/Claude/second-earth/renders/beat1.exr'
+RENDER OK 1 206
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

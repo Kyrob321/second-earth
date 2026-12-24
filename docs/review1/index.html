@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Second Earth look review</title>
+<meta name="claude:search" content="Review page for a first-person 3D world where another Earth collides with ours, seen from a city street. Shows three concept frames made in Blender, then lets you pick the engine, the goal, the ending and what to fix, and copy the answers. Dark night-time look with large images.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1113;--ink:#e9eeee;--dim:#a9b6b8;--line:#2b383b;--hot:#ff7a2e;--field:#141d20}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+img{display:block;width:100%;height:auto}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:800}h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}.w{max-width:1240px;margin:auto;padding:28px max(16px,4vw)}.dim{color:var(--dim)}
+figure{margin:0}figcaption{padding:16px max(16px,4vw) 40px;max-width:1240px;margin:auto}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:26px 0}legend{float:left;width:100%;font-weight:800;font-size:22px;margin-bottom:4px}legend+*{clear:both}
+label.o{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:13px 14px;margin-top:8px;background:var(--field);border-radius:8px;cursor:pointer;border:2px solid transparent}
+label.o:has(:checked){border-color:var(--hot)}label.o b{display:block}label.o span span{color:var(--dim);font-size:16px}input{accent-color:var(--hot);width:20px;height:20px;margin:3px 0 0}
+textarea{width:100%;min-height:96px;font:inherit;font-size:16px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px}
+button{font:inherit;font-weight:800;background:var(--hot);color:#1a0b02;border:0;border-radius:8px;padding:13px 22px;min-height:48px;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}#out{white-space:pre-wrap;background:var(--field);padding:14px;border-radius:8px;margin-top:14px}
+</style></head><body>
+<figure><img src="beat3.jpg" alt="Street view: another Earth fills the sky, its crust cracked and glowing, fire rolling along the skyline"></figure>
+<div class="w"><h1>Second Earth: does this look right?</h1><p>You are an ordinary person on a city street when another Earth arrives. These are Blender renders of one street at three moments, not gameplay yet. The street, cars, people and planet were all modelled from scratch.</p></div>
+<figure><img src="beat1.jpg" alt="Quiet night street with another Earth hanging above the skyline"><figcaption><h2>It appears</h2><p>A normal night. Thin blue edge, city lights on its dark side, and one burn mark. This follows the trailer's skyline shot.</p></figcaption></figure>
+<figure><img src="beat2.jpg" alt="The other Earth is larger, with fire along its lower edge and debris falling"><figcaption><h2>It gets closer</h2><p>The lower edge catches fire, its crust starts to split and debris falls. The road turns orange.</p></figcaption></figure>
+<figure><img src="beat3.jpg" alt="The other Earth fills the sky, cracked, with a wall of fire"><figcaption><h2>It hits</h2><p>The rolling fire comes from your first photo and the splitting plates from your comic panel. Most of the city's power is out.</p>
+<p class="dim">Known rough spots: cars are boxy, people are simple figures, and the right-hand buildings are too dark. I would fix these in the asset stage.</p></figcaption></figure>
+<div class="w"><h2>Four picks and I'll build the playable version</h2><p class="dim">My suggestion is already selected in each one.</p><form id="f"></form>
+<fieldset><legend>Anything to change?</legend><textarea id="notes" aria-label="Notes" placeholder="More debris, bigger planet, different street…"></textarea></fieldset>
+<button id="copy" type="button">Copy my answers</button><div id="out" hidden></div></div>
+<script>{
+const Q=[['engine','What should it run on?',[
+['Browser 3D (three.js)','Not one you named, but it runs on this Mac now, needs no install, and opens from a link. Uses the same Blender models.'],
+['Unity','One you named. It is not installed: you would create or sign in to a Unity account, accept its licence, and free up disk space first (10 GB is free now).'],
+['Unreal Engine','Not realistic on this Mac: 8 GB of memory and 10 GB of free disk.']]],
+['goal','What do you do in it?',[
+['Get home to your family','Cross a few blocks as the sky falls apart. A clear goal, about 5 to 8 minutes.'],
+['Just live through it','No goal. Walk anywhere and watch it happen around you.'],
+['Reach a shelter in time','A countdown and blocked streets. More of a game, with a way to fail.']]],
+['end','How does it end?',[
+['Impact, then white','You see it through to the last second.'],
+['The two worlds merge','Their streets come down into yours, and you can walk onto the other Earth.'],
+['It stops, just barely','The other Earth halts and hangs there, broken.']]],
+['tripo','Use Tripo for people and cars?',[
+['Blender only','Free, no account. I keep improving my own models.'],
+['Blender plus Tripo','Tripo makes models rather than running a world. You would sign in, and I would check its current free limits first.']]]];
+const f=document.getElementById('f'),n=document.getElementById('notes'),K='second-earth-r1';
+f.innerHTML=Q.map(([id,q,o])=>`<fieldset><legend>${q}</legend>${o.map(([t,d],i)=>`<label class="o"><input type="radio" name="${id}" id="${id}-${i}" value="${t}" ${i?'':'checked'}><span><b>${t}</b><span>${d}</span></span></label>`).join('')}</fieldset>`).join('');
+try{const s=JSON.parse(localStorage.getItem(K)||'{}');for(const[id,,o]of Q){const i=o.findIndex(x=>x[0]===s[id]);if(i>=0)document.getElementById(id+'-'+i).checked=true}n.value=s.notes||''}catch(e){}
+const get=()=>Object.fromEntries([...Q.map(([id])=>[id,f.elements[id].value]),['notes',n.value]]);
+addEventListener('input',()=>{try{localStorage.setItem(K,JSON.stringify(get()))}catch(e){}});
+document.getElementById('copy').onclick=async e=>{const s=get(),t='Second Earth review\n'+Q.map(([id,q])=>q+' '+s[id]).join('\n')+'\nNotes: '+(s.notes||'none'),o=document.getElementById('out');o.textContent=t;o.hidden=false;try{await navigator.clipboard.writeText(t);e.target.textContent='Copied. Paste it in the chat'}catch(x){e.target.textContent='Select the text below and copy it'}};
+}</script></body></html>

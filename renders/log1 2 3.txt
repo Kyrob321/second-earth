@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/kyleroberts/Claude/second-earth/blender/scene.py", line 5, in <module>
+    A=sys.argv[sys.argv.index('--')+1:]; BEAT=int(A[0]); WID=int(A[1]) if len(A)>1 else 960; SPP=int(A[2]) if len(A)>2 else 48
+                                              ~~~^^^^^^
+ValueError: invalid literal for int() with base 10: '1 2 3'
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit
