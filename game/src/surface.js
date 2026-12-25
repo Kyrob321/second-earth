@@ -54,11 +54,11 @@ export function surface(s,m,x){
  if(k==='car'||k==='carglass')f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {vec3 cN=normalize(normal*mat3(viewMatrix)),cV=normalize(wP-cameraPosition),rV=reflect(cV,cN);float az=atan(rV.x,rV.z)*5.+(wP.x+wP.z)*.06,rc=floor(az),rh=.16+.50*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05);float up=smoothstep(rh-.05,rh+.05,el);reflectedLight.indirectSpecular*=mix(.30,1.55,up)*(1.+2.2*pow(1.-max(dot(-cV,cN),0.),4.));}`);
  // shop windows: a real room behind the glass. The ray is followed to a counter, the back wall, sides, floor or ceiling
- if(k==='shop')f=f.replace('#include <map_fragment>',`vec3 shE;{vec2 cu=vMapUv*vec2(4.,2.),cc=floor(cu),q=cu-cc;if(q.y>.875){vec4 t=texture2D(map,vMapUv);diffuseColor*=t;shE=t.rgb;}else{
+ if(k==='shop')f=f.replace('#include <map_fragment>',`vec3 shE;{vec2 cu=vMapUv*vec2(4.,4.),cc=floor(cu),q=cu-cc;if(q.y>.875){vec4 t=texture2D(map,vMapUv);diffuseColor*=t;shE=t.rgb;}else{
   vec2 S=vec2(7.3,2.9);vec3 V=normalize(wP-cameraPosition),o=vec3((q.x-.016)/.968*S.x,q.y/.873*S.y,0.),r=abs(wN.z)>.5?vec3(wN.z>0.?V.x:-V.x,V.y,max(abs(V.z),.02)):vec3(wN.x>0.?-V.z:V.z,V.y,max(abs(V.x),.02));const float D=3.0,M=1.15,CH=.98;float ld=clamp(log2(wD*.16)+.5,0.,6.);
   float tx=(r.x>0.?S.x-o.x:o.x)/max(abs(r.x),1e-4),ty=(r.y>0.?S.y-o.y:o.y)/max(abs(r.y),1e-4),tz=D/r.z,t=min(tz,min(tx,ty));vec3 h=o+r*t;vec3 c;
-  #define AT(a,b) textureLod(map,(cc+vec2(clamp(a,.02,.98),b))/vec2(4.,2.),ld).rgb
-  vec3 wl=textureLod(map,(cc+vec2(.5,.80))/vec2(4.,2.),6.).rgb;
+  #define AT(a,b) textureLod(map,(cc+vec2(clamp(a,.02,.98),b))/vec2(4.,4.),ld).rgb
+  vec3 wl=textureLod(map,(cc+vec2(.5,.80))/vec2(4.,4.),6.).rgb;
   if(t==tz)c=AT(h.x/S.x,mix(.42,.77,clamp((h.y-.5)/2.4,0.,1.)))*(.62+.38*smoothstep(0.,1.6,h.y));
   else if(t==tx)c=mix(wl*.8,AT(.06+h.z/D*.42,mix(.20,.77,clamp(h.y/2.9,0.,1.))),.85)*(.5+.4*smoothstep(0.,2.,h.y));
   else if(r.y>0.)c=mix(wl*.55,vec3(2.6,2.45,2.1),step(.36,fract(h.z*.62))*step(fract(h.z*.62),.52)*step(.12,fract(h.x*.41))*step(fract(h.x*.41),.88));

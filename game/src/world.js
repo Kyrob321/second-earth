@@ -1,4 +1,4 @@
-import * as THREE from 'three'; import {Batch,kit,mtx} from './kit.js'; import {decalM,road,walk,grass,sign,get,noise,shopMat,patch,E} from './materials.js';
+import * as THREE from 'three'; import {Batch,kit,mtx} from './kit.js'; import {decalM,road,walk,grass,sign,get,noise,shopMat,signM,patch,E} from './materials.js';
 import {W} from './surface.js'; import {AX,ZS,PITCH,BLOCK,ROW,HALF,FRONT,AVES,ROWS,NORTH,SHIP,RUN,ESB,AVN,STN,START,rnd,rr,pick,crossZ} from './layout.js';
 export const boxes=[]; // colliders {x0,x1,z0,z1,h,on}
 export const box=(x0,z0,x1,z1,h=9)=>{const b={x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),h,on:true};boxes.push(b);return b};
@@ -12,20 +12,20 @@ const quads=()=>{const p=[],n=[],u=[],ix=[];return{add(a,b,c,d,nn,uv){const o=p.
 export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[];this.vents=[];this.use=[];this.lots();this.streets();this.vehicles();this.north=NORTH;this.props();this.park();this.ship();this.landing();this.tunnel();for(const b of this.pb)b.keep()}
  lots(){this.hi=[];this.lo=[];const S=this.scene;for(let i=0;i<ND;i++){this.hi.push(new Batch(S,'bld'+i,60,{tint:/Brick|lime|cream/}));this.lo.push(new Batch(S,`bld${i}_lo`,230,{tint:/Brick|lime|cream/,shadow:false}))}
   // shops and printed walls also wrap the block ends, so corners are never bare
-  const Q=quads(),D=this.D=quads(),end=(b,a,side,z,s)=>{const X=AX(a),wall=(o,x0,x1,y0,y1,K,uv)=>{const A=X+side*(FRONT+x0),B=X+side*(FRONT+x1),l=s>0?Math.min(A,B):Math.max(A,B),h=s>0?Math.max(A,B):Math.min(A,B),Z=z+s*o;return K.add([l,y0,Z],[h,y0,Z],[h,y1,Z],[l,y1,Z],[0,0,s],uv)},cu=i=>{const u=i%4/4+.002,v=1-(i>>2)*.5-.002;return[u,v-.496,u+.246,v-.496,u+.246,v,u,v]};
-   const n=(rnd()*8)|0,u0=(n%4)/4+.004,u1=u0+.242,V=1-((n/4)|0)*.5;b.d.push(wall(.07,.25,7.3,.0,4.3,D,cu(6)));b.q.push(wall(.16,.55,7.0,.5,3.4,Q,[u0,V-.5,u1,V-.5,u1,V-.0635,u0,V-.0635]),wall(.28,.4,7.15,3.48,4.18,Q,[u0,V-.0615,u1,V-.0615,u1,V-.001,u0,V-.001]));
-   const k=[2,3,4,5,7][(rnd()*5)|0];b.d.push(wall(.07,7.9,13.3,.12,k===7?4.2:3.3,D,cu(k)))};
-  this.decal=(i,m,P)=>{const u=i%4/4+.002,v=1-(i>>2)*.5-.002,p=P.map(q=>new THREE.Vector3(...q).applyMatrix4(m)),n=p[1].clone().sub(p[0]).cross(p[3].clone().sub(p[0])).normalize();D.add(...p.map(q=>q.toArray()),n.toArray(),[u,v-.496,u+.246,v-.496,u+.246,v,u,v])};
+  const Q=quads(),N=quads(),D=this.D=quads(),SU=n=>{const u=n%2*.5+.002,v=1-(n>>1)*.125-.002;return[u,v-.121,u+.496,v-.121,u+.496,v,u,v]},RM=n=>{const u=(n%4)/4+.004,v=1-((n/4)|0)*.25;return[u,v-.25,u+.242,v-.25,u+.242,v-.03175,u,v-.03175]},CU=i=>{const u=i%4/4+.002,v=1-(i>>2)*.25-.001;return[u,v-.248,u+.246,v-.248,u+.246,v,u,v]};let pn=-1;const PK=()=>{let n=(rnd()*16)|0;if(n===pn)n=(n+5)%16;return pn=n};const pw=[];const PW=()=>{const A=[2,3,4,5,7,8,9,10,11,12,13];let i=(rnd()*11)|0;while(pw.includes(A[i]))i=(i+1)%11;pw.push(A[i]);if(pw.length>5)pw.shift();return A[i]};const end=(b,a,side,z,s)=>{const X=AX(a),wall=(o,x0,x1,y0,y1,K,uv)=>{const A=X+side*(FRONT+x0),B=X+side*(FRONT+x1),l=s>0?Math.min(A,B):Math.max(A,B),h=s>0?Math.max(A,B):Math.min(A,B),Z=z+s*o;return K.add([l,y0,Z],[h,y0,Z],[h,y1,Z],[l,y1,Z],[0,0,s],uv)};
+   const n=PK();b.d.push(wall(.07,.25,7.3,.0,4.3,D,CU(6)));b.q.push(wall(.16,.55,7.0,.5,3.4,Q,RM(n)));b.s.push(wall(.28,.4,7.15,3.48,4.18,N,SU(n)));
+   const k=PW();b.d.push(wall(.07,7.9,13.3,.12,k===7||k===12?4.2:3.3,D,CU(k)))};
+  this.decal=(i,m,P)=>{const p=P.map(q=>new THREE.Vector3(...q).applyMatrix4(m)),n=p[1].clone().sub(p[0]).cross(p[3].clone().sub(p[0])).normalize();D.add(...p.map(q=>q.toArray()),n.toArray(),CU(i))};
   const f=(a,r,side)=>{let last=-1;const x=AX(a)+side*FRONT;for(let k=0;k<8;){let v;do v=k<7&&rnd()<.62?6+((rnd()*5)|0):(rnd()*6)|0;while(v===last);last=v;const w=WID[v],z=ZS(r)-k*8,m=side<0?mtx(x,0,z):mtx(x,0,z-w,Math.PI),t=.80+rnd()*.34;
-    const b={x,z:z-w/2,a,r,v,m,w,h:HT[v],side,hits:0,q:[],d:[],c:new THREE.Color(t,t*(.95+rnd()*.08),t*.98)};this.blds.push(b);
-    for(let j=0;j<w/8;j++){const n=(rnd()*8)|0,u0=(n%4)/4+.004,u1=u0+.242,V=1-((n/4)|0)*.5,z0=z-j*8-.35,z1=z0-7.3,L=(e,y0,y1,v0,v1)=>{const X=x-side*e;b.q.push(side<0?Q.add([X,y0,z0],[X,y0,z1],[X,y1,z1],[X,y1,z0],[1,0,0],[u0,v0,u1,v0,u1,v1,u0,v1]):Q.add([X,y0,z1],[X,y0,z0],[X,y1,z0],[X,y1,z1],[-1,0,0],[u0,v0,u1,v0,u1,v1,u0,v1]))};L(-.30,.5,3.4,V-.5,V-.0635);L(v<6?.16:.24,3.48,4.18,V-.0615,V-.001)}
+    const b={x,z:z-w/2,a,r,v,m,w,h:HT[v],side,hits:0,q:[],s:[],d:[],c:new THREE.Color(t,t*(.95+rnd()*.08),t*.98)};this.blds.push(b);
+    for(let j=0;j<w/8;j++){const n=PK(),z0=z-j*8-.35,z1=z0-7.3,L=(e,y0,y1,K,O,uv)=>{const X=x-side*e;O.push(side<0?K.add([X,y0,z0],[X,y0,z1],[X,y1,z1],[X,y1,z0],[1,0,0],uv):K.add([X,y0,z1],[X,y0,z0],[X,y1,z0],[X,y1,z1],[-1,0,0],uv))};L(-.30,.5,3.4,Q,b.q,RM(n));L(v<6?.16:.24,3.48,4.18,N,b.s,SU(n))}
     if(k===0)end(b,a,side,ZS(r),1);if(k+w/8>=8)end(b,a,side,ZS(r)-w-k*8,-1);k+=w/8}
     box(AX(a)+side*(FRONT-.05),ZS(r)+.02,AX(a)+side*(FRONT+14),ZS(r)-BLOCK-.02,18)};
   for(let r=-1;r<ROWS;r++)for(let a=0;a<AVES;a++)for(const s of[-1,1]){if(r===ESB.r&&((a===ESB.a&&s>0)||(a===ESB.a+1&&s<0))){box(AX(a)+s*(FRONT-.05),ZS(r)+.02,AX(a)+s*(FRONT+14),ZS(r)-BLOCK-.02,18);continue}f(a,r,s)}
-  this.shops=new THREE.Mesh(Q.geo(),shopMat);this.shops.frustumCulled=false;this.shops.receiveShadow=true;S.add(this.shops);
+  this.shops=new THREE.Mesh(Q.geo(),shopMat);this.shops.frustumCulled=false;this.shops.receiveShadow=true;S.add(this.shops);this.signs=new THREE.Mesh(N.geo(),signM);this.signs.frustumCulled=false;this.signs.receiveShadow=true;S.add(this.signs);
   this.one=(n,x,y,z,ry=0,sh=true)=>{const g=new THREE.Group();for(const p of kit[n]){const m=new THREE.Mesh(p.geo,p.mat);m.castShadow=sh;m.receiveShadow=true;g.add(m)}g.position.set(x,y,z);g.rotation.y=ry;S.add(g);return g};
   this.one('esb',(AX(ESB.a)+AX(ESB.a+1))/2,0,ZS(ESB.r)-BLOCK/2);this.one('flatiron',AX(1)+26,0,PS-44);this.one('clocktower',XW-6,0,NORTH-96)}
- hideShop(b){for(const[M,L]of[[this.shops,b.q],[this.decals,b.d]]){const p=M.geometry.attributes.position;for(const o of L)for(let i=0;i<4;i++)p.setY(o+i,-50);p.needsUpdate=true}}
+ hideShop(b){for(const[M,L]of[[this.signs,b.s],[this.shops,b.q],[this.decals,b.d]]){const p=M.geometry.attributes.position;for(const o of L)for(let i=0;i<4;i++)p.setY(o+i,-50);p.needsUpdate=true}}
  // near buildings get full detail, far ones the flat version
  cull(p,dir){const n=Array(ND).fill(0),l=Array(ND).fill(0),row=Math.floor(-p.z/ROW),k=-p.z-row*ROW,cross=k>BLOCK-14||k<14||p.z<NORTH+4||p.y>9;
   for(const b of this.blds){if(b.gone)continue;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),same=Math.abs(AX(b.a)-p.x)<FRONT+1;if(d>30&&(dx*dir.x+dz*dir.z)/d<-.05)continue;if(!same&&!cross&&d>40&&b.h<34)continue;if(d>470)continue;

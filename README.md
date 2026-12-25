@@ -34,6 +34,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - You have a body (`people`, the last figure in the crowd): arms, legs and a full shadow. Only the camera's view hides its head.
 - On the e-bike your hands reach for the grips (`people`, `reach` and `curl`), your feet pedal, and a small screen shows speed and battery (`main`, `dash`).
 - Fallen buildings break along jagged brick edges and leave floors and inner walls standing (`materials`, `clipMat`; `fx.ruin`). Buses have seats behind the glass and a lighter copy for far away.
+- Sixteen kinds of shop, each with its own lit sign and a room behind the glass (`materials`, `SHOPS`). Shutters and corner walls carry graffiti, murals and notes (`decalM`).
+- You can see into car and truck cabs, and whichever car is racing past has a driver (`materials`, `DRV`).
 - A police car, and later runaway taxis (`events`, `race`), finds a clear path through the stopped traffic and comes past you, sometimes into a fireball. The siren or horn gets louder as it nears.
 - Rubble is torn slabs, bent rods and bricks (`blender/kit.py`, `slab` and `brickat`). Car windows show seats and a steering wheel, drawn in the glass (`materials`, `K carg`).
 - `blender/cars.py` shapes the cars. `blender/people.py` makes the eight people with the MPFB add-on, and `tools/pack_people.py` packs them. `tools/get_textures.py` downloads the Poly Haven scans and makes the smaller copies the game uses.

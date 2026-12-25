@@ -35,7 +35,7 @@ def car(name,wd,Y,top,sh,bot,wid,tw,glass,wheel,wr,seams,rake=.0,box=None,back=(
         if grp:
             r=bmesh.ops.inset_region(bm,faces=grp,thickness=.022,depth=-.007,use_even_offset=True,use_boundary=True)
             for f in r['faces']: f.material_index=2; f.smooth=False
-    me=bpy.data.meshes.new('shell'); bm.to_mesh(me); bm.free(); [me.materials.append(M[k]) for k in('carp_k','glass' if name=='van' else 'carg_k','iron','rubber')]; me.uv_layers.new(name='UVMap'); o=bpy.data.objects.new('shell',me); C.objects.link(o)
+    me=bpy.data.meshes.new('shell'); bm.to_mesh(me); bm.free(); [me.materials.append(M[k]) for k in('carp_k','vang_k' if name=='van' else 'carg_k','iron','rubber')]; me.uv_layers.new(name='UVMap'); o=bpy.data.objects.new('shell',me); C.objects.link(o)
     cut=[]
     for y in wheel:
         for s in(-1,1):
@@ -85,7 +85,15 @@ def car(name,wd,Y,top,sh,bot,wid,tw,glass,wheel,wr,seams,rake=.0,box=None,back=(
     if box:
         t=B(); w,a,c,z0,z1=box; t.box(-w,a,z0,w,c,z1,'white_k'); e.append(t.obj('box',.03)); [d.box(s*w-.012,a,z,s*w+.012,c,z+.05,'chrome') for s in(-1,1) for z in(z0,z1-.05)]; d.box(-w,a-.012,z0-.08,w,c,z0,'iron'); d.box(-w-.01,a-.02,z0-.32,w+.01,a+.05,z0-.22,'iron')
         for s in(-1,1): x=s*(w+.006); p=[(x,a+.25,z0+.25),(x,c-.25,z0+.25),(x,c-.25,z1-.25),(x,a+.25,z1-.25)]; uv=[(0,0),(1,0),(1,1),(0,1)]; d.q(p if s>0 else p[::-1],'van_k',uv if s>0 else [(0,1),(1,1),(1,0),(0,0)]) if s>0 else d.q([(x,c-.25,z0+.25),(x,a+.25,z0+.25),(x,a+.25,z1-.25),(x,c-.25,z1-.25)],'van_k',uv)
-        for i in range(7): d.box(-w+.06,a-.02,z0+.08+i*.30,w-.06,a-.005,z0+.35+i*.30,'chrome' if i==0 else 'white_k')
+        # roll-up door: dark frame, ribbed slats, handle, latch, lights, reflective tape, plate and step
+        d.box(-w+.04,a-.012,z0+.03,w-.04,a+.02,z1-.05,'iron')
+        for i in range(8): zz=z0+.07+i*.262; d.box(-w+.10,a-.030,zz,w-.10,a-.008,zz+.246,'white_k'); d.box(-w+.10,a-.036,zz+.105,w-.10,a-.028,zz+.140,'white_k')
+        p=[(-.80,a-.040,z0+.90),(.80,a-.040,z0+.90),(.80,a-.040,z0+1.70),(-.80,a-.040,z0+1.70)]; d.q(p,'van_k',[(0,0),(1,0),(1,1),(0,1)])
+        d.box(-.16,a-.075,z0+.20,.16,a-.045,z0+.235,'chrome'); [d.box(x-.012,a-.07,z0+.195,x+.012,a-.02,z0+.24,'chrome') for x in(-.15,.15)]; d.box(-.05,a-.06,z0+.36,.05,a-.03,z0+.56,'chrome')
+        for s in(-1,1):
+            q=lambda x0,x1:(min(s*x0,s*x1),max(s*x0,s*x1)); x0,x1=q(w-.32,w-.06); d.box(x0,a-.045,z0-.20,x1,a+.03,z0-.09,'tail'); x0,x1=q(w-.44,w-.33); d.box(x0,a-.045,z0-.20,x1,a+.03,z0-.09,'umb_k'); x0,x1=q(w-.075,w-.03); d.box(x0,a-.03,z1-.16,x1,a+.01,z1-.09,'tail')
+            for i in range(4): x0,x1=q(.10+i*.24,.10+i*.24+.12); d.box(x0,a-.032,z0-.06,x1,a-.010,z0-.02,'red_k')
+        d.box(-w+.05,a-.16,z0-.36,w-.05,a+.04,z0-.31,'chrome'); PL(.17,a-.05,z0-.215,z0-.095,1)
     k=done([o,d.obj('parts')]+e,name); q=k.copy(); q.data=k.data.copy(); C.objects.link(q); q.name=q.data.name=name+'_lo'; bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); bpy.context.view_layer.objects.active=q
     m=q.modifiers.new('d','DECIMATE'); m.ratio=.20; bpy.ops.object.modifier_apply(modifier='d'); KIT.append(q); print('KIT',q.name,len(q.data.polygons))
 car('sedan',.92,(-2.40,2.40),[(-2.40,.84),(-2.3,1.0),(-1.72,1.06),(-1.02,1.38),(-.35,1.45),(.30,1.41),(1.12,1.0),(1.8,.90),(2.25,.78),(2.40,.66)],[(-2.40,.80),(-1.6,.93),(0,.90),(1.1,.88),(2.0,.77),(2.40,.62)],[(-2.40,.36),(-2.1,.24),(0,.20),(2.0,.21),(2.40,.30)],[(-2.40,.94),(-1.4,1),(1.4,1),(2.40,.93)],[(-2.4,.80),(-1.2,.66),(0,.68),(.6,.68),(1.2,.80),(2.4,.82)],(-1.72,-1.02,-1.02,.34,.34,1.12,(-.98,-.12)),(-1.42,1.42),.335,(1.02,-.08,-1.0))

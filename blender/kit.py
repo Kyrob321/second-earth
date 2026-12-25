@@ -4,7 +4,7 @@ import sys, os
 HERE=os.path.dirname(os.path.abspath(__file__)); src=open(HERE+'/scene.py').read()
 sys.argv=['x','--','1']; __file__=HERE+'/scene.py'
 exec(src[:src.index('# ---------- street\n')]) # reuse the same builders as the look frames
-for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','conc','brickp','busg','prnt2'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
+for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','vang','conc','brickp','busg','prnt2'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
 KIT=[]
 def done(objs,name,shift=(0,0,0)):
     objs=[o for o in objs if o.type=='MESH']; bpy.ops.object.select_all(action='DESELECT')
