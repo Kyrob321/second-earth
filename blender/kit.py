@@ -4,7 +4,7 @@ import sys, os
 HERE=os.path.dirname(os.path.abspath(__file__)); src=open(HERE+'/scene.py').read()
 sys.argv=['x','--','1']; __file__=HERE+'/scene.py'
 exec(src[:src.index('# ---------- street\n')]) # reuse the same builders as the look frames
-for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','vang','conc','brickp','busg','prnt2'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
+for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','vang','conc','brickp','busg','prnt2','news'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
 KIT=[]
 def done(objs,name,shift=(0,0,0)):
     objs=[o for o in objs if o.type=='MESH']; bpy.ops.object.select_all(action='DESELECT')
@@ -34,7 +34,11 @@ b=B(); b.cyl((0,0,0),.13,.9,'iron',8,.09); b.cyl((0,0,.9),.075,6.6,'iron',8,.05)
 b=B(); b.cyl((0,0,0),.11,6.4,'iron',8); b.bar((0,0,6.3),(4.8,0,6.7),.06,'iron')
 for x in(2.4,4.6): b.box(x-.17,-.17,5.4,x+.17,.17,6.5,'yel'); [b.cyl((x,-.19,z),.12,.03,'stop' if z>6 else 'glass',10,ax=1) for z in(6.2,5.9,5.6)]
 done([b.obj('x')],'signal')
-b=B(); b.cyl((0,0,0),.16,.5,'red_l' if 0 else 'coat2',10,.14); b.cyl((0,0,.5),.17,.2,'coat2',10,.04); b.bar((-.24,0,.4),(.24,0,.4),.06,'coat2'); done([b.obj('x')],'hydrant')
+b=B(); K_=lambda z,r,h,m,r2=None: b.cyl((0,0,z),r,h,m,14,r2)
+K_(0,.19,.05,'iron'); K_(.05,.125,.07,'red_k',.115); K_(.12,.115,.40,'red_k',.108); K_(.52,.155,.045,'red_k'); [b.cyl((.135*math.cos(a),.135*math.sin(a),.50),.014,.09,'iron',6) for a in[i*math.pi/4 for i in range(8)]]
+K_(.565,.13,.07,'chrome',.115); K_(.635,.115,.05,'chrome',.07); K_(.685,.07,.02,'chrome',.03); K_(.70,.026,.05,'iron')
+for s in(-1,1): b.cyl((0,s*.10 if s>0 else -.20,.38),.050,.10,'red_k',10,ax=1); b.cyl((0,.20 if s>0 else -.245,.38),.064,.045,'chrome',10,ax=1); b.cyl((0,.245 if s>0 else -.27,.38),.020,.025,'iron',6,ax=1)
+b.cyl((.10,0,.33),.072,.09,'red_k',12,ax=0); b.cyl((.19,0,.33),.086,.05,'chrome',12,ax=0); b.cyl((.24,0,.33),.024,.03,'iron',6,ax=0); done([b.obj('x')],'hydrant')
 b=B(); [b.cyl((R.uniform(-.6,.6),R.uniform(-.5,.5),0),.30,.45,'leaf',8,.09) for _ in range(6)]; done([b.obj('Bags',.07,True)],'bags')
 b=B(); b.box(-.28,-.25,.0,.28,.25,1.05,'car_blu'); b.cyl((-.28,0,1.05),.25,.56,'car_blu',12,ax=0); done([b.obj('x')],'mailbox')
 b=B(); [b.box(-.9,y-.05,.42,.9,y+.05,.47,'wood') for y in(-.18,-.05,.08,.21)]; [b.box(-.9,.24,z,.9,.28,z+.1,'wood') for z in(.6,.78)]; [b.box(x-.03,-.22,0,x+.03,.28,.9,'iron') for x in(-.75,.75)]; done([b.obj('x')],'bench')

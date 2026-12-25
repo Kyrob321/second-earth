@@ -13,6 +13,8 @@ export class Audio{start(){if(this.x)return this.x.resume();const x=this.x=new(w
  boom(d,pan){const v=Math.min(1.5,34/(d+14));this.burst(v,2600*v+300,2.6,pan,d/340);this.burst(v*.8,160,3.4,pan*.5,d/340+.05)}
  chop(d){const v=Math.min(1,26/(d+8));this.burst(1.5*v,900,.085);this.burst(.9*v,170,.09)}
  police(d,pan,t,rel,horn){if(!this.x)return;if(!this.pc){const x=this.x,s=x.createOscillator(),q=x.createBiquadFilter(),g=x.createGain(),p=x.createStereoPanner();s.type='sawtooth';q.type='bandpass';q.frequency.value=1100;q.Q.value=.9;g.gain.value=0;s.connect(q).connect(g).connect(p).connect(this.out);s.start();this.pc=[s.frequency,g.gain,p.pan]}const[f,g,p]=this.pc;this.to(g,d<0||horn&&(t*1.7%1>.62||t%2.4>1.9)?0:.30*Math.min(1,16/(d+8)),.05);if(d<0)return;this.to(f,(horn?415:1000+380*Math.sin(t*2.6))*(1-rel*.055),.03);this.to(p,pan,.05)}
+ // water from a burst hydrant
+ jet(v,pan){if(!this.x)return;if(!this.jt){if(v<.01)return;const x=this.x,p=x.createStereoPanner(),o=this.out;p.connect(o);this.out=p;this.jt=[this.loop(this.wb,'highpass',2100,0),this.loop(this.wb,'bandpass',520,0),p.pan];this.out=o}this.to(this.jt[0],v*.13,.2);this.to(this.jt[1],v*.23,.2);this.to(this.jt[2],Math.max(-1,Math.min(1,pan)),.1)}
  step(run){this.burst(run?1.0:.6,run?1700:1200,.10,Math.random()*.3-.15)}
  tone(f,dur,v=.08,del=0,ty='square'){if(!this.x)return;const x=this.x,t=x.currentTime+del,s=x.createOscillator(),g=x.createGain();s.type=ty;s.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+dur*.9);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(g).connect(this.out);s.start(t);s.stop(t+dur)}
  alert(){for(let i=0;i<3;i++){this.tone(853,.42,.035,i*.6);this.tone(960,.42,.035,i*.6)}} beat(){this.tone(52,.12,.5,0,'sine');this.tone(46,.12,.36,.2,'sine')}

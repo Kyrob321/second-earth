@@ -167,7 +167,14 @@ for s in(-1,1): b.cyl((s*.88-.04,-.2,.27),.27,.08,'rubber',14,ax=0)
 b.bar((.0,.2,1.1),(.0,.2,2.3),.025,'chrome')
 for k in range(8): a,c=k*math.pi/4,(k+1)*math.pi/4; b.q([(0,.2,2.72),(1.35*math.cos(a),.2+1.35*math.sin(a),2.2),(1.35*math.cos(c),.2+1.35*math.sin(c),2.2)],'umb_k' if k%2 else 'umb2_k'); b.q([(1.35*math.cos(a),.2+1.35*math.sin(a),2.2),(1.35*math.cos(a),.2+1.35*math.sin(a),2.05),(1.35*math.cos(c),.2+1.35*math.sin(c),2.05),(1.35*math.cos(c),.2+1.35*math.sin(c),2.2)],'umb_k' if k%2 else 'umb2_k')
 done([b.obj('x')],'cart')
-b=B(); b.box(-1,-1.7,0,1,1.7,2.5,'shipd_k'); b.box(-1.25,-1.85,2.5,1.25,1.85,2.65,'chrome'); pane(b,1.02,-1.4,.95,1.4,2.2,'shop'); b.box(1,-1.5,.75,1.3,1.5,.9,'chrome'); done([b.obj('x')],'newsstand')
+# newsstand: an open steel booth, magazines on the back wall, on the counter front and on both ends
+b=B(); b.box(-1,-1.7,0,-.9,1.7,2.5,'shipd_k'); b.box(-1,-1.7,0,.95,1.7,.10,'iron'); [b.box(-1,s*1.7-.04,0,1,s*1.7+.04,2.5,'shipd_k') for s in(-1,1)]; b.box(-1.15,-1.85,2.42,1.45,1.85,2.50,'chrome'); b.box(-1.1,-1.8,2.50,1.40,1.8,2.90,'shipd_k')
+b.box(.62,-1.66,.10,.96,1.66,.92,'shipd_k'); b.box(.55,-1.68,.92,1.12,1.68,.97,'chrome'); [b.box(.96,s*1.62-.05,0,1.06,s*1.62+.05,2.45,'chrome') for s in(-1,1)]; [b.box(-.86,-1.6,z,-.70,1.6,z+.03,'chrome') for z in(.98,1.46,1.94)]
+nw=lambda p,u0,v0,u1,v1: b.q(p,'news_k',[(u0,v0),(u1,v0),(u1,v1),(u0,v1)])
+nw([(-.72,-1.6,1.0),(-.72,1.6,1.0),(-.72,1.6,2.40),(-.72,-1.6,2.40)],0,.25,1,1); nw([(1.0,-1.54,.16),(1.0,1.54,.16),(.965,1.54,.90),(.965,-1.54,.90)],0,.5,1,1); nw([(1.41,-1.78,2.52),(1.41,1.78,2.52),(1.41,1.78,2.88),(1.41,-1.78,2.88)],0,0,1,.25)
+nw([(-.8,-1.75,.5),(.8,-1.75,.5),(.8,-1.75,2.2),(-.8,-1.75,2.2)],0,.25,.5,1); nw([(.8,1.75,.5),(-.8,1.75,.5),(-.8,1.75,2.2),(.8,1.75,2.2)],.5,.25,1,1)
+for i in range(9): y=-1.45+i*.29; b.box(.70,y,.97,1.02,y+.22,1.0+.05*(i%3+1),('white_k','red_k','umb_k')[i%3])
+b.box(-.3,-1.2,2.38,.3,1.2,2.41,'shop'); done([b.obj('x')],'newsstand')
 b=B() # shed: 8 m long, covers the sidewalk; x from 0 (building) to -3.6 (kerb) becomes +x toward the street
 for y in(0.1,2.7,5.3,7.9):
     for x in(.25,3.5): b.bar((x,y,0),(x,y,3.0),.045,'chrome')

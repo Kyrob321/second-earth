@@ -60,7 +60,7 @@ export function surface(s,m,x){
   #define AT(a,b) textureLod(map,(cc+vec2(clamp(a,.02,.98),b))/vec2(4.,4.),ld).rgb
   vec3 wl=textureLod(map,(cc+vec2(.5,.80))/vec2(4.,4.),6.).rgb;
   if(t==tz)c=AT(h.x/S.x,mix(.42,.77,clamp((h.y-.5)/2.4,0.,1.)))*(.62+.38*smoothstep(0.,1.6,h.y));
-  else if(t==tx)c=mix(wl*.8,AT(.06+h.z/D*.42,mix(.20,.77,clamp(h.y/2.9,0.,1.))),.85)*(.5+.4*smoothstep(0.,2.,h.y));
+  else if(t==tx)c=mix(wl*.8,AT(r.x>0.?.94-h.z/D*.42:.06+h.z/D*.42,mix(.20,.77,clamp(h.y/2.9,0.,1.))),.85)*(.5+.4*smoothstep(0.,2.,h.y));
   else if(r.y>0.)c=mix(wl*.55,vec3(2.6,2.45,2.1),step(.36,fract(h.z*.62))*step(fract(h.z*.62),.52)*step(.12,fract(h.x*.41))*step(fract(h.x*.41),.88));
   else{vec2 k2=floor(h.xz*2.2);c=mix(vec3(.20,.17,.14),vec3(.34,.31,.27),mod(k2.x+k2.y,2.))*(.55+.45*smoothstep(0.,2.5,h.z));}
   float tm=M/r.z;vec3 m=o+r*tm;if(tm<t&&m.y<CH&&m.x>.7&&m.x<6.6)c=AT(m.x/S.x,mix(.15,.415,m.y/CH))*(.65+.35*m.y);else if(tm<t&&m.y>=CH&&r.y<0.){float tt=(CH-o.y)/r.y;vec3 g=o+r*tt;if(tt<t&&g.z<M+.75&&g.x>.7&&g.x<6.6)c=wl*.75+.10;}
