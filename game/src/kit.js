@@ -1,7 +1,7 @@
 import * as THREE from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {get} from './materials.js';
 export const kit={};
 export async function loadKit(onp){const g=await new GLTFLoader().loadAsync('assets/kit.glb',e=>onp?.(e.loaded/(e.total||2.1e6)));
- for(const n of g.scene.children){const L=[];n.updateWorldMatrix(true,true);n.traverse(o=>{if(o.isMesh)L.push({geo:o.geometry,mat:get(o.material.name),name:o.material.name})});kit[n.name]=L}}
+ for(const n of g.scene.children){const L=[];n.updateWorldMatrix(true,true);n.traverse(o=>{if(o.isMesh)L.push({geo:o.geometry,mat:get(o.material.name.replace(/\.\d+$/,'')),name:o.material.name})});kit[n.name]=L}}
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
 export const mtx=(x,y,z,ry=0,s=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromAxisAngle(Y,ry),new THREE.Vector3(s,s,s));
 // many copies of one kit model

@@ -30,8 +30,10 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - The look: `surface` (scanned materials, dirt, puddles, ripples and wet reflections, ground mist, rooms behind the shop windows), `weather` (rain, splashes, leaves, embers), `post` (contact shadows, glow, AgX film colour, light motion blur).
 - The last act: burning rooms behind windows and firelit towers (`surface`, `world`), smoke columns and grass (`weather`), and the park landing zone with floodlights, barricades and a crowd boarding the ship (`world.landing`, `people.parkStep`).
 - A news helicopter (`events.Heli`) follows the player with a searchlight and in some runs is knocked down. It lands ahead of the player, never on a trapped person. Shops, shutters, posters and murals wrap the block ends (`world`, `materials.decalM`).
+- Explosions and fires are soft burning clouds (`fx.Blaze`), sorted far to near and thinned close to the camera so the player can still see. Car paint mirrors the street (`surface`, kind `car`), and taxi stripes, plates and the news name come from one printed sheet (`materials`, `K print`).
 - `blender/cars.py` shapes the cars. `blender/people.py` makes the eight people with the MPFB add-on, and `tools/pack_people.py` packs them. `tools/get_textures.py` downloads the Poly Haven scans and makes the smaller copies the game uses.
 - `tools/shot.swift` takes pictures and timings without opening a browser (`swiftc -O tools/shot.swift -o /tmp/shot`).
+- `tools/loudness.js` renders every sound off line and reports how loud it is (run it with `tools/shot.swift`).
 - `tools/bot.js` plays the real game for balance checks: paste it in the console on a `?cam=start` page and run `__bot(0.8)`.
 
 ## Credits

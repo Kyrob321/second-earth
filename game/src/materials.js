@@ -46,6 +46,11 @@ export const shopMat=patch(new THREE.MeshStandardMaterial({map:shopTex,emissive:
 lit.shop.emissiveMap=null;
 lit.tail=em('Tail light',0x380404,0xff1408,4);lit.head=em('Head light',0xdfe4ea,0xfff0d0,5.5);em('Signal red',0x300000,0xff1a08,6);em('Beacon',0x300000,0xff1a08,5);em('Neon',0x300000,0xff3018,4);em('Reflector',0x400402,0x000000,0);
 em('K sign_g',0x0a3018,0x2cff7a,3.2);
+M['K carp']=std({color:0xffffff,roughness:.17,metalness:.12,envMapIntensity:1.9},'car');
+// print for glb parts: taxi door stripe on top, number plate and news name below it (glb pictures are not flipped)
+{const t=sign(1024,1024,g=>{g.fillStyle='#e9b10e';g.fillRect(0,0,1024,256);for(let y=0;y<2;y++)for(let x=0;x<48;x++){g.fillStyle=(x+y)%2?'#111':'#f2c93a';g.fillRect(x*21.4,178+y*24,21.4,24)}g.fillStyle='#111';g.font='900 128px Helvetica,Arial';g.textAlign='center';g.fillText('NYC',250,142);g.fillText('TAXI',560,142);g.font='800 60px Helvetica,Arial';g.fillText('7K42',850,130);
+ g.fillStyle='#e9eaea';g.fillRect(0,256,512,256);g.fillStyle='#17387a';g.fillRect(0,256,512,52);g.fillStyle='#e6a81a';g.fillRect(0,474,512,38);g.fillStyle='#fff';g.font='800 40px Helvetica,Arial';g.fillText('NEW YORK',256,297);g.fillStyle='#17387a';g.font='900 128px Helvetica,Arial';g.fillText('HJR 4182',256,440,480);
+ g.fillStyle='#1c3a66';g.fillRect(512,256,512,256);g.fillStyle='#fff';g.font='900 120px Helvetica,Arial';g.fillText('CITY NEWS',768,425,490)});t.flipY=false;M['K print']=std({map:t,color:0xb4b4b4,roughness:.4},'paint')}
 M['K paint']=std({color:0xffffff,roughness:.27,metalness:.10,envMapIntensity:1.7},'paint');M['K cloth']=std({color:0xffffff,roughness:.95});
 M['Tyre']=std({color:0x121212,roughness:.9});M['Chrome']=std({color:0x777777,roughness:.35,metalness:.9});M['Tank wood']=std({color:0x4a3527,roughness:.9});M['Signal case']=std({color:0x8a6a10,roughness:.6});M['Bag black']=std({color:0x101012,roughness:.4});
 M['Car blu']=std({color:0x1c3a66,roughness:.5});M['Civ skin']=std({color:0xb07c5c,roughness:.7});M['Civ jean']=std({color:0x2a3547,roughness:.95});M['Civ hair']=std({color:0x1c140e,roughness:.9});M['Civ coat1']=std({color:0x333943});M['Civ coat2']=std({color:0x7a3526,roughness:.8});M['Civ coat3']=std({color:0x67625a});

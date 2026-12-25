@@ -1,5 +1,6 @@
 """New York kit: taller buildings, landmarks, cars, bikes, carts, the two flyers and the rescue ship. Run by kit.py (shares its builders)."""
 import bmesh
+M.setdefault('blu_k',mat('Car blu',(.1,.2,.4)))
 def frm(b,s0,s1,y,x,z0,z1,m): b.box(min(s0,s1),y,z0,max(s0,s1),x,z1,m)
 W=16.0
 def pane(b,x,u0,z0,u1,z1,m): b.q([(x,u0,z0),(x,u1,z0),(x,u1,z1),(x,u0,z1)],m,[(u0,z0),(u1,z0),(u1,z1),(u0,z1)])
@@ -104,7 +105,11 @@ def loft(b,st,m,cap=True):
         for i in range(n-1): b.q([A_[i],A_[i+1],B_[i+1],B_[i]],m if isinstance(m,str) else m(k,i,n))
     if cap: b.q(st[0][::-1],m if isinstance(m,str) else m(0,-1,0)); b.q(st[-1],m if isinstance(m,str) else m(len(st)-2,-1,0))
 exec(open(HERE+'/cars.py').read())
-b=B(); b.box(-.34,-.16,0,.34,.02,.17,'amber_k'); done([b.obj('x',.02)],'cabtop')
+b=B(); b.box(-.34,-.16,0,.34,.02,.17,'amber_k'); d=B()
+PR=lambda b,x,ya,yb,za,zb_,uv:b.q([(x,ya,za),(x,yb,za),(x,yb,zb_),(x,ya,zb_)],'print_k',[(uv[0],uv[1]),(uv[2],uv[1]),(uv[2],uv[3]),(uv[0],uv[3])])
+CZ=-1.46 # the sign sits this far above the road, the door stripes hang down from it
+for s in(-1,1): PR(d,s*.934,-.38-.96*s,-.38+.96*s,.50+CZ,.74+CZ,(.0,.755,1.,.995))
+done([b.obj('x',.02),d.obj('y')],'cabtop')
 b=B(); b.box(-.6,-.12,0,.6,.12,.05,'iron'); b.box(-.6,-.12,.05,-.05,.12,.17,'red_l'); b.box(.05,-.12,.05,.6,.12,.17,'energy_k'); done([b.obj('x')],'copbar')
 # ---------- e-bike and first-person bars (+y is forward)
 def bike(b,view=False):
@@ -205,3 +210,36 @@ for s in(-1,1): # engines, wings, legs, light strips
     for y in range(-14,8,3): d.box(min(s*7.3,s*7.6),y,4.85,max(s*7.3,s*7.6),y+2.2,5.0,'glow_k')
 d.box(-1.9,13.2,5.6,1.9,16.2,6.05,'glassb_k')
 done([hull,d.obj('shipparts')],'ship')
+
+# news helicopter, nose towards +y like the cars. The rotor is its own model so it can turn
+b=B()
+K_=[(-7.2,.10,.62,.20),(-6.6,.13,.60,.24),(-4.0,.24,.52,.46),(-2.6,.36,.38,.80),(-1.9,.66,.02,1.32),(-1.1,.92,-.36,1.78),(0,1.02,-.50,1.98),(1.0,1.0,-.50,1.86),(1.8,.86,-.44,1.46),(2.4,.60,-.34,.94),(2.75,.32,-.22,.50),(2.88,.06,-.08,.16)]
+ys=[-7.2+i*10.08/54 for i in range(55)]; col=lambda j,k:[q[k] for q in K_]
+def ring(y):
+    w,zb,h=(ease([(q[0],q[k]) for q in K_],y) for k in(1,2,3)); return [(w*math.copysign(abs(math.cos(a))**.8,math.cos(a)),y,zb+h/2+h/2*math.copysign(abs(math.sin(a))**.85,math.sin(a))) for a in np.linspace(0,2*math.pi,29)[:-1]]
+def hm(y,z,a):
+    if y>.95 and z>-.10 and not(abs(math.cos(a))<.07 and y<2.2): return 'glass'
+    if -.75<y<.80 and .42<z<1.12 and abs(math.cos(a))>.45 and not .06<y<.16: return 'glass'
+    return 'print_k' if False else ('white_k' if -.06<z<.20 and y<.95 and y>-6.6 else 'blu_k')
+for i in range(54):
+    A_,B_=ring(ys[i]),ring(ys[i+1])
+    for j in range(28):
+        n_=(j+1)%28; a=(j+.5)*2*math.pi/28; z=(A_[j][2]+B_[j][2]+A_[n_][2]+B_[n_][2])/4; b.q([A_[j],A_[n_],B_[n_],B_[j]][::-1],hm((ys[i]+ys[i+1])/2,z,a))
+h=b.obj('x',smooth=True); d=B()
+d.box(-.42,-1.5,1.42,.42,.55,1.72,'blu_k'); d.box(-.30,.55,1.46,.30,.60,1.66,'iron'); d.cyl((0,-.1,1.70),.13,.42,'chrome',12)
+for s in(-1,1):
+    d.cyl((s*.26,-1.95,1.52),.11,.5,'iron',12,ax=1); d.bar((s*1.0,-1.6,-1.15),(s*1.0,1.9,-1.15),.055,'iron'); d.bar((s*1.0,1.9,-1.15),(s*1.0,2.3,-.95),.055,'iron')
+    for y in(-.8,.9): d.bar((s*.45,y,-.40),(s*1.0,y,-1.12),.045,'iron')
+    d.box(min(s*1.0,s*1.035),-.80,-.30,max(s*1.0,s*1.035),-.785,1.0,'iron'); d.box(min(s*1.0,s*1.03),.10,-.30,max(s*1.0,s*1.03),.115,1.0,'iron')
+    PR(d,s*.40,-5.4*s,-2.9*s,.42,.92,(.505,.505,.995,.745)) if s>0 else PR(d,s*.40,-2.9,-5.4,.42,.92,(.505,.505,.995,.745))
+    d.box(min(0,s*1.0),-6.3,.66,max(0,s*1.0),-5.95,.71,'blu_k'); d.box(min(s*.98,s*1.02),-6.45,.45,max(s*.98,s*1.02),-5.8,.98,'white_k')
+for z0,z1,y0_,y1_ in((.7,1.9,-7.35,-6.75),(.0,.7,-7.2,-6.8)): d.box(-.05,y0_,z0,.05,y1_,z1,'blu_k')
+d.cyl((.08,-7.0,.95),.09,.14,'chrome',10,ax=0); [d.bar((.20,-7.0,.95),(.20,-7.0+.62*math.cos(a),.95+.62*math.sin(a)),.022,'white_k') for a in(0.4,1.97,3.54,5.11)]
+d.cyl((0,2.15,-.62),.20,.24,'iron',14); d.cyl((0,2.36,-.52),.13,.02,'head',14,ax=1)
+done([h,d.obj('y')],'heli')
+b=B(); b.cyl((0,0,-.10),.16,.22,'chrome',12)
+for k in range(4):
+    a=k*math.pi/2; c,q=math.cos(a),math.sin(a); f=lambda r,t,z:(c*r-q*t,q*r+c*t,z)
+    b.bar(f(.1,0,0),f(.7,0,0),.05,'chrome'); [b.q(p,'iron') for p in([f(.6,-.13,.02),f(4.7,-.13,.03),f(4.7,.13,-.01),f(.6,.13,-.03)],[f(.6,.13,-.05),f(4.7,.13,-.03),f(4.7,-.13,.01),f(.6,-.13,.0)])]
+    b.q([f(4.4,-.13,.034),f(4.7,-.13,.034),f(4.7,.13,-.006),f(4.4,.13,-.006)],'white_k')
+done([b.obj('x')],'heli_r')

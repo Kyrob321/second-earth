@@ -35,7 +35,7 @@ def car(name,wd,Y,top,sh,bot,wid,tw,glass,wheel,wr,seams,rake=.0,box=None,back=(
         if grp:
             r=bmesh.ops.inset_region(bm,faces=grp,thickness=.022,depth=-.007,use_even_offset=True,use_boundary=True)
             for f in r['faces']: f.material_index=2; f.smooth=False
-    me=bpy.data.meshes.new('shell'); bm.to_mesh(me); bm.free(); [me.materials.append(M[k]) for k in('paint_k','glass','iron','rubber')]; me.uv_layers.new(name='UVMap'); o=bpy.data.objects.new('shell',me); C.objects.link(o)
+    me=bpy.data.meshes.new('shell'); bm.to_mesh(me); bm.free(); [me.materials.append(M[k]) for k in('carp_k','glass','iron','rubber')]; me.uv_layers.new(name='UVMap'); o=bpy.data.objects.new('shell',me); C.objects.link(o)
     cut=[]
     for y in wheel:
         for s in(-1,1):
@@ -53,17 +53,28 @@ def car(name,wd,Y,top,sh,bot,wid,tw,glass,wheel,wr,seams,rake=.0,box=None,back=(
         X=lambda a,b_:(min(s*a,s*b_),max(s*a,s*b_))
         for y in seams[1:]: x=L(y+.12,4)[0]; a,c=X(x-.006,x+.022); d.box(a,y+.07,zs(y)-.125,c,y+.24,zs(y)-.095,'chrome' if name!='van' else 'iron')
         if wy1: # mirror
-            y=wy1-.30; a,c=X(W(y)*.90,W(y)+.05); d.box(a,y-.02,zs(y)+.03,c,y+.03,zs(y)+.06,'iron'); a,c=X(W(y)+.03,W(y)+.20); d.box(a,y-.05,zs(y)+.03,c,y+.07,zs(y)+.17,'paint_k')
+            y=wy1-.30; a,c=X(W(y)*.90,W(y)+.05); d.box(a,y-.02,zs(y)+.03,c,y+.03,zs(y)+.06,'iron'); a,c=X(W(y)+.03,W(y)+.20); d.box(a,y-.05,zs(y)+.03,c,y+.07,zs(y)+.17,'carp_k')
         for y in tuple(wheel)+tuple(back):
             x=wd-.012; lathe(d,s*x,y,wr,s,[(-.21,wr*.62),(-.21,wr*.94),(-.18,wr),(-.03,wr),(-.004,wr*.95),(.004,wr*.80),(-.012,wr*.70)],22,'rubber'); lathe(d,s*x,y,wr,s,[(-.012,wr*.70),(.002,wr*.665),(-.03,wr*.62)],22,'chrome'); lathe(d,s*x,y,wr,s,[(-.10,wr*.64),(-.10,.01)],16,'rubber'); lathe(d,s*x,y,wr,s,[(-.02,wr*.17),(-.002,wr*.14),(-.002,.004)],10,'chrome')
             for k in range(10):
                 a=k//2*1.2566+(.20 if k%2 else -.20); ca,sa=math.cos(a),math.sin(a); q=k//2*1.2566; p0=(s*(x-.020),y+math.cos(q)*wr*.10,wr+math.sin(q)*wr*.10); p1=(s*(x-.018),y+ca*wr*.63,wr+sa*wr*.63); d.bar(p0,p1,.017,'chrome')
+        # black sill between the wheels, bright line under the windows
+        sg=lambda ya,yb,f,m,n=8:[d.q(p if s>0 else p[::-1],m) for i in range(n) for a_,b_ in[(ya+(yb-ya)*i/n,ya+(yb-ya)*(i+1)/n)] for p in[[f(a_,0),f(b_,0),f(b_,1),f(a_,1)]]]
+        mixp=lambda p,q,t,o_=.006:(s*(p[0]+(q[0]-p[0])*t+o_),p[1],p[2]+(q[2]-p[2])*t)
+        fw,rw=max(wheel),min(wheel)
+        if len(wheel)>1: sg(rw+wr*1.2,fw-wr*1.2,lambda y,t:mixp(sec(y)[1],sec(y)[2],t*1.0),'iron')
+        if glass[0] is not None and name!='van': sg(glass[0]+.10,wy1-.14,lambda y,t:mixp(sec(y)[5],sec(y)[6],.35+t*.45,.004),'chrome',14)
+        # bonnet and boot gaps
+        sg(wy1+.06,y1-.20,lambda y,t:(s*(sec(y)[9][0]*.92+t*.009),y,sec(y)[9][2]+.005),'iron',10)
+        if name=='suv': d.bar((s*wd*.62,-1.75,ease(top,-1.75)+.05),(s*wd*.62,.15,ease(top,.15)+.05),.018,'iron')
         # lights, wrapped round the corners
-        zf,zr=zs(y1-.1),zs(y0+.1); a,c=X(wd*.46,wd*.80); d.box(a,y1-.10,zf-.20,c,y1+.006,zf-.10,'head'); a,c=X(wd*.44,wd*.82); d.box(a,y1-.10,zf-.215,c,y1+.003,zf-.085,'iron')
-        a,c=X(wd*.42,wd*.81); d.box(a,y0-.006,zr-.20,c,y0+.10,zr-.08,'tail'); d.box(a if s>0 else a-.0,y0-.003,zr-.215,c,y0+.10,zr-.065,'iron')
+        zf,zr=zs(y1-.1),zs(y0+.1); a,c=X(wd*.46,wd*.80); d.box(a,y1-.10,zf-.20,c,y1+.005,zf-.10,'chrome'); [d.cyl((s*wd*q_,y1-.09,zf-.150),.041,.102,'head',14,ax=1) for q_ in(.545,.70)]; d.box(a,y1-.05,zf-.106,c,y1+.008,zf-.098,'head'); d.box(*[v for v in(X(wd*.80,wd*.86)[0],y1-.13,zf-.172,X(wd*.80,wd*.86)[1],y1-.03,zf-.128)],'umb_k'); a,c=X(wd*.44,wd*.82); d.box(a,y1-.10,zf-.215,c,y1+.003,zf-.085,'iron')
+        a,c=X(wd*.42,wd*.81); d.box(a,y0-.006,zr-.20,c,y0+.10,zr-.125,'tail'); d.box(X(wd*.42,wd*.62)[0],y0-.006,zr-.121,X(wd*.42,wd*.62)[1],y0+.10,zr-.08,'white_k'); d.box(X(wd*.625,wd*.81)[0],y0-.006,zr-.121,X(wd*.625,wd*.81)[1],y0+.10,zr-.08,'umb_k'); d.box(a if s>0 else a-.0,y0-.003,zr-.215,c,y0+.10,zr-.065,'iron')
         a,c=X(wd*.50,wd*.72); d.box(a,y1-.10,zb(y1)+.10,c,y1+.004,zb(y1)+.16,'chrome')
-    z=zb(y1); zf=zs(y1-.1); d.box(-wd*.42,y1-.05,zf-.20,wd*.42,y1+.006,zf-.09,'iron'); [d.box(-wd*.41,y1,zf-.19+k*.028,wd*.41,y1+.011,zf-.182+k*.028,'chrome') for k in range(4)]; d.box(-wd*.60,y1-.05,z+.05,wd*.60,y1+.005,z+.20,'iron'); d.box(-.16,y1,z+.10,.16,y1+.012,z+.20,'white_k')
-    z=zb(y0); zr=zs(y0+.1); d.box(-.17,y0-.008,zr-.21,.17,y0,zr-.10,'white_k'); d.box(-wd*.72,y0-.012,z-.01,wd*.72,y0+.1,z+.13,'iron'); d.box(-wd*.74,y0-.004,z+.24,wd*.74,y0+.02,z+.25,'iron')
+    PL=lambda w_,y,za,zc,r_:d.q([(-w_*r_,y,za),(w_*r_,y,za),(w_*r_,y,zc),(-w_*r_,y,zc)],'print_k',[(.005,.505),(.495,.505),(.495,.745),(.005,.745)])
+    if name!='van': [d.box(-wd*.55,y_,z_,wd*.55,y_+.008,z_+.008,'iron') for y_,z_ in((y1-.19,ease(top,y1-.19)+.012),(wy1+.05,ease(top,wy1+.05)+.012))]; d.bar((.30,-1.05 if name=='sedan' else -1.7,ease(top,-1.0)+.0),(.30,-1.25 if name=='sedan' else -1.9,ease(top,-1.0)+.20),.006,'iron')
+    z=zb(y1); zf=zs(y1-.1); d.box(-wd*.42,y1-.05,zf-.20,wd*.42,y1+.006,zf-.09,'iron'); [d.box(-wd*.41,y1,zf-.19+k*.028,wd*.41,y1+.011,zf-.182+k*.028,'chrome') for k in range(4)]; d.box(-wd*.60,y1-.05,z+.05,wd*.60,y1+.005,z+.20,'iron'); PL(.16,y1+.013,z+.09,z+.21,-1); d.box(-.05,y1,zf-.18,.05,y1+.016,zf-.11,'chrome')
+    z=zb(y0); zr=zs(y0+.1); PL(.16,y0-.012,zr-.215,zr-.095,1); d.box(-wd*.72,y0-.012,z-.01,wd*.72,y0+.1,z+.13,'iron'); d.box(-wd*.74,y0-.004,z+.24,wd*.74,y0+.02,z+.25,'iron')
     for s in(-1,1): d.cyl((s*wd*.5,y0-.03,z+.0),.03,.1,'chrome',10,ax=1)
     if wy1 and name!='van': [d.bar((x,wy1-.02,ease(top,wy1-.02)+.03),(x+.42,wy1-.20,ease(top,wy1-.20)+.028),.006,'iron') for x in(-.62,.02)]
     e=[]

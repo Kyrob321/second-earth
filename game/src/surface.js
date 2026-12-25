@@ -22,6 +22,7 @@ const ALB={
   float ph=nz(wP.xz*.041+.3)*.6+nz2(wP.xz*.13)*.4,pt=mix(.96,.63,uWet);pud=smoothstep(pt,pt+.05,ph);`,
  wall:`{float a=wP.x+wP.z,s=nz(vec2(a*.13,wP.y*.011)),g=nz2(vec2(a*.031,wP.y*.027)),l=smoothstep(2.6,.1,wP.y);float gr=(1.-abs(wN.y))*(.34*smoothstep(.52,.95,s)+.30*l*(.5+g)+.22*smoothstep(.5,.0,g));diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.39,.36),clamp(gr,0.,.8));diffuseColor.rgb*=mix(1.,.72,uRain*(1.-.5*s));rAdd-=.18*uRain;}`,
  ashlar:`{vec2 q=vec2(wP.x+wP.z,wP.y)/vec2(1.24,.62);q.x+=.5*mod(floor(q.y),2.);vec2 f=abs(fract(q)-.5),j=smoothstep(vec2(.5)-.012*vec2(1.,2.)-fwidth(q),vec2(.5),f);float fd=smoothstep(60.,25.,wD);float h=fract(sin(dot(floor(q),vec2(41.3,289.1)))*43758.5);diffuseColor.rgb*=1.-.34*max(j.x,j.y)*fd*(1.-abs(wN.y));diffuseColor.rgb*=1.-.13*h*fd;}`,
+ car:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.62,.16,wP.y)*(.40+.8*n)+.07*smoothstep(.6,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.66);rAdd+=d*.40;}`,
  paint:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.95,.18,wP.y)*(.30+.7*n)+.16*smoothstep(.55,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.62);rAdd+=d*.38;}`,
  grass:`{float a=nz(wP.xz*.021),b=nz2(wP.xz*.13),c=texture2D(uN,wP.xz*1.7).b,e=texture2D(uN,wP.xz*vec2(5.3,2.9)).r;vec3 g=mix(vec3(.050,.075,.018),vec3(.115,.125,.035),a);g=mix(g,vec3(.15,.115,.06),smoothstep(.62,.9,b)*.7);diffuseColor.rgb=g*(.35+1.35*c)*(.55+.9*e);}`,
  win:`float wv=nz2(vec2(wP.x+wP.z,wP.y)*.083);`,
@@ -48,6 +49,9 @@ export function surface(s,m,x){
  vec2 pc=floor(vec2(wP.x+wP.z,wP.y)/vec2(1.5,1.8));vec2 ph2=fract(sin(vec2(dot(pc,vec2(127.1,311.7)),dot(pc,vec2(269.5,183.3))))*43758.5)-.5;normal=normalize(normal+mat3(viewMatrix)*vec3(ph2.x,ph2.y*.7,ph2.x)*.045*smoothstep(260.,60.,wD));`)
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {vec3 rV=reflect(normalize(wP-cameraPosition),normalize(normal*mat3(viewMatrix)));float az=atan(rV.x,rV.z)*7.+(wP.x+wP.z)*.045,rc=floor(az),rh=.10+.55*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05)+wP.y*.004;float bl=smoothstep(rh+.02,rh-.02,el);vec2 rw=fract(vec2(az*7.,el*26.));float ww=step(.3,rw.x)*step(.35,rw.y);reflectedLight.indirectSpecular*=mix(1.35,.34+.16*ww,bl);}`);
+ // car paint mirrors the street: dark building line below, sky above
+ if(k==='car')f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ {vec3 cN=normalize(normal*mat3(viewMatrix)),cV=normalize(wP-cameraPosition),rV=reflect(cV,cN);float az=atan(rV.x,rV.z)*5.+(wP.x+wP.z)*.06,rc=floor(az),rh=.16+.50*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05);float up=smoothstep(rh-.05,rh+.05,el);reflectedLight.indirectSpecular*=mix(.30,1.55,up)*(1.+2.2*pow(1.-max(dot(-cV,cN),0.),4.));}`);
  // shop windows: a real room behind the glass. The ray is followed to a counter, the back wall, sides, floor or ceiling
  if(k==='shop')f=f.replace('#include <map_fragment>',`vec3 shE;{vec2 cu=vMapUv*vec2(4.,2.),cc=floor(cu),q=cu-cc;if(q.y>.875){vec4 t=texture2D(map,vMapUv);diffuseColor*=t;shE=t.rgb;}else{
   vec2 S=vec2(7.3,2.9);vec3 V=normalize(wP-cameraPosition),o=vec3((q.x-.016)/.968*S.x,q.y/.873*S.y,0.),r=abs(wN.z)>.5?vec3(wN.z>0.?V.x:-V.x,V.y,max(abs(V.z),.02)):vec3(wN.x>0.?-V.z:V.z,V.y,max(abs(V.x),.02));const float D=3.0,M=1.15,CH=.98;float ld=clamp(log2(wD*.16)+.5,0.,6.);
