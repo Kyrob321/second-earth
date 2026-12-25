@@ -70,7 +70,7 @@ def mesh(c,v,P,rows,k='satin',w=.010): # grille: dark opening with bars
             if (a[1]-z)*(b[1]-z)<0: e.append(a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]))
         if len(e)>1: c.line(v,[(min(e)+.02,z),(max(e)-.02,z)],k,w)
 def plate(c,v,z):
-    w,h=.152,.076; c.poly(v,[(-w-.012,z-h-.012),(w+.012,z-h-.012),(w+.012,z+h+.012),(-w-.012,z+h+.012)],'black',.01); c.poly(v,[(-w,z-h),(w,z-h),(w,z+h),(-w,z+h)],'plate',.01); c.poly(v,[(-w,z+.043),(w,z+.043),(w,z+h),(-w,z+h)],'blue',.008); c.poly(v,[(-w,z-h),(w,z-h),(w,z-h+.018),(-w,z-h+.018)],'gold',.004); c.text(v,0,z+.060,'NEW YORK',.030,'plate'); c.text(v,0,z-.006,'HJR 4182',.060,'blue')
+    w,h=.152,.076; c.poly(v,[(-w-.012,z-h-.012),(w+.012,z-h-.012),(w+.012,z+h+.012),(-w-.012,z+h+.012)],'black',.01); c.poly(v,[(-w,z-h),(w,z-h),(w,z+h),(-w,z+h)],'plate',.01); c.poly(v,[(-w,z+.043),(w,z+.043),(w,z+h),(-w,z+h)],'blue',.008); c.poly(v,[(-w,z-h),(w,z-h),(w,z-h+.018),(-w,z-h+.018)],'gold',.004); c.text(v,0,z+.060,'NEW YORK',.030,'plate'); 0
 def arches(c,k,w):
     for y in c.j['wy']: c.disc('side_' if 0 else 'side',y,c.j['wr']*1.03,c.j['wr']*1.15+w,k)
 def swatches(c):
@@ -118,7 +118,61 @@ def van():
     lamp(c,[(.50,.80),(1.0,.80),(1.0,1.03),(.62,1.03),(.50,.97)],[(4,.80),(4,1.03),(3.05,1.06),(2.86,1.09),(2.98,.84)],((.70,.90,.052),(.86,.90,.046)),[(.55,.83),(.93,.83)],[(3.3,.83),(3.02,.86),(2.94,1.05)])
     mesh(c,'front',[(-.46,.68),(.46,.68),(.47,1.03),(-.47,1.03)],(.73,.79,.85,.91,.97),'satin',.018); c.line('front',[(-.47,1.035),(-.465,.675),(.465,.675),(.47,1.035)],'chrome',.018,close=True); c.poly('front',[(-1.1,0),(1.1,0),(1.1,.64),(-1.1,.64)],'plast',.02); c.poly('front',[(-.6,.44),(.6,.44),(.6,.53),(-.6,.53)],'line',.02); c.disc('front',.80,.50,.045,'head',True); plate(c,'front',.575); gap(c,'front',[(-1,1.09),(-.4,1.06),(.4,1.06),(1,1.09)])
     c.line('top',curve([(2.72,.86),(2.9,.86),(3.0,.80),(3.08,.62)]),'line',.008); c.line('top',curve([(3.08,.62),(3.12,.4),(3.13,.2),(3.13,0)]),'line',.008); glasses(c,(),side=(-.55,.72),scr=(.82,.80),rear=False); swatches(c); return c
-C=[sedan(),suv(),van()]; rng=np.random.default_rng(5)
+class Bus(Cell): # its own sheet: right side, left side, then front, back, half the roof and the flat swatches
+    def __init__(s): s.S=160; s.c=Image.new('RGB',(2048*Q,1536*Q),K['paint'][0]); s.m=Image.new('RGB',(2048*Q,1536*Q),(128,K['paint'][2],255)); s.d=(ImageDraw.Draw(s.c),ImageDraw.Draw(s.m))
+    def pt(s,v,p): a,b=p; S=s.S; x,y={'R':((a+6.1)*S,500-b*S),'L':((6.1-a)*S,1010-b*S),'front':(10+(1.32-a)*S,1530-b*S),'rear':(450+(1.32+a)*S,1530-b*S),'top':(900+(a+6.1)*80,1030+b*160)}[v]; return x*Q,y*Q
+def bus():
+    c=Bus(); K['navy']=((22,50,112),0,nm(.2),128); K['sky']=((70,140,205),0,nm(.2),128); wy=(3.35,-2.75)
+    for v in 'RL':
+        up=curve([(-6.2,1.42),(-2.5,1.40),(-1.0,1.02),(1.6,.86)],40)+curve([(1.6,.86),(3.5,.76),(5.0,.72),(6.2,.72)],30); c.poly(v,[(6.2,0),(-6.2,0)]+up,'navy'); c.line(v,[(a,b+.045) for a,b in up],'gold',.05); c.line(v,[(a,b+.115) for a,b in up],'sky',.045); c.poly(v,[(-6.2,0),(6.2,0),(6.2,.50),(-6.2,.50)],'plast')
+        for y in (-5.2,-4.2,-1.55,.4,1.5,2.5,4.15): c.line(v,[(y,.50),(y,1.36)],'line',.009)
+        c.line(v,[(-6.1,.98),(-3.4,.98)],'line',.009); c.poly(v,[(-5.95,1.38),(5.72,1.38),(5.60,2.62),(-5.95,2.62)],'gloss',.10); c.line(v,[(-5.9,2.70),(5.5,2.70)],'line',.012)
+        doors=((4.72,.64),(-.55,.72)) if v=='R' else ()
+        for k in range(8):
+            a,b=-5.60+k*1.4,-5.60+k*1.4+1.31
+            if any(a<d+w and b>d-w for d,w in doors):
+                for d,w in doors:
+                    if a<d+w and b>d-w:
+                        if d-w-a>.35: b=d-w-.06
+                        elif b-d-w>.35: a=d+w+.06
+                        else: b=a
+            if b-a>.3 and b<5.65: c.poly(v,[(a,1.46),(b,1.46),(b,2.55),(a,2.55)],'glass',.07); c.line(v,[(a+.04,2.22),(b-.04,2.22)],'black',.022)
+        if v=='L': c.poly(v,[(4.30,1.42),(5.50,1.34),(5.42,2.55),(4.30,2.55)],'gloss',.06); c.poly(v,[(4.36,1.48),(5.42,1.40),(5.35,2.48),(4.36,2.48)],'glass',.07); c.line(v,[(4.88,1.45),(4.88,2.48)],'black',.03)
+        for d,w in doors:
+            c.poly(v,[(d-w-.05,.42),(d+w+.05,.42),(d+w+.05,2.66),(d-w-.05,2.66)],'gloss',.04)
+            for s in(-1,1): q=d+s*w/2; c.poly(v,[(q-w/2+.05,.56),(q+w/2-.05,.56),(q+w/2-.05,2.56),(q-w/2+.05,2.56)],'glass',.06); c.line(v,[(d+s*.09,1.0),(d+s*.09,1.9)],'gold',.022)
+            c.poly(v,[(d-w,.42),(d+w,.42),(d+w,.47),(d-w,.47)],'gold')
+        for y in(-5.7,-3.9,-1.7,.9,2.2,4.1 if v=='L' else 3.98): c.poly(v,[(y-.05,.60),(y+.05,.60),(y+.05,.65),(y-.05,.65)],'amber',.01)
+        # an advert between the wheels, with the fleet number and name above the windows
+        if v=='L': A=(-2.0,2.6); c.poly(v,[(A[0],.60),(A[1],.60),(A[1],1.28),(A[0],1.28)],'satin',.02); c.poly(v,[(A[0]+.03,.63),(A[1]-.03,.63),(A[1]-.03,1.25),(A[0]+.03,1.25)],'red',.01); c.text(v,.3,1.02,'WAX CITY RECORDS',.30,'plate'); c.text(v,.3,.75,'TWO FLOORS OF VINYL',.14,'gold')
+        c.text(v,-3.6,2.80,'NEW YORK CITY BUS',.15,'navy'); c.text(v,4.7 if v=='L' else 3.0,1.20,'4417',.13,'navy')
+        for y in wy: c.disc(v,y,.49,.61,'plast'); c.disc(v,y,.49,.585,'line')
+        c.poly(v,[(5.60,.74),(6.2,.74),(6.2,.98),(5.72,.98)],'line',.04); c.poly(v,[(5.63,.76),(6.2,.76),(6.2,.96),(5.74,.96)],'lens',.04)
+    for v in('front','rear'):
+        c.poly(v,[(-1.4,0),(1.4,0),(1.4,.72 if v=='front' else 1.42),(-1.4,.72 if v=='front' else 1.42)],'navy')
+        if v=='front': c.line(v,[(-1.4,.765),(1.4,.765)],'gold',.05); c.line(v,[(-1.4,.835),(1.4,.835)],'sky',.045)
+        else: c.line(v,[(-1.4,1.465),(1.4,1.465)],'gold',.05); c.line(v,[(-1.4,1.535),(1.4,1.535)],'sky',.045)
+    v='front'; c.poly(v,[(-1.4,1.18),(1.4,1.18),(1.4,2.95),(-1.4,2.95)],'gloss',.05)
+    for s in(-1,1): c.poly(v,[(s*.015,1.28),(s*1.16,1.32),(s*1.13,2.50),(s*.015,2.50)],'glass',.09)
+    lampP=[(.70,.76),(1.4,.76),(1.4,1.0),(.76,1.0)]; c.poly(v,lampP,'line',.05,True); c.poly(v,[(.725,.78),(1.4,.78),(1.4,.98),(.78,.98)],'lens',.05,True)
+    for x in(.87,1.06): c.disc(v,x,.88,.078,'satin',True); c.disc(v,x,.88,.064,'head',True)
+    c.poly(v,[(1.17,.82),(1.24,.82),(1.24,.94),(1.17,.94)],'amber',.01,True); c.text(v,0,1.03,'4417',.12,'navy'); c.poly(v,[(-1.4,0),(1.4,0),(1.4,.40),(-1.4,.40)],'plast'); plate(c,v,.90); c.text(v,0,.894,'BUS 4417',.055,'blue')
+    v='rear'; c.poly(v,[(-1.0,1.62),(1.0,1.62),(1.0,2.95),(-1.0,2.95)],'gloss',.08); c.poly(v,[(-.92,1.72),(.92,1.72),(.92,2.50),(-.92,2.50)],'black',.04)
+    for i in range(9): c.line(v,[(-.88,1.77+i*.083),(.88,1.77+i*.083)],'satin',.020)
+    c.poly(v,[(-.95,.70),(.95,.70),(.95,1.36),(-.95,1.36)],'line',.03); c.poly(v,[(-.935,.715),(.935,.715),(.935,1.345),(-.935,1.345)],'navy',.03); [c.line(v,[(-.78,.80+i*.05),(-.18,.80+i*.05)],'black',.020) for i in range(9)]; plate(c,v,.98) if 0 else None; c.text(v,.42,1.12,'4417',.20,'plate')
+    for z,k in((.78,'tailon'),(1.00,'tail'),(1.22,'amber'),(1.60,'tailon'),(1.82,'rev')): c.disc(v,1.12,z,.092,'line',True); c.disc(v,1.12,z,.080,k,True)
+    c.poly(v,[(-1.4,0),(1.4,0),(1.4,.62),(-1.4,.62)],'plast')
+    for y in np.arange(-5.5,5.6,1.1): c.line('top',[(y,0),(y,1.3)],'soft',.014)
+    for i,k in enumerate(('paint','black','rubber','chrome','white','tailsw','amber','head','red')):
+        for d,q in zip(c.d,c.pen(k)): d.rectangle([(1000+60*i)*Q,1370*Q,(1060+60*i)*Q,1430*Q],fill=q)
+    r=np.random.default_rng(8); A=np.asarray(c.c.resize((2048,1536),Image.BOX),np.float32).copy(); v=np.arange(1536)[:,None]; z=np.where(v<510,(500-v)/160,np.where(v<1020,(1010-v)/160,(1530-v)/160))*np.ones((1,2048)); n=sum(np.asarray(Image.fromarray((r.random((1536//s_+2,2048//s_+2))*255).astype(np.uint8)).resize((2048,1536),Image.BICUBIC),np.float32)/255*w for s_,w in((90,.5),(24,.3),(6,.2)))
+    low=np.clip(1-(z-.3)/1.0,0,1)**1.6; low[1020:,870:]=.06; low[1365:1435,990:]=0; g=np.clip(low*(.25+1.1*n)-.05,0,1)[...,None]*.40; A=A*(1-g)+np.array([104,96,86])*g*.9
+    Image.fromarray(np.clip(A,0,255).astype(np.uint8)).save(H+'/game/assets/bus.jpg',quality=90); Image.fromarray(np.asarray(c.m.resize((1024,768),Image.BOX))).save(H+'/game/assets/bus_m.png',optimize=True)
+bus()
+C=[sedan(),suv(),van()]
+for i,ch in enumerate('ABCDEFGHJKLMNPRSTUVWXYZ0123456789'): # letters for the plates; the game picks seven per car
+    for d,k in zip(C[0].d,(0,1)): d.rectangle([(20+i*40)*Q,944*Q,(60+i*40)*Q,1000*Q],fill=C[0].pen('plate')[k]); d.text(((40+i*40)*Q,972*Q),ch,C[0].pen('blue')[k],F(50),anchor='mm')
+rng=np.random.default_rng(5)
 A=np.concatenate([np.asarray(c.c.resize((2048,1024),Image.BOX),np.float32) for c in C]); M=np.concatenate([np.asarray(c.m.resize((1024,512),Image.BOX)) for c in C])
 def cloud(h,w,s): return np.asarray(Image.fromarray((rng.random((h//s+2,w//s+2))*255).astype(np.uint8)).resize((w,h),Image.BICUBIC),np.float32)/255
 for i,c in enumerate(C): # road dirt, thicker low down and behind the wheels

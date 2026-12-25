@@ -6,7 +6,7 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T0=time.time()
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
-MN=['car_body','Tyre','Chrome','K van','K amber','K print','Beacon','K energy','van_body']; MT={n:bpy.data.materials.new(n) for n in MN}
+MN=['car_body','Tyre','Chrome','K van','K amber','K print','Beacon','K energy','van_body','bus_body','K prnt2']; MT={n:bpy.data.materials.new(n) for n in MN}
 def key(k,x): # smooth curve through (x,value) points
     k=sorted(k); X=[a for a,_ in k]; V=[b for _,b in k]
     if x<=X[0]: return V[0]
@@ -80,6 +80,21 @@ def shell(c,lo):
     for y in c['wy']:
         for s in(-1,1): bpy.ops.mesh.primitive_cylinder_add(vertices=16 if lo else 36,radius=c['wr']*1.15,depth=.42,location=(s*(wd-.12),y,c['wr']*1.03),rotation=(0,math.pi/2,0)); q=bpy.context.object; q.data.materials.append(MT['Tyre']); cut.append(q); d=o.modifiers.new('b','BOOLEAN'); d.object=q; d.operation='DIFFERENCE'; d.solver='EXACT'
     bpy.context.view_layer.update(); m2=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); [bpy.data.objects.remove(q) for q in cut+[o]]; return m2,tree
+def shade(o,lo,ao): # how much sky each point sees
+    o.normal_update(); o.verts.ensure_lookup_table(); bv=BVHTree.FromBMesh(o); rng=np.random.default_rng(3); H=[]
+    for i in range(20 if lo else 40): r=math.sqrt((i+.5)/(20 if lo else 40)); p=i*2.39996; H.append(Vector((r*math.cos(p),r*math.sin(p),math.sqrt(1-r*r))))
+    A={}
+    for f in o.faces:
+        for l in f.loops:
+            v=l.vert; n=v.normal if v.normal.length>.5 and v.normal.dot(f.normal)>.6 else f.normal; k=(v.index,round(n.x,1),round(n.y,1),round(n.z,1))
+            if k not in A:
+                t=n.orthogonal().normalized(); u=n.cross(t); p=v.co+n*.008; h=0
+                for d in H:
+                    w=t*d.x+u*d.y+n*d.z; r=bv.ray_cast(p,w,1.6)
+                    if r[0] is not None: h+=1-.5*r[3]/1.6
+                    elif w.z<-.05 and p.z/-w.z<1.2: h+=.75*(1-p.z/-w.z/1.2)
+                A[k]=max(0,1-h/len(H))
+            l[ao].uv=(A[k],0)
 def build(name,lo=False):
     c=CARS[name]; ci=CELL[name]; me,tree=shell(c,lo); wd,wr=c['wd'],c['wr']; b=Bits(); whl=Bits(); van=name=='van'
     def side(y,z): h=tree.ray_cast(Vector((2,y,z)),Vector((-1,0,0)))[0]; return h.x if h else wd
@@ -136,20 +151,7 @@ def build(name,lo=False):
             for l in g.loops: l[uv].uv=swatch(ci,k) if mi is not None else (0,0)
     merge(b,body); merge(whl,None)
     for P in ex: g=o.faces.new([o.verts.new(p) for p in P]); g.material_index=3; [setattr(l[uv],'uv',q) for l,q in zip(g.loops,[(0,0),(1,0),(1,1),(0,1)])]
-    o.normal_update(); o.verts.ensure_lookup_table(); bv=BVHTree.FromBMesh(o); rng=np.random.default_rng(3); H=[]
-    for i in range(20 if lo else 40): r=math.sqrt((i+.5)/(20 if lo else 40)); p=i*2.39996; H.append(Vector((r*math.cos(p),r*math.sin(p),math.sqrt(1-r*r))))
-    A={}
-    for f in o.faces:
-        for l in f.loops:
-            v=l.vert; n=v.normal if v.normal.length>.5 and v.normal.dot(f.normal)>.6 else f.normal; k=(v.index,round(n.x,1),round(n.y,1),round(n.z,1))
-            if k not in A:
-                t=n.orthogonal().normalized(); u=n.cross(t); p=v.co+n*.008; h=0
-                for d in H:
-                    w=t*d.x+u*d.y+n*d.z; r=bv.ray_cast(p,w,1.6)
-                    if r[0] is not None: h+=1-.5*r[3]/1.6
-                    elif w.z<-.05 and p.z/-w.z<1.2: h+=.75*(1-p.z/-w.z/1.2)
-                A[k]=max(0,1-h/len(H))
-            l[ao].uv=(A[k],0)
+    shade(o,lo,ao)
     m=bpy.data.meshes.new(name+('_lo' if lo else '')); o.to_mesh(m); o.free(); [m.materials.append(MT[n]) for n in MN]; m.set_sharp_from_angle(angle=math.radians(40)); ob=bpy.data.objects.new(m.name,m); sc.collection.objects.link(ob)
     cnt={}; [cnt.__setitem__(MN[p.material_index],cnt.get(MN[p.material_index],0)+len(p.vertices)-2) for p in m.polygons]; print('AUTO',m.name,sum(cnt.values()),cnt,round(time.time()-T0,1)); return side,topz
 def extra(name,parts,strips): # roof sign or light bar, with a printed strip that follows the doors
@@ -165,10 +167,54 @@ def extra(name,parts,strips): # roof sign or light bar, with a printed strip tha
                 q=[(i,j),(i+1,j),(i+1,j+1),(i,j+1)]; q=q if s>0 else q[::-1]; g=o.faces.new([G[a][b_] for a,b_ in q]); g.smooth=True; g.material_index=MN.index('K print')
                 for l,(a,b_) in zip(g.loops,q): l[uv].uv=(u0+(u1-u0)*(a/NY if s>0 else 1-a/NY),v0+(v1-v0)*b_/NZ)
     m=bpy.data.meshes.new(name); o.to_mesh(m); o.free(); [m.materials.append(MT[n]) for n in MN]; m.set_sharp_from_angle(angle=math.radians(40)); sc.collection.objects.link(bpy.data.objects.new(name,m))
+def bus(lo=False): # 12 m city bus: rings of a rounded oblong from skirt to roof. Its own picture, 2048x1536: right side, left side, then front, back and half the roof
+    T=(2048,1536); S=160; M=64 if lo else 176; A=outline(11,M,4.6); o=bmesh.new(); bi=MN.index('bus_body'); R=[]
+    L=[(.34,1.27,5.93,-5.95),(.42,1.29,5.98,-5.98),(.95,1.30,6.02,-6.0),(1.20,1.30,6.01,-6.0),(1.42,1.295,5.98,-6.0),(2.0,1.285,5.90,-5.98),(2.58,1.27,5.81,-5.95),(2.80,1.255,5.76,-5.92),(2.94,1.21,5.69,-5.86),(3.02,1.11,5.57,-5.75),(3.07,.90,5.30,-5.50),(3.10,.45,4.7,-4.9)]
+    for z,w,f_,r_ in (L[::2]+[L[-1]] if lo else L): R.append([(sx*w,sy*(f_ if sy>0 else -r_),z) for sx,sy in A])
+    V=[[o.verts.new(p) for p in r_] for r_ in R]
+    for a,d in zip(V,V[1:]):
+        for i in range(M): o.faces.new((a[i],a[(i+1)%M],d[(i+1)%M],d[i]))
+    o.faces.new(V[0][::-1]); o.faces.new(V[-1]); bmesh.ops.recalc_face_normals(o,faces=o.faces); me=bpy.data.meshes.new('b'); o.to_mesh(me); o.free(); me.materials.append(MT['bus_body']); me.materials.append(MT['Tyre']); q=bpy.data.objects.new('b',me); sc.collection.objects.link(q); cut=[]; wy=(3.35,-2.75); wr=.48
+    for y in wy:
+        for s in(-1,1): bpy.ops.mesh.primitive_cylinder_add(vertices=16 if lo else 36,radius=wr*1.20,depth=.60,location=(s*1.18,y,wr*1.02),rotation=(0,math.pi/2,0)); c=bpy.context.object; c.data.materials.append(MT['Tyre']); cut.append(c); d=q.modifiers.new('b','BOOLEAN'); d.object=c; d.operation='DIFFERENCE'; d.solver='EXACT'
+    bpy.context.view_layer.update(); m2=bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); [bpy.data.objects.remove(c) for c in cut+[q]]
+    o=bmesh.new(); o.from_mesh(m2); o.loops.layers.uv.new('UVMap'); o.loops.layers.uv.new('AO'); uv,ao=o.loops.layers.uv['UVMap'],o.loops.layers.uv['AO']; px=lambda x,y:(x/T[0],1-y/T[1]); sw=lambda k:px(1000+60*SW[k]+30,1400)
+    for f_ in o.faces:
+        f_.smooth=True; n=f_.normal; blk=f_.material_index==1 or n.z<-.75; f_.material_index=bi
+        for l in f_.loops:
+            x,y,z=l.vert.co
+            if blk: l[uv].uv=sw('rubber')
+            elif n.z>.72: l[uv].uv=px(900+(y+6.1)*80,1030+abs(x)*80*2)
+            elif abs(n.x)>abs(n.y): l[uv].uv=px((y+6.1)*S,500-z*S) if n.x>0 else px((6.1-y)*S,1010-z*S)
+            else: l[uv].uv=px(10+(1.32-x if n.y>0 else 1.32+x)*S+(0 if n.y>0 else 440),1530-z*S)
+    b=Bits(); w=Bits(); B=b.box
+    for y in wy:
+        for s in(-1,1):
+            n=14 if lo else 32; x=1.285
+            w.lathe(s*x,y,wr,s,[(-.30,wr*.6),(-.30,wr*.96),(-.26,wr),(-.03,wr),(-.004,wr*.95),(.002,wr*.82),(-.004,wr*.66)] if not lo else [(-.28,wr),(-.01,wr),(0,wr*.64)],n,'Tyre')
+            w.lathe(s*x,y,wr,s,([(-.004,wr*.66),(.004,wr*.63),(-.05,wr*.56),(-.10,wr*.34),(-.045,wr*.31),(-.035,wr*.22),(-.035,.004)] if y>0 else [(-.004,wr*.66),(.004,wr*.63),(-.16,wr*.56),(-.18,wr*.34),(-.06,wr*.30),(-.03,wr*.20),(-.03,.004)]) if not lo else [(0,wr*.64),(-.08,wr*.4),(-.04,.004)],n,'Chrome')
+            if not lo: [w.rod((s*(x-.05),y+math.cos(k*.6283)*wr*.42,wr+math.sin(k*.6283)*wr*.42),(s*(x-.015 if y>0 else x-.02),y+math.cos(k*.6283)*wr*.42,wr+math.sin(k*.6283)*wr*.42),.018,'Chrome',6) for k in range(10)]
+    v=0 if lo else .05; B(-.86,1.3,3.04,.86,4.3,3.30,'white',v*1.6,2); B(-.92,-5.3,3.02,.92,-2.9,3.34,'white',v*1.6,2); B(-.72,-1.9,3.05,.72,-.6,3.17,'white',v,1); B(-1.22,5.86,.36,1.22,6.12,.66,'black',v,2); B(-1.22,-6.12,.36,1.22,-5.9,.64,'black',v,2)
+    for s in(-1,1):
+        P=[(s*1.16,5.72,2.86),(s*1.36,6.02,2.84),(s*1.44,6.16,2.66)]; [b.rod(P[i],P[i+1],.022,'black',6) for i in(0,1)]; B(s*1.33,6.10,2.08,s*1.55,6.20,2.66,'black',v*.7,2); B(s*1.35,6.094,2.12,s*1.53,6.099,2.62,'chrome')
+        if not lo: b.rod((s*.10,6.03,1.36),(s*.78,5.99,2.05),.012,'black',4); b.rod((s*.10,6.035,1.32),(s*.40,6.02,1.66),.02,'black',5); [B(s*x_-.05,5.68,2.98,s*x_+.05,5.78,3.03,'amber',.01) for x_ in(.12,.95)]
+    if not lo: # folded bike rack on the front bumper
+        for z in(.72,1.10): b.rod((-.78,6.20,z),(.78,6.20,z),.024,'black',6)
+        for x_ in(-.78,-.26,.26,.78): b.rod((x_,6.20,.72),(x_,6.20,1.10),.022,'black',6); 
+        for x_ in(-.5,.5): b.rod((x_,6.0,.62),(x_,6.20,.72),.022,'black',6)
+    for B_,mi in((b,bi),(w,None)):
+        m={a:o.verts.new(a.co) for a in B_.b.verts}
+        for f_ in B_.b.faces:
+            k=f_[B_.m].decode(); g=o.faces.new([m[a] for a in f_.verts]); g.smooth=True; g.material_index=MN.index(k) if mi is None else mi
+            for l in g.loops: l[uv].uv=sw(k) if mi is not None else (0,0)
+    def card(P,q): g=o.faces.new([o.verts.new(p) for p in P]); g.material_index=MN.index('K prnt2'); [setattr(l[uv],'uv',c) for l,c in zip(g.loops,q)]
+    r0=[(0,.5),(1,.5),(1,1),(0,1)]; r1=[(0,0),(1,0),(1,.5),(0,.5)]
+    card([(.92,5.835,2.60),(-.92,5.835,2.60),(-.92,5.80,2.88),(.92,5.80,2.88)],r0); card([(-.40,-5.99,2.62),(.40,-5.99,2.62),(.40,-5.965,2.84),(-.40,-5.965,2.84)],r1); card([(1.294,2.05,2.60),(1.294,3.25,2.60),(1.276,3.25,2.80),(1.276,2.05,2.80)],r0)
+    shade(o,lo,ao); m=bpy.data.meshes.new('bus'+('_lo' if lo else '')); o.to_mesh(m); o.free(); [m.materials.append(MT[n]) for n in MN]; m.set_sharp_from_angle(angle=math.radians(40)); sc.collection.objects.link(bpy.data.objects.new(m.name,m)); print('AUTO',m.name,sum(len(p.vertices)-2 for p in m.polygons))
 f={}
 def roofs(n): print('ROOF',n,[round(f[n][1](0,2.4-.3*i if abs(2.4-.3*i)<2.35 else math.copysign(2.33,2.4-.3*i)),2) for i in range(17)])
 for n in CARS: f[n]=build(n); build(n,True)
-roofs('sedan'); roofs('suv'); s,t=f['sedan']; z=t(0,-.1); extra('cabtop',[((-.34,-.17,z+.02,.34,-.03,z+.17),'K amber'),((-.30,-.18,z-.03,.30,-.02,z+.03),'car_body')],(s,-1.00,1.00,.42,.70,(0,.752,1,.998)))
+bus(); bus(True); roofs('sedan'); roofs('suv'); s,t=f['sedan']; z=t(0,-.1); extra('cabtop',[((-.34,-.17,z+.02,.34,-.03,z+.17),'K amber'),((-.30,-.18,z-.03,.30,-.02,z+.03),'car_body')],(s,-1.00,1.00,.42,.70,(0,.752,1,.998)))
 s,t=f['suv']; z=t(0,0); extra('copbar',[((-.60,-.13,z+.03,-.10,.13,z+.13),'Beacon'),((.10,-.13,z+.03,.60,.13,z+.13),'K energy'),((-.12,-.12,z+.03,.12,.12,z+.12),'car_body'),((-.50,-.10,z-.03,.50,.10,z+.04),'car_body')],(s,-.98,.98,.52,.82,(0,.252,1,.498)))
 json.dump({n:OUTL[CARS[n]['Y0'],CARS[n]['wd']]|{k:CARS[n][k] for k in('S','Y0','wy','wr','wd')} for n in CARS},open(ROOT+'/blender/out/autos.json','w'))
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=ROOT+'/game/assets/autos.glb',use_selection=True,export_format='GLB',export_yup=True,export_animations=False,export_image_format='NONE'); print('DONE',round(time.time()-T0,1),os.path.getsize(ROOT+'/game/assets/autos.glb'))
