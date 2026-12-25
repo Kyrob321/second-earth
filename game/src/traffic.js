@@ -20,7 +20,7 @@ export class Traffic{constructor(o){Object.assign(this,o);this.on=new Set();this
    const[g,who]=this.ahead(c,p,race),hold=G.quake>.9||G.state==='impact'||v.flat,want=hold?0:Math.min(c.top,Math.sqrt(2*5.5*Math.max(0,g-1.1))),a=want>c.s?Math.min(3.4,(want-c.s)/dt):Math.max(-9.5,(want-c.s)/dt);
    c.s=Math.max(0,c.s+a*dt);if(g<.25)c.s=Math.min(c.s,.0+Math.max(0,c.s-14*dt));const dx=v.x-p.x,dz=c.z-p.z,dist=Math.hypot(dx,dz),pan=Math.max(-1,Math.min(1,(dx*Math.cos(p.yaw)-dz*Math.sin(p.yaw))/(dist+4)));
    c.p+=((c.s>.05||a<0&&c.s>0?-a*.0045:0)-c.p)*Math.min(1,dt*6);
-   if(c.s>.02||Math.abs(c.p)>.0008){any=1;v.x+=c.d*c.s*dt;v.box.on=false;v.q.setFromAxisAngle(Y1,-c.d*Math.PI/2).multiply(Q.setFromAxisAngle(X1,c.p))}
+   if(c.s>.02||Math.abs(c.p)>.0008){any=1;v.x+=c.d*c.s*dt;v.roll=((v.roll||0)+c.s*dt/.36)%6.2832;v.box.on=false;v.q.setFromAxisAngle(Y1,-c.d*Math.PI/2).multiply(Q.setFromAxisAngle(X1,c.p))}
    const over=Math.abs(dx)<LEN+.36&&Math.abs(dz)<1.36;if(c.s<=.02&&!v.box.on)Object.assign(v.box,{x0:v.x-LEN,x1:v.x+LEN,z0:c.z-1,z1:c.z+1,on:!over});
    if(over&&c.s>3.2&&p.y<2.6&&!c.hit&&!G.under&&!G.carry){c.hit=1;c.s*=.3;this.hurt(22,v.top?'A taxi':'A car',1)}
    if((c.horn-=dt)<0){c.horn=R(2.5,7);if(who&&g<9||g<3&&Math.random()<.35)this.au.honk(dist,pan,c.top)}

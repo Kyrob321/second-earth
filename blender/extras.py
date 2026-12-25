@@ -22,6 +22,12 @@ R.seed(9); b=B(); slab(b,(.98,-.66,.10),.24,.26,'conc_k',7); slab(b,(.90,.68,.09
 for i in range(16): brickat(b,(R.choice((R.uniform(-1.0,-.1),R.uniform(1.25,1.6))),R.uniform(-1.0,1.0),.055),R.random()*3,'brickp_k',.8)
 for i in range(4): brickat(b,(-.35+R.uniform(-.15,.15),R.uniform(-.1,.5),.27),R.random()*3,'brickp_k',.8)
 done([b.obj('x')],'pinbase')
+# a round trunk with a flared foot, set over the thin one in the tree models
+R.seed(4); b=B(); pr=[(0,.27),(.10,.205),(.35,.165),(.9,.15),(1.6,.142),(2.2,.138),(2.42,.115)]; n=14; bump=[R.uniform(-.06,.06) for _ in range(n)]
+rg=[[(math.cos(i*2*math.pi/n)*r*(1+bump[i]*(2.6 if z<.05 else 1)),math.sin(i*2*math.pi/n)*r*(1+bump[i]*(2.6 if z<.05 else 1)),z) for i in range(n)] for z,r in pr]
+for k in range(len(rg)-1):
+    for i in range(n): j=(i+1)%n; b.q([rg[k][i],rg[k][j],rg[k+1][j],rg[k+1][i]],'bark_k')
+b.q(rg[-1],'bark_k'); o=done([b.obj('x')],'trunk'); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); w_=o.modifiers.new('w','WELD'); w_.merge_threshold=.002
 # food: hot dogs on the grill, pretzels on a rack, a row of cans, napkins
 b=B()
 def ball(c,r,m,sx=1): b.cyl((c[0]-r*sx,c[1],c[2]),r,2*r*sx,m,10,ax=0)
