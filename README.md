@@ -25,7 +25,7 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 `?hud=0` hides the interface. `?cam=hero|start|front|total|mid|late|park|people|back|high` shows a fixed shot.
 
 ## How it is made
-- `blender/kit.py` and `blender/nyc.py` build every model and export `game/assets/kit.glb`. `blender/earth_maps.py` and `blender/game_maps.py` make the planet, brick and noise textures.
+- `blender/kit.py` and `blender/nyc.py` build every model and export `game/assets/kit.glb`. `blender/extras.py` adds the slab, its rubble and the cart food in `game/assets/extras.glb`. `blender/earth_maps.py` and `blender/game_maps.py` make the planet, brick and noise textures.
 - `game/src/`: `layout` (the plan of a run), `world` (city), `sky` (planet and eclipse), `space` (the collision behind the menus), `fx` (fire, dust, falling buildings), `heroes`, `events` (what happens next, rifts, birds), `people`, `audio` (all synthesised), `ui`, `main` (player, clock, light, endings).
 - The look: `surface` (scanned materials, dirt, puddles, ripples and wet reflections, ground mist, rooms behind the shop windows), `weather` (rain, splashes, leaves, embers), `post` (contact shadows, glow, AgX film colour, light motion blur).
 - The last act: burning rooms behind windows and firelit towers (`surface`, `world`), smoke columns and grass (`weather`), and the park landing zone with floodlights, barricades and a crowd boarding the ship (`world.landing`, `people.parkStep`).
@@ -40,6 +40,9 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - The subway (`subway.js`): one shader lights the whole station from its ceiling lamps, the train, the stairs and the blast. The station takes the name of the street you came from.
 - People underground (`people.js`, `station` and `below`): while you are in the subway, part of the crowd moves to the benches, walls and platform. When the blast comes, most people on the street run from it and some crouch; in the station the runners turn back, the people standing crouch, and people on the benches either get up and run or duck where they sit. Anyone the fire reaches is no longer drawn (`Wave.dist`).
 - Thrown cars (`events.js`, `cars`): each one rests on its lowest corner and slides clear of other cars.
+- Freeing someone (`rescue.js`): eight people sit with their legs under a slab. Holding E walks you to its edge, you squat and lift it with both hands, and they get out and stand up. Let go early and it falls back.
+- The nearest food cart has a vendor until things get bad (`people`, `vendor`).
+- Scattered rubble is turned nearly flat and set on its lowest corners (`fx`, `lay`).
 - Cross-town traffic (`traffic.js`): each cross street gets a short line of cars that drives one way across town as you come near. They brake for you, for people and for anything in the lane, honk, and queue behind the buses at the far end.
 - People on the cross streets (`people.js`, `spawn` and `held`): some come out of the side streets toward the avenue, and runners wait for a passing car.
 - The flight out (`main.js`, `flight` and the `safe` state): `people.js` `board` seats passengers on the ship's benches, with anyone you freed among them in a yellow shirt. `world.south` is the city beyond the park, drawn only during this ending.

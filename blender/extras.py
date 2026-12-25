@@ -1,0 +1,40 @@
+"""Small later additions, exported apart from the main kit: the slab that pins someone down, what it rests on, and the food on the hot dog cart.
+Run: Blender -b --factory-startup --python blender/extras.py"""
+import os
+HERE=os.path.dirname(os.path.abspath(__file__)); K=open(HERE+'/kit.py').read(); __file__=HERE+'/kit.py'
+exec(K[:K.index('# buildings: front face')]); exec(K[K.index('# broken masonry'):K.index('R.seed(77)')])
+for n_ in('mustard','pretzel'): M.setdefault(n_+'_k',mat('K '+n_,(.6,.35,.1)))
+# a torn piece of floor slab: x=0 is the edge it turns on, x=1.2 the edge you lift; y runs along the legs under it
+R.seed(5); b=B(); n=9; L=[]
+for i in range(n+1): L.append((1.16+R.uniform(-.09,.05),-.78+i*1.56/n))
+for i in range(3): L.append((.86-i*.36+R.uniform(-.05,.05),.80+R.uniform(-.07,.07)))
+for i in range(n+1): L.append((R.uniform(-.02,.07),.78-i*1.56/n))
+for i in range(3): L.append((.20+i*.32+R.uniform(-.05,.05),-.80+R.uniform(-.07,.07)))
+N=len(L); c=(.58,0); g=lambda p,k,z:(c[0]+(p[0]-c[0])*k,c[1]+(p[1]-c[1])*k,z)
+bot=[g(p,R.uniform(.95,.99),0) for p in L]; mid=[g(p,1.02,R.uniform(.05,.10)) for p in L]; top=[g(p,R.uniform(.94,.99),R.uniform(.145,.165)) for p in L]
+for i in range(N):
+    j=(i+1)%N; b.q([bot[i],bot[j],mid[j],mid[i]],'conc_k'); b.q([mid[i],mid[j],top[j],top[i]],'conc_k'); b.q([(c[0],c[1],.155),top[i],top[j]],'conc_k'); b.q([(c[0],c[1],0),bot[j],bot[i]],'conc_k')
+for x in(.25,.62,.98):
+    for s in(-1,1): y=s*.74; q=(x+R.uniform(-.04,.04),s*R.uniform(.92,1.10),.08+R.uniform(-.03,.05)); b.bar((x,y,.08),q,.011,'iron'); b.bar(q,(q[0]+R.uniform(-.06,.06),q[1]+s*.10,q[2]+R.uniform(-.05,.12)),.011,'iron')
+for i in range(5): brickat(b,(R.uniform(.2,.8),R.uniform(-.55,.55),.21),R.random()*3,'brickp_k',.85)
+done([b.obj('x')],'pin')
+R.seed(9); b=B(); slab(b,(.98,-.66,.10),.24,.26,'conc_k',7); slab(b,(.90,.68,.09),.22,.24,'conc_k',7); slab(b,(-.32,.30,.10),.42,.24,'conc_k',8,.12); slab(b,(-.42,-.52,.07),.30,.18,'conc_k',7,-.1)
+for i in range(16): brickat(b,(R.choice((R.uniform(-1.0,-.1),R.uniform(1.25,1.6))),R.uniform(-1.0,1.0),.055),R.random()*3,'brickp_k',.8)
+for i in range(4): brickat(b,(-.35+R.uniform(-.15,.15),R.uniform(-.1,.5),.27),R.random()*3,'brickp_k',.8)
+done([b.obj('x')],'pinbase')
+# food: hot dogs on the grill, pretzels on a rack, a row of cans, napkins
+b=B()
+def ball(c,r,m,sx=1): b.cyl((c[0]-r*sx,c[1],c[2]),r,2*r*sx,m,10,ax=0)
+for i in range(4):
+    x=-.40+i*.135; b.cyl((x-.036,-.24,1.262),.030,.30,'cream_k',8,ax=1); b.cyl((x+.036,-.24,1.262),.030,.30,'cream_k',8,ax=1); b.cyl((x,-.265,1.285),.026,.35,'red_k',8,ax=1); b.bar((x,-.20,1.314),(x,.03,1.314),.006,'mustard_k')
+b.box(-.74,-.36,1.10,-.56,.10,1.13,'chrome'); [b.bar((-.65,y,1.10),(-.65,y,1.62),.010,'chrome') for y in(-.34,.08)]
+for z in(1.28,1.44,1.60):
+    b.bar((-.65,-.34,z),(-.65,.08,z),.008,'chrome')
+    for k in range(3):
+        y=-.25+k*.12; P=[(-.65+.012*math.sin(a*2),y+.048*math.sin(a),z-.055+.045*math.cos(a)) for a in[i*math.pi/5 for i in range(11)]]; [b.bar(P[i],P[i+1],.012,'pretzel_k') for i in range(10)]
+for i in range(5): b.cyl((.74,-.38+i*.10,1.10),.034,.125,('red_k','car_blu','white_k','red_k','umb_k')[i],12)
+b.box(.28,-.42,1.10,.44,-.26,1.20,'chrome'); b.box(.30,-.40,1.20,.42,-.28,1.215,'white_k')
+done([b.obj('x')],'cartfood')
+bpy.ops.object.select_all(action='DESELECT')
+for o in KIT: o.select_set(True)
+bpy.ops.export_scene.gltf(filepath=ROOT+'/game/assets/extras.glb',use_selection=True,export_format='GLB',export_yup=True,export_apply=True,export_animations=False); print('EXPORTED',os.path.getsize(ROOT+'/game/assets/extras.glb'))
