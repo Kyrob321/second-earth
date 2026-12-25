@@ -25,7 +25,7 @@ def paint(w):
         v=(h-(hz-.215))-ax*.92; gl=np.maximum(gl,np.where(torso&front&(ax<.155)&(ax>.022),line(v,.0055),0)); cr=np.abs(x)/.040+np.abs(h-(hz-.215))/.056; f=torso&front; c[f&(cr<1.)]=gold; me[f&(cr<1.)]=1; gl=np.where(f&(cr<.55),1,gl)
         # belt, boots, gloves
         bt=h-(hip+.035)+ax*.10*front; b=body&(np.abs(bt)<.022); c[b]=gold; me[b]=1; b=body&front&(ax<.03)&(np.abs(bt)<.030); c[b]=gold*.55; gl=np.where(b&(ax<.017)&(np.abs(bt)<.017),1,gl)
-        bo=h-(kn-.045+.075*np.maximum(0,-nor[:,1])); b=body&(bo<0); c[b]=gold; me[b]=1; gl=np.maximum(gl,np.where(body,line(bo+.012,.0045),0)); b=body&(h<ft-.035); c[b]=navy*.6; me[b]=0
+        bo=h-(kn-.045+.075*np.maximum(0,-nor[:,1])); b=body&(bo<0); c[b]=white*.93; me[b]=0; b=b&((bo>-.045)|(h<ft+.035)); c[b]=gold; me[b]=1; gl=np.maximum(gl,np.where(body,line(bo+.012,.0045),0)); b=body&(h<ft-.035); c[b]=navy*.6; me[b]=0
         gv=arm-2.42; b=(arm>.5)&(gv>0); c[b]=gold; me[b]=1; gl=np.maximum(gl,np.where(arm>.5,line(gv-.05,.022),0)); b=arm>2.99; c[b]=navy*.9; me[b]=0
         # fine panel seams
         s=np.maximum.reduce([np.where(torso&~front,line(ax,.0025),0),np.where(torso&front&(h<hz-.29),line(ax,.0022),0),np.where(torso,line(h-(hip+.17)-ax*.35,.0022),0),np.where(leg&(h>kn),line(h-(kn+.09)-.03*np.sin(np.arctan2(y+.02,ax-.12)*2),.0024),0),np.where(arm>.5,line(arm-1.62,.009),0)]); c*=(1-.45*s*(gl<.3))[:,None]
