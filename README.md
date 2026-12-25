@@ -32,12 +32,17 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - A news helicopter (`events.Heli`) follows the player with a searchlight and in some runs is knocked down. It lands ahead of the player, never on a trapped person. Shops, shutters, posters and murals wrap the block ends (`world`, `materials.decalM`).
 - Explosions and fires are soft burning clouds (`fx.Blaze`), sorted far to near and thinned close to the camera so the player can still see. Car paint mirrors the street (`surface`, kind `car`), and taxi stripes, plates and the news name come from one printed sheet (`materials`, `K print`).
 - You have a body (`people`, the last figure in the crowd): arms, legs and a full shadow. Only the camera's view hides its head.
-- A police car (`events`, `race`) finds a clear path through the stopped traffic and comes past you early in the run, sometimes into a fireball. Its siren gets louder as it nears.
+- On the e-bike your hands reach for the grips (`people`, `reach` and `curl`), your feet pedal, and a small screen shows speed and battery (`main`, `dash`).
+- Fallen buildings break along jagged brick edges and leave floors and inner walls standing (`materials`, `clipMat`; `fx.ruin`). Buses have seats behind the glass and a lighter copy for far away.
+- A police car, and later runaway taxis (`events`, `race`), finds a clear path through the stopped traffic and comes past you, sometimes into a fireball. The siren or horn gets louder as it nears.
 - Rubble is torn slabs, bent rods and bricks (`blender/kit.py`, `slab` and `brickat`). Car windows show seats and a steering wheel, drawn in the glass (`materials`, `K carg`).
 - `blender/cars.py` shapes the cars. `blender/people.py` makes the eight people with the MPFB add-on, and `tools/pack_people.py` packs them. `tools/get_textures.py` downloads the Poly Haven scans and makes the smaller copies the game uses.
 - `tools/shot.swift` takes pictures and timings without opening a browser (`swiftc -O tools/shot.swift -o /tmp/shot`).
 - `tools/loudness.js` renders every sound off line and reports how loud it is (run it with `tools/shot.swift`).
 - `tools/bot.js` plays the real game for balance checks: paste it in the console on a `?cam=start` page and run `__bot(0.8)`.
+
+## The first version
+The first playable version (23 December 2026) is kept in `../second-earth-first-version` with its own launcher, `Play FIRST VERSION.command`. It uses a different port, so both can run at once. In git it is the tag `first-version`.
 
 ## Credits
 - three.js r187, MIT.

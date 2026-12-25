@@ -4,7 +4,7 @@ import sys, os
 HERE=os.path.dirname(os.path.abspath(__file__)); src=open(HERE+'/scene.py').read()
 sys.argv=['x','--','1']; __file__=HERE+'/scene.py'
 exec(src[:src.index('# ---------- street\n')]) # reuse the same builders as the look frames
-for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','conc','brickp'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
+for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','conc','brickp','busg','prnt2'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
 KIT=[]
 def done(objs,name,shift=(0,0,0)):
     objs=[o for o in objs if o.type=='MESH']; bpy.ops.object.select_all(action='DESELECT')
@@ -42,10 +42,28 @@ b=B()
 for s in(-.8,.8): b.bar((s,-.3,0),(s,0,1.05),.035,'iron'); b.bar((s,.3,0),(s,0,1.05),.035,'iron')
 b.box(-1.1,-.05,.72,1.1,.05,1.02,'hazard_k'); done([b.obj('x')],'barricade')
 # city bus, side-on road block
-b=B(); b.box(-1.3,-6,.45,1.3,6,3.1,'paint_k'); [b.box(-1.32,y,1.45,1.32,y+1.35,2.5,'glass') for y in np.arange(-5.6,4.9,1.55)]; b.box(-1.1,-6.03,1.4,1.1,6.03,2.7,'glass'); b.box(-1.33,-6,1.05,1.33,6,1.2,'car_blu')
-for s in(-1,1): [b.cyl((s*1.2-.15,y,.5),.5,.3,'rubber',16,ax=0) for y in(-3.9,3.9)]
-for s in(-1,1): b.box(s*.95-.15,-6.06,.7,s*.95+.15,-5.98,.95,'tail'); b.box(s*.95-.18,5.98,.7,s*.95+.18,6.07,.95,'head')
-done([b.obj('Bus',.06)],'bus')
+b=B(); e=B(); b.box(-1.3,-6,.42,1.3,6,3.12,'paint_k'); b.box(-1.02,-5.2,3.12,1.02,-2.6,3.34,'white_k'); b.box(-.9,1.2,3.12,.9,3.6,3.28,'white_k')
+for s in(-1,1):
+    X=lambda a,c:(min(s*a,s*c),max(s*a,s*c)); a,c=X(1.29,1.315); f=lambda y0,y1,z0,z1,m,x=1.318:e.q([(s*x,y,z) for y,z in(((y0,z0),(y1,z0),(y1,z1),(y0,z1)) if s>0 else ((y1,z0),(y0,z0),(y0,z1),(y1,z1)))],m)
+    b.box(a,-5.75,1.40,c,5.7,2.62,'iron') # one dark band, with the panes set in it
+    doors=(3.95,-.55) if s>0 else ()
+    for k in range(8):
+        y=-5.62+k*1.40
+        if not any(abs(y+.65-d)<.95 for d in doors): f(y,y+1.30,1.50,2.54,'busg_k')
+    for d in doors:
+        b.box(X(1.29,1.325)[0],d-.72,.52,X(1.29,1.325)[1],d+.72,2.72,'iron'); f(d-.64,d-.04,.66,2.60,'busg_k',1.329); f(d+.04,d+.64,.66,2.60,'busg_k',1.329)
+    if s<0: f(5.0,5.62,1.50,2.54,'busg_k')
+    for y0,y1 in(((-5.98,-4.7),(-3.1,-1.3),(.2,3.1),(4.7,5.98)) if s>0 else ((-5.98,-4.7),(-3.1,3.1),(4.7,5.98))): b.box(a,y0,1.00,c,y1,1.20,'car_blu'); b.box(a,y0,.94,c,y1,.985,'gold_k')
+    for y in(-3.9,3.9) if s<0 else (-3.9,2.2 if 0 else 5.05): pass
+    for y in(-3.9,3.9 if s<0 else 2.35):
+        b.cyl((X(1.24,1.322)[0],y,.52),.60,.082,'iron',22,ax=0); b.cyl((X(1.10,1.334)[0],y,.50),.49,.234,'rubber',22,ax=0); b.cyl((X(1.30,1.342)[0],y,.50),.28,.042,'chrome',16,ax=0); b.cyl((X(1.30,1.36)[0],y,.50),.09,.06,'iron',10,ax=0)
+    tube_=[(s*1.22,5.95,2.72),(s*1.42,6.28,2.70),(s*1.42,6.30,2.45)]; b.bar(tube_[0],tube_[1],.022,'iron'); b.bar(tube_[1],tube_[2],.022,'iron'); b.box(X(1.33,1.53)[0],6.26,2.02,X(1.33,1.53)[1],6.36,2.46,'iron')
+    b.box(X(.78,1.18)[0],5.98,.74,X(.78,1.18)[1],6.045,.94,'iron'); [b.cyl((s*q_,6.0,.84),.075,.055,'head',14,ax=1) for q_ in(.88,1.08)]; b.box(X(.95,1.2)[0],-6.05,1.0,X(.95,1.2)[1],-5.98,1.42,'tail'); b.box(X(.95,1.2)[0],-6.05,1.46,X(.95,1.2)[1],-5.98,1.60,'umb_k')
+    uv=[(.0,.755),(1.,.755),(1.,.995),(.0,.995)]; y=-4.6; e.q([(s*1.33,-1.5*s+y+1.9,2.70),(s*1.33,1.5*s+y+1.9,2.70),(s*1.33,1.5*s+y+1.9,3.02),(s*1.33,-1.5*s+y+1.9,3.02)],'prnt2_k',[(0,.501),(1,.501),(1,1),(0,1)])
+b.box(-1.18,5.98,1.18,1.18,6.02,2.58,'iron'); e.q([(1.10,6.024,1.26),(-1.10,6.024,1.26),(-1.10,6.024,2.52),(1.10,6.024,2.52)],'busg_k'); b.box(-.02,6.0,1.24,.02,6.035,2.54,'iron'); b.box(-1.12,5.98,2.66,1.12,6.02,3.02,'iron')
+e.q([(1.08,6.024,2.69),(-1.08,6.024,2.69),(-1.08,6.024,2.99),(1.08,6.024,2.99)],'prnt2_k',[(0,.501),(1,.501),(1,1),(0,1)]); b.box(-1.28,5.96,.40,1.28,6.10,.66,'iron'); b.box(-1.28,-6.10,.40,1.28,-5.96,.66,'iron')
+b.box(-1.0,-6.03,1.7,1.0,-5.98,2.5,'iron'); [b.box(-.9,-6.045,z,.9,-6.0,z+.05,'chrome') for z in(1.8,1.95,2.1,2.25)]; e.q([(-.95,-6.034,2.66),(.95,-6.034,2.66),(.95,-6.034,2.96),(-.95,-6.034,2.96)],'prnt2_k',[(0,0),(1,0),(1,.499),(0,.499)])
+done([b.obj('Bus',.03),e.obj('y')],'bus'); done([b.obj('Bus2'),e.obj('y2')],'bus_lo')
 from mathutils import noise as mn
 def rock(name,seed,sc,sub):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub,radius=1); o=bpy.context.object; off=Vector((seed*7.7,3,1))

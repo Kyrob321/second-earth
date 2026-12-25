@@ -114,20 +114,51 @@ b=B(); b.box(-.6,-.12,0,.6,.12,.05,'iron'); b.box(-.6,-.12,.05,-.05,.12,.17,'red
 for s in(-1,1): PR(b,s*.998,-1.02*s,1.02*s,.50-1.80,.96-1.80,(.005,.262,.995,.488))
 done([b.obj('x')],'copbar')
 # ---------- e-bike and first-person bars (+y is forward)
-def bike(b,view=False):
-    bl='bike_k'; dk='iron'
-    b.bar((0,.52,.98),(0,.62,.36),.028,dk); b.bar((0,.45,.86),(0,-.10,.42),.045,bl); b.bar((0,-.10,.42),(0,-.24,.88),.03,bl); b.bar((0,-.10,.42),(0,-.55,.34),.026,bl); b.box(-.05,-.05,.40,.05,.30,.60,dk)
-    for s in(-1,1): b.bar((s*.05,.60,.72),(s*.05,.64,.34),.018,dk); b.bar((s*.05,-.12,.80),(s*.05,-.55,.34),.014,dk)
-    b.box(-.09,-.40,.88,.09,-.10,.95,dk); b.bar((0,.50,.98),(0,.46,1.10),.022,dk); b.box(-.17,.66,.80,.17,.96,.84,dk)
-    for s in(-1,1): b.bar((0,.46,1.10),(s*.30,.42,1.13),.016,dk); b.bar((s*.30,.42,1.13),(s*.36,.30,1.12),.021,'rubber'); b.box(s*.16-.13 if s<0 else .03,.66,.80,(-.03 if s<0 else .29),.68,1.0,dk) if 0 else None
-    b.box(-.05,.70,.86,.05,.74,.93,'head'); b.box(-.04,-.90,.66,.04,-.87,.72,'tail'); b.box(-.06,.42,1.115,.06,.50,1.14,'energy_k')
-    for y in(.64,-.55):
-        for k in range(20):
-            a,c=k*math.pi/10,(k+1)*math.pi/10; b.bar((0,y+.33*math.cos(a),.34+.33*math.sin(a)),(0,y+.33*math.cos(c),.34+.33*math.sin(c)),.024,'rubber')
-            if k%2: b.bar((0,y,.34),(0,y+.32*math.cos(a),.34+.32*math.sin(a)),.004,'chrome')
-        b.cyl((-.06,y,.34),.055,.12,'chrome',10,ax=0)
-    for a0 in range(3,9): a=a0*.35-.2; b.bar((0,-.55-.38*math.cos(a),.34+.38*math.sin(a)),(0,-.55-.38*math.cos(a+.35),.34+.38*math.sin(a+.35)),.03,bl)
-b=B(); bike(b); done([b.obj('x')],'ebike')
+def tube(b,pts,r,m,n=10,sub=4,closed=False): # a smooth round pipe through the points
+    P=[Vector(p) for p in pts]; Q=[]; N=len(P); G=(lambda i:P[i%N]) if closed else (lambda i:P[max(0,min(N-1,i))])
+    for i in range(N if closed else N-1):
+        a,c,d,e=G(i-1),G(i),G(i+1),G(i+2)
+        for k in range(sub): t=k/sub; Q.append(.5*((2*c)+(d-a)*t+(2*a-5*c+4*d-e)*t*t+(3*c-a-3*d+e)*t**3))
+    if not closed: Q.append(P[-1])
+    M_=len(Q); u=None; S_=[]
+    for i in range(M_):
+        t=((Q[(i+1)%M_]-Q[i-1]) if closed else (Q[min(M_-1,i+1)]-Q[max(0,i-1)])).normalized(); u=t.orthogonal().normalized() if u is None else (u-t*u.dot(t)).normalized(); w=t.cross(u)
+        S_.append([Q[i]+(u*math.cos(k*2*math.pi/n)+w*math.sin(k*2*math.pi/n))*r for k in range(n)])
+    for i in range(M_ if closed else M_-1):
+        A_,B_=S_[i],S_[(i+1)%M_]
+        for k in range(n): h=(k+1)%n; b.q([A_[k],A_[h],B_[h],B_[k]],m)
+    if not closed: b.q(S_[0][::-1],m); b.q(S_[-1],m)
+def bike(b):
+    bl='bike_k'; dk='iron'; ch='chrome'; ring=lambda y,r,k=16:[(0,y+r*math.cos(a*2*math.pi/k),.34+r*math.sin(a*2*math.pi/k)) for a in range(k)]
+    for y in(.66,-.55):
+        tube(b,ring(y,.315),.030,'rubber',8,2,True); tube(b,ring(y,.283),.013,ch,6,2,True)
+        for k in range(14): a=k*math.pi/7; b.bar((.03 if k%2 else -.03,y,.34),(0,y+.28*math.cos(a),.34+.28*math.sin(a)),.0022,ch)
+        b.cyl((-.06,y,.34),.05 if y>0 else .085,.12,dk,14,ax=0)
+    for y,a0,a1 in((.66,.35,2.5),(-.55,.5,3.3)): # mudguards
+        for k in range(12):
+            a,c=a0+(a1-a0)*k/12,a0+(a1-a0)*(k+1)/12; p=lambda t,x,r=.365:(x,y+r*math.cos(t),.34+r*math.sin(t)); b.q([p(a,-.045),p(a,.045),p(c,.045),p(c,-.045)],bl); b.q([p(c,-.045,.36),p(c,.045,.36),p(a,.045,.36),p(a,-.045,.36)],dk)
+    # step-through frame, battery, seat, stem, fork
+    tube(b,[(0,.50,.92),(0,.36,.62),(0,.12,.42),(0,-.10,.34)],.042,bl,12); tube(b,[(0,-.10,.32),(0,-.17,.60),(0,-.24,.86)],.026,bl); tube(b,[(0,-.24,.86),(0,-.25,.95)],.016,ch); tube(b,[(0,.47,1.12),(0,.52,.80),(0,.54,.72)],.026,dk)
+    for s in(-1,1):
+        tube(b,[(s*.055,.55,.74),(s*.058,.59,.56),(s*.055,.66,.34)],.017,dk); tube(b,[(s*.02,-.10,.33),(s*.05,-.32,.335),(s*.06,-.55,.34)],.014,bl); tube(b,[(s*.02,-.21,.76),(s*.055,-.40,.55),(s*.06,-.55,.34)],.012,bl)
+    b.box(-.045,.02,.50,.045,.30,.60,dk); b.box(-.047,.10,.54,.047,.22,.555,'energy_k')
+    loft(b,[[(math.cos(t*math.pi/6)*w,y,z+math.sin(t*math.pi/6)*h) for t in range(13)] for y,w,h,z in((-.02,.022,.018,.965),(-.10,.038,.026,.965),(-.22,.075,.032,.968),(-.33,.105,.040,.975),(-.40,.095,.036,.985),(-.43,.05,.02,.985))],'rubber')
+    b.cyl((-.05,-.10,.32),.075,.018,ch,18,ax=0)
+    # swept bar, soft grips, brake levers, cables, dashboard
+    tube(b,[(-.385,.375,1.150),(-.30,.42,1.158),(-.20,.475,1.150),(-.08,.49,1.125),(.08,.49,1.125),(.20,.475,1.150),(.30,.42,1.158),(.385,.375,1.150)],.0125,ch,10,5)
+    for s in(-1,1):
+        tube(b,[(s*.265,.442,1.158),(s*.325,.408,1.156),(s*.392,.371,1.150)],.0185,'rubber',12); tube(b,[(s*.390,.372,1.150),(s*.400,.367,1.149)],.021,dk,12,1)
+        tube(b,[(s*.225,.478,1.150),(s*.27,.500,1.140),(s*.33,.480,1.128),(s*.385,.450,1.118)],.0065,dk,8); b.box(min(s*.205,s*.245),.445,1.135,max(s*.205,s*.245),.49,1.168,dk)
+        tube(b,[(s*.215,.49,1.145),(s*.16,.60,1.13),(s*.07,.62,1.02),(s*.03,.55,.86)],.004,'rubber',6)
+    b.box(-.055,.425,1.128,.055,.505,1.146,dk); tube(b,[(.15,.478,1.150),(.15,.470,1.172)],.019,ch,12,1)
+    # wire basket on the front
+    rec=lambda x,y0,y1,z:[(-x,y0,z),(-x,y1,z),(x,y1,z),(x,y0,z)]
+    for z,x,y0,y1,r in((1.02,.185,.60,.94,.007),(.93,.172,.61,.92,.0035),(.85,.160,.62,.90,.0035),(.78,.150,.63,.885,.006)):
+        c=rec(x,y0,y1,z); [b.bar(c[k],c[(k+1)%4],r,dk) for k in range(4)]
+    for k in range(9): t=k/8*2-1; b.bar((t*.185,.94,1.02),(t*.150,.885,.78),.003,dk); b.bar((t*.185,.60,1.02),(t*.150,.63,.78),.003,dk); b.bar((t*.150,.63,.78),(t*.150,.885,.78),.003,dk)
+    for s in(-1,1): [b.bar((s*.185,.60+k*.0567,1.02),(s*.150,.63+k*.0425,.78),.003,dk) for k in range(1,6)]
+    b.cyl((0,.90,.72),.035,.05,ch,14,ax=1); b.cyl((0,.948,.72),.029,.006,'head',14,ax=1); b.bar((0,.60,.76),(0,.92,.75),.012,dk); b.box(-.04,-.925,.62,.04,-.90,.67,'tail')
+b=B(); bike(b); done([b.obj('x',0,True)],'ebike')
 b=B(); b.box(-.35,-.45,0,.35,.45,.05,'iron'); b.box(-.14,.30,0,.14,.5,.85,'bike_k'); done([b.obj('x')],'dock')
 b=B(); b.box(-.22,-.05,0,.22,.05,.10,'iron'); b.box(-.45,-.12,.1,.45,.12,2.0,'bike_k'); b.box(-.38,-.13,.9,.38,.13,1.8,'glassb_k'); done([b.obj('x')],'kiosk')
 # hot dog cart with umbrella, news stand, sidewalk shed, wire basket, subway rail

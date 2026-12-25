@@ -31,8 +31,8 @@ export function route(x,z,shut){
   const a0=aveOf(x),node=(a,c)=>a+c*AVES,N=AVES*(ROWS+1),r=Math.max(0,Math.min(ROWS-1,inRow(z))),inCross=(-z)%ROW>BLOCK-2;
   const dist=Array(N).fill(1e9),prev=Array(N).fill(-1),done=new Set(),blocked=(a,row)=>shut.find(b=>b.a===a&&b.r===row);
   const put=(n,d,p)=>{if(d<dist[n]){dist[n]=d;prev[n]=p}},cost=(a,c)=>Math.abs(AX(a)-x)+Math.abs(crossZ(c)-z);
-  if(inCross)put(node(a0,r+1),cost(a0,r+1),-1);
-  else{const b=blocked(a0,r);if(!b||b.z>z)put(node(a0,r+1),cost(a0,r+1),-1);if(!b||b.z<z)put(node(a0,r),cost(a0,r),-1)}
+  if(inCross){for(let a=0;a<AVES;a++)if(a===a0||Math.abs(AX(a)-x)<PITCH)put(node(a,r+1),cost(a,r+1),-1)} // both ways along the street, so walking one way keeps it the shorter one
+  else{const b=blocked(a0,r);if(!b||b.z>z)put(node(a0,r+1),cost(a0,r+1),-1);if(!b||b.z<z)for(let a=0;a<AVES;a++)if(a===a0||r>0&&(-z)%ROW<14&&Math.abs(AX(a)-x)<PITCH)put(node(a,r),cost(a,r),-1)}
   for(;;){let u=-1;for(let i=0;i<N;i++)if(!done.has(i)&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i;if(u<0)break;done.add(u);
     const a=u%AVES,c=(u/AVES)|0;if(a>0&&c>0)put(u-1,dist[u]+PITCH,u);if(a<AVES-1&&c>0)put(u+1,dist[u]+PITCH,u);
     if(c<ROWS&&!blocked(a,c))put(u+AVES,dist[u]+ROW,u);if(c>0&&!blocked(a,c-1))put(u-AVES,dist[u]+ROW,u)}

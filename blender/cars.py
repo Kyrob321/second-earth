@@ -53,7 +53,10 @@ def car(name,wd,Y,top,sh,bot,wid,tw,glass,wheel,wr,seams,rake=.0,box=None,back=(
         X=lambda a,b_:(min(s*a,s*b_),max(s*a,s*b_))
         for y in seams[1:]: x=L(y+.12,4)[0]; a,c=X(x-.006,x+.022); d.box(a,y+.07,zs(y)-.125,c,y+.24,zs(y)-.095,'chrome' if name!='van' else 'iron')
         if wy1: # mirror
-            y=wy1-.30; a,c=X(W(y)*.90,W(y)+.05); d.box(a,y-.02,zs(y)+.03,c,y+.03,zs(y)+.06,'iron'); a,c=X(W(y)+.03,W(y)+.20); d.box(a,y-.05,zs(y)+.03,c,y+.07,zs(y)+.17,'carp_k')
+            y=wy1-.30; a,c=X(W(y)*.90,W(y)+.05); d.box(a,y-.02,zs(y)+.03,c,y+.03,zs(y)+.06,'iron'); mx,mz=W(y)+.115,zs(y)+.105; mc=[[(s*(mx+math.copysign(abs(math.cos(t))**.6,math.cos(t))*.092*k),y+yy,mz+math.copysign(abs(math.sin(t))**.6,math.sin(t))*.062*k) for t in [i*math.pi/7 for i in range(15)]] for yy,k in((-.045,1.),(.010,1.),(.045,.90),(.072,.66),(.084,.30))]
+            for k in range(4):
+                for i in range(14): f_=[mc[k][i],mc[k][i+1],mc[k+1][i+1],mc[k+1][i]]; d.q(f_[::-1] if s>0 else f_,'carp_k')
+            d.q(mc[4][:14][::-1] if s>0 else mc[4][:14],'carp_k'); g_=[(s*mx+(p[0]-s*mx)*.86,p[1]-.001,mz+(p[2]-mz)*.84) for p in mc[0][:14]]; d.q(mc[0][:14] if s>0 else mc[0][:14][::-1],'iron'); d.q(g_ if s>0 else g_[::-1],'chrome')
         for y in tuple(wheel)+tuple(back):
             x=wd-.012; lathe(d,s*x,y,wr,s,[(-.21,wr*.62),(-.21,wr*.94),(-.18,wr),(-.03,wr),(-.004,wr*.95),(.004,wr*.80),(-.012,wr*.70)],22,'rubber'); lathe(d,s*x,y,wr,s,[(-.012,wr*.70),(.002,wr*.665),(-.03,wr*.62)],22,'chrome'); lathe(d,s*x,y,wr,s,[(-.10,wr*.64),(-.10,.01)],16,'rubber'); lathe(d,s*x,y,wr,s,[(-.02,wr*.17),(-.002,wr*.14),(-.002,.004)],10,'chrome')
             for k in range(10):
