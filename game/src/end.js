@@ -14,6 +14,8 @@ export class Wave{
   if(!under&&!this.side&&p.z>NORTH)this.pick=this.world.blds.filter(b=>b.a===aveOf(p.x)&&!b.gone&&p.z-b.z>34&&p.z-b.z<80).sort((a,b)=>(p.z-a.z)-(p.z-b.z))[0]}
  // a point d metres up the path from you, and the way it is heading there
  at(d){if(this.side){if(d<this.run)return{x:this.p.x-this.side*d,z:this.cz,dx:this.side,dz:0};return{x:this.ax,z:this.cz-(d-this.run),dx:0,dz:1}}return{x:this.ax,z:this.p.z-d,dx:0,dz:1}}
+ // how far up the path a person at x,z is; once the front is nearer than that, it has them
+ dist(x,z){if(this.side&&Math.abs(x-this.ax)>FRONT)return(this.p.x-x)*this.side;return this.side?this.run+this.cz-z:this.p.z-z}
  update(dt){if(!this.on)return 0;const t=this.t+=dt,{fx,dir,world,au}=this;
   if(!this.lit&&t>GO-.55){this.lit=1;au.wave(HIT-t)}
   if(this.pick&&t>GO+.15){fx.collapse(world,this.pick);this.pick=null}

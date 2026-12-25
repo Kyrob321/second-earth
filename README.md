@@ -38,6 +38,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - You can see into car and truck cabs, and whichever car is racing past has a driver (`materials`, `DRV`).
 - Running out of time (`end.js`): the blast comes down your avenue, turns the corner if you are on a cross street, crosses the park, or fills the subway. It throws the cars and brings down one building on its way.
 - The subway (`subway.js`): one shader lights the whole station from its ceiling lamps, the train, the stairs and the blast. The station takes the name of the street you came from.
+- People underground (`people.js`, `station` and `below`): while you are in the subway, part of the crowd moves to the benches, walls and platform. When the blast comes, everyone runs from it (`Wave.dist`).
+- Thrown cars (`events.js`, `cars`): each one rests on its lowest corner and slides clear of other cars.
 - The flight out (`main.js`, `flight` and the `safe` state): `people.js` `board` seats passengers on the ship's benches, with anyone you freed among them in a yellow shirt. `world.south` is the city beyond the park, drawn only during this ending.
 - Space at a car climbs onto it (`main.js`, `ledge` and `move`). `topOf` in `world.js` holds the real height of each car along its length, so your feet follow the trunk, roof and hood. Closed streets are too tall to climb.
 - `tools/shot.swift` can also photograph the whole page (`await page('name')`), menus and display included.
