@@ -36,6 +36,7 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Fallen buildings break along jagged brick edges and leave floors and inner walls standing (`materials`, `clipMat`; `fx.ruin`). Buses have seats behind the glass and a lighter copy for far away.
 - Sixteen kinds of shop, each with its own lit sign and a room behind the glass (`materials`, `SHOPS`). Shutters and corner walls carry graffiti, murals and notes (`decalM`).
 - You can see into car and truck cabs, and whichever car is racing past has a driver (`materials`, `DRV`).
+- The flight out (`main.js`, `flight` and the `safe` state): `people.js` `board` seats passengers on the ship's benches, with anyone you freed among them in a yellow shirt. `world.south` is the city beyond the park, drawn only during this ending.
 - Space at a car climbs onto it (`main.js`, `ledge` and `move`). `topOf` in `world.js` holds the real height of each car along its length, so your feet follow the trunk, roof and hood. Closed streets are too tall to climb.
 - `tools/shot.swift` can also photograph the whole page (`await page('name')`), menus and display included.
 - A blast close to a fire hydrant can burst it (`events`, `burst` and `water`; `fx.Jets`). The water puts out fires nearby, and running through it gives back breath and some health.
