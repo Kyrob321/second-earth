@@ -37,6 +37,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Sixteen kinds of shop, each with its own lit sign and a room behind the glass (`materials`, `SHOPS`). Shutters and corner walls carry graffiti, murals and notes (`decalM`).
 - You can see into car and truck cabs, and whichever car is racing past has a driver (`materials`, `DRV`).
 - Running out of time (`end.js`): the blast comes down your avenue, turns the corner if you are on a cross street, crosses the park, or fills the subway. It throws the cars and brings down one building on its way.
+- Getting out (`end.js`, `Blast`): 11.6 seconds after you board, the worlds strike. There is a flash, a pressure wave, then three walls of fire roll over the city and catch the view at 15 seconds. `STRIKE` and `REACH` set the timing.
+- The great fire on the horizon (`sky.js`, `Puffs` with `far`): white-hot low down, dark with soot at the top.
 - The subway (`subway.js`): one shader lights the whole station from its ceiling lamps, the train, the stairs and the blast. The station takes the name of the street you came from.
 - People underground (`people.js`, `station` and `below`): while you are in the subway, part of the crowd moves to the benches, walls and platform. When the blast comes, most people on the street run from it and some crouch; in the station the runners turn back, the people standing crouch, and people on the benches either get up and run or duck where they sit. Anyone the fire reaches is no longer drawn (`Wave.dist`).
 - Hit cars dent where they were struck, scrape, crack their glass and lose the lamps there; landing on the roof crushes it (`materials`, `DENT` and `CRASH`; `world`, `dent`). Every car has its own number plate, drawn from a strip of letters in the paint sheet.
@@ -47,7 +49,7 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Shadows meet the things that cast them: the sun's shadow offsets are set in `main.js` (`shadow.bias`, `normalBias`). Larger values make objects look like they float; smaller ones streak the walls.
 - Park grass is two rings of blades around the player (`weather.js`, `gr` near and `gf` farther out). Trash bags and mailboxes come from `blender/extras.py`.
 - A car that lost a wheel sags onto that corner (`world.js`, `lean`).
-- Upper windows have rooms, blinds, curtains and sometimes a person looking out (`surface`, `room`). `kit.js` (`windows`) measures each pane as it loads, so new buildings get them without extra work.
+- Upper windows have rooms, blinds, curtains and sometimes a person looking out (`surface`, `room`). They sway, turn their heads, and some pace. `kit.js` (`windows`) measures each pane as it loads, so new buildings get them without extra work.
 - Thrown cars (`events.js`, `cars`): each one rests on its lowest corner and slides clear of other cars.
 - Buildings have an inside (`inside.js`): floors, painted rooms and some furniture, seen when one breaks open. The street wall breaks off lower than the rooms behind it (`materials`, `clipMat`).
 - The sky fight (`heroes.js`, `flare.js`): each flyer leaves a ribbon of light along the path they flew, both wear capes that wave, and clashes flash and tear the air. They fight low over the avenue so you can follow it from the street.

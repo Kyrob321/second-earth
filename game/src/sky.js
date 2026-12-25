@@ -50,7 +50,9 @@ export class Puffs{constructor(scene,max,det,scale,far){const g=new THREE.Icosah
   fragmentShader:`varying vec2 H;varying vec3 N,V,W;uniform sampler2D n;uniform vec3 amb;uniform float t,sc,far;void main(){vec3 p=W*sc;vec3 bl=abs(normalize(cross(dFdx(W),dFdy(W))));bl/=bl.x+bl.y+bl.z;vec2 o=vec2(0.,-t);
   vec4 q=texture2D(n,p.zy*.55+o)*bl.x+texture2D(n,p.xz*.55+o)*bl.y+texture2D(n,p.xy*.55+o)*bl.z;vec4 q2=texture2D(n,p.zy*2.1+o*2.)*bl.x+texture2D(n,p.xz*2.1+o*2.)*bl.y+texture2D(n,p.xy*2.1+o*2.)*bl.z;
   float f=abs(dot(normalize(N),V)),z=q.r*.68+q2.g*.32;if(f*2.6+(z-.5)*3.2-(1.-H.y)*2.2<.42)discard;
-  float h=clamp((z-.5)*5.4+.40*f+.08+(H.x-.8)*1.4,0.,1.);if(far<.5&&length(W-cameraPosition)<1.2+z*3.)discard;vec3 c=mix(mix(amb*(.35+f*.5+N.y*.35),vec3(.055,.022,.010)*pow(z,2.)*(.25+1.5*f),far),vec3(.20,.022,.004),smoothstep(.08,.36,h));c=mix(c,vec3(.80,.12,.008),smoothstep(.34,.62,h));c=mix(c,vec3(1.,.34,.05),smoothstep(.6,.85,h));c+=vec3(1.,.62,.25)*pow(h,6.)*.9;
+  float h=clamp((z-.5)*5.4+.40*f+.08+(H.x-.8)*1.4,0.,1.);
+  // the great fire far off: big slow billows, white-hot low down, choked with soot at the crown
+  if(far>.5){vec3 D=W-cameraPosition;float el=D.y/length(D.xz),lo=(texture2D(n,p.zy*.13+o*.4)*bl.x+texture2D(n,p.xz*.13+o*.4)*bl.y+texture2D(n,p.xy*.13+o*.4)*bl.z).r,zz=q.r*.78+q2.g*.22;h=clamp((zz-.5)*3.1+(lo-.5)*2.6+.42*f+.52-el*1.55,0.,1.);}if(far<.5&&length(W-cameraPosition)<1.2+z*3.)discard;vec3 c=mix(mix(amb*(.35+f*.5+N.y*.35),vec3(.055,.022,.010)*pow(z,2.)*(.25+1.5*f),far),vec3(.20,.022,.004),smoothstep(.08,.36,h));c=mix(c,vec3(.80,.12,.008),smoothstep(.34,.62,h));c=mix(c,vec3(1.,.34,.05),smoothstep(.6,.85,h));c+=vec3(1.,.62,.25)*pow(h,6.)*.9;
   gl_FragColor=vec4(c,1.);}`}),max);this.m.frustumCulled=false;this.m.count=0;scene.add(this.m);this.M=new THREE.Matrix4();this.v=new THREE.Vector3();this.s=new THREE.Vector3()}
  put(i,x,y,z,s,q,heat,life){this.m.setMatrixAt(i,this.M.compose(this.v.set(x,y,z),q,this.s.set(s,s,s)));this.att.setXY(i,heat,life)}
  end(n,t){this.m.count=n;this.m.instanceMatrix.needsUpdate=true;this.att.needsUpdate=true;this.u.t.value=t}}

@@ -42,11 +42,13 @@ void room(vec3 P,vec3 N,float dist,out vec3 A,out vec3 L,out float C){vec3 V=nor
  vec3 lp=vec3(S.x*.5,S.y+.2,D*.5);float d2=dot(h-lp,h-lp);L=c*(.55+2.6/(1.+d2));if(t==tt.y&&r.y>0.)L+=vec3(2.6)*smoothstep(.42,.30,length(h.xz-lp.xz));
  A=c*(.09+.75*exp(-h.z*.85)*smoothstep(-1.2,1.,h.y+.4))*.55;C=0.;
  // some people are still home, standing at the glass and looking out
- float hw=fract(vWr.x*7.3+vWr.z*13.7+vWr.y*3.1);if(hw<.17&&dist<130.&&.15/r.z<t){vec2 q=o+r.xy/r.z*.15-vec2(S.x*(.30+.4*vWr.y),.68+.14*vWr.x);float y=-q.y,ax=abs(q.x),wd=y>.13?mix(.055,.245,sqrt(smoothstep(.13,.27,y)))-.02*smoothstep(.35,.75,y):0.;vec3 sk=mix(vec3(.62,.41,.30),vec3(.24,.14,.09),step(.55,vWr.z)),sh=vWr.y<.3?vec3(.50,.14,.12):vWr.y<.55?vec3(.16,.24,.38):vWr.y<.8?vec3(.55,.53,.48):vec3(.14,.26,.18);float P=0.;vec3 pc=sh;
+ float hw=fract(vWr.x*7.3+vWr.z*13.7+vWr.y*3.1);if(hw<.17&&dist<130.&&.15/r.z<t){vec2 q=o+r.xy/r.z*.15-vec2(S.x*(.30+.4*vWr.y),.68+.14*vWr.x);float ph=vWr.x*40.+vWr.y*17.,lk=smoothstep(-.35,.35,sin(uT*.41+ph*3.))*2.-1.;
+  // they shift their weight, and one in four paces up and down behind the glass
+  q.x-=(fract(ph*.37)<.25?.30*sin(uT*.8+ph):0.)+(.022*sin(uT*.9+ph)+.014*sin(uT*2.1+ph*2.))*(1.-.6*smoothstep(0.,1.,-q.y));q.y-=.006*sin(uT*1.9+ph);float y=-q.y,ax=abs(q.x),wd=y>.13?mix(.055,.245,sqrt(smoothstep(.13,.27,y)))-.02*smoothstep(.35,.75,y):0.;vec3 sk=mix(vec3(.62,.41,.30),vec3(.24,.14,.09),step(.55,vWr.z)),sh=vWr.y<.3?vec3(.50,.14,.12):vWr.y<.55?vec3(.16,.24,.38):vWr.y<.8?vec3(.55,.53,.48):vec3(.14,.26,.18);float P=0.;vec3 pc=sh;
   if(ax<wd||y>.13&&ax<.10&&y<.2){P=1.;pc=y<.19?sk*.8:sh*(1.05-.5*smoothstep(.04,.24,ax))*(1.-.45*smoothstep(.014,.0,abs(ax-.165))*step(.32,y));if(y<.24&&y>.13&&ax<.13-y*.3)pc=sk*.85;}
-  if(length(q/vec2(.098,.135))<1.){P=1.;float l=vWr.x>.5?.066:.2;pc=(q.y>.055||ax>l)?vec3(.09,.06,.04):sk*(1.05-.4*smoothstep(.03,.1,ax));if(length((vec2(ax,q.y)-vec2(.036,.008))/vec2(.014,.009))<1.)pc=vec3(.04);if(length((q-vec2(0.,-.068))/vec2(.018,.014))<1.)pc=vec3(.20,.06,.05);}
+  if(length(q/vec2(.098,.135))<1.){P=1.;float l=vWr.x>.5?.066:.2;pc=(q.y>.055||ax>l)?vec3(.09,.06,.04):sk*(1.05-.4*smoothstep(.03,.1,ax));if(length((vec2(abs(q.x-.020*lk),q.y)-vec2(.034,.008))/vec2(.014,.009))<1.)pc=vec3(.04);if(length((q-vec2(.020*lk,-.068))/vec2(.018,.014))<1.)pc=vec3(.20,.06,.05);}
   if(vWr.x>.5&&y>-.05&&y<.42&&ax<.125&&ax>.07&&P<.5){P=1.;pc=vec3(.09,.06,.04);}
-  if(hw<.09){vec2 a=vec2(.20,-.52),b=vec2(.045,-.10),d=b-a,g=q-a;float u=clamp(dot(g,d)/dot(d,d),0.,1.);if(length(g-d*u)<mix(.052,.038,u)){P=1.;pc=u>.78?sk:sh*.82;}}
+  if(hw<.09){vec2 a=vec2(.20,-.52),b=mix(vec2(.045,-.10),vec2(.07,-.40),smoothstep(.55,.85,sin(uT*.5+ph))),d=b-a,g=q-a;float u=clamp(dot(g,d)/dot(d,d),0.,1.);if(length(g-d*u)<mix(.052,.038,u)){P=1.;pc=u>.78?sk:sh*.82;}}
   if(P>.5){A=pc*.62;L=pc*1.25;}}
  float dt=smoothstep(110.,45.,dist),bl=vWr.w<.42?S.y*(.12+1.7*vWr.w):0.;vec3 k=mix(vec3(.60,.55,.45),vec3(.68,.68,.66),step(.5,vWr.y));
  if(S.y-o.y<bl){float s=fract(o.y*15.);C=1.;A=k*mix(.86,.74+.26*s,smoothstep(26.,9.,dist));L=k*(.62+.25*(o.y/S.y));if(S.y-bl>o.y-.05)A*=.72;}
@@ -70,7 +72,7 @@ export function surface(s,m,x){
  float fF=exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)*(1.-uMist*(1.-exp(-vFogDepth*.022))*exp(-max(wP.y,0.)*.13));vec3 fV=normalize(wP-cameraPosition);
  gl_FragColor.rgb=mix(fogColor+uSc*pow(max(dot(fV,uSd),0.),7.),gl_FragColor.rgb,fF);
 #endif`);
- if(k==='win'||k==='glass'||k==='tower'){f=f.replace('#include <common>','#include <common>\n'+ROOMF);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+ROOMV).replace('#include <begin_vertex>',`#include <begin_vertex>
+ if(k==='win'||k==='glass'||k==='tower'){f=f.replace(COMMON,()=>COMMON+'\n'+ROOMF);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+ROOMV).replace('#include <begin_vertex>',`#include <begin_vertex>
  {vWq=wq;vec3 bO=vec3(0.);
  #ifdef USE_INSTANCING
  bO=instanceMatrix[3].xyz;
