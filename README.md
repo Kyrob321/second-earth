@@ -43,6 +43,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Buildings have an inside (`inside.js`): floors, painted rooms and some furniture, seen when one breaks open. The street wall breaks off lower than the rooms behind it (`materials`, `clipMat`).
 - Wheels turn with the distance a car drives (`materials`, `wheelMat`). A thrown car slides off you, so you never look out from inside it (`events`, `cars`).
 - The rescue ship has a cabin (`world`, `cabin`): wall panels, harnesses, straps, a deck. Six people are seated before you arrive, and anyone you freed takes a seat when you board (`people`, `board`).
+- Sound (`audio.js`) is all made in code. Street echo, crowd voices, screams near a blast, your own breath, and a score that gains a pulse, drums and low brass as the clock runs down. N turns the music on or off.
+- Warning circles (`fx`) have a thin edge and an inner ring that closes as the fireball comes in.
 - Freeing someone (`rescue.js`): eight people sit with their legs under a slab. Holding E walks you to its edge, you squat and lift it with both hands, and they get out and stand up. Let go early and it falls back.
 - The nearest food cart has a vendor until things get bad (`people`, `vendor`).
 - Scattered rubble is turned nearly flat and set on its lowest corners (`fx`, `lay`).
