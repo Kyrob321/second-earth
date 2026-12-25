@@ -1,3 +1,4 @@
+import {Subway} from './subway.js';
 import * as THREE from 'three'; import {Batch,kit,mtx} from './kit.js'; import {decalM,road,walk,grass,sign,get,noise,shopMat,signM,patch,E} from './materials.js';
 import {W} from './surface.js'; import {AX,ZS,PITCH,BLOCK,ROW,HALF,FRONT,AVES,ROWS,NORTH,SHIP,RUN,ESB,AVN,STN,START,rnd,rr,pick,crossZ} from './layout.js';
 export const boxes=[]; // colliders {x0,x1,z0,z1,h,on}
@@ -124,10 +125,5 @@ export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[
   for(let i=0;i<9;i++)for(const s of[-1,1])add(lane,B(.26,.10,.26),X+s*(3.1+i*.22),.22,Z+26+i*3);
   const M=(L,m)=>{const o=new THREE.Mesh(mg(L),get(m));o.castShadow=m==='Painted iron';o.receiveShadow=true;S.add(o)};M(pole,'Painted iron');M(head,'K flood');M(lane,'K glow');
   for(const s of[-1,1])for(let i=0;i<2;i++){const x=X+s*(5.6+i*.7),z=Z+31+i*2.3;this.bar.add(mtx(x,.15,z,Math.PI/2+s*.3));box(x-.35,z-1.1,x+.35,z+1.1,1.1)}}
- // the tunnel is built once and moved under the avenue you enter from
- tunnel(){const L=2*ROW-3,g=this.tun=new THREE.Group(),T=sign(256,256,(c,w,h)=>{c.fillStyle='#d9d6c8';c.fillRect(0,0,w,h);c.strokeStyle='#8f8c80';c.lineWidth=2;for(let y=0;y<256;y+=32)for(let x=0;x<256;x+=64){c.strokeRect(x+(y/32%2)*32,y,64,32)}c.fillStyle='#1b5e3a';c.fillRect(0,40,256,22)});T.wrapS=T.wrapT=THREE.RepeatWrapping;
-  const b=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q},V=c=>new THREE.MeshBasicMaterial({color:c}),wall=new THREE.MeshBasicMaterial({map:T,color:0x8a8a80});T.repeat.set(L/3,1.4);this.tunM=[wall,V(0x35352f),V(0x23231f),V(0xffe9b8),V(0x4a4438)];const[w1,fl,dk,li,st]=this.tunM;
-  b(.3,4.2,L,-3.1,2.1,-L/2,w1);b(.3,4.2,L,8.4,2.1,-L/2,w1);b(6.4,.3,L,0,-.15,-L/2,fl);b(5.4,.3,L,5.8,-1.3,-L/2,dk);b(12,.3,L,2.6,4.3,-L/2,dk);b(12,6,.3,2.6,2,-L,w1);b(12,6,.3,2.6,2,.2,w1);b(.5,.02,L,2.8,.02,-L/2,V(0xd9b21c));
-  for(let i=0;i<L/6;i++){b(.35,4.2,.35,2.2,2.1,-3-i*6,st);b(1.6,.06,.22,-.4,4.1,-5-i*6,li)}for(const x of[4.9,6.5])b(.1,.14,L,x,-1.08,-L/2,st);
-  this.train=new THREE.Group();const tm=V(0x6f777c);const tb=new THREE.Mesh(new THREE.BoxGeometry(3,3.2,52),tm);tb.position.y=.6;this.train.add(tb);for(let i=0;i<14;i++)for(const s of[-1,1]){const q=new THREE.Mesh(new THREE.BoxGeometry(.04,1,2.2),V(0xfff2cc));q.position.set(s*1.51,1.1,-23+i*3.6);this.train.add(q)}for(const s of[-1,1]){const q=new THREE.Mesh(new THREE.CircleGeometry(.24,12),V(0xffffff));q.position.set(s*1,.1,26.02);this.train.add(q)}g.add(this.train);
-  const ex=sign(512,128,(c,w,h)=>{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.fillRect(0,12,w,5);c.font='700 70px Helvetica,Arial';c.textBaseline='middle';c.fillText('Exit to street',28,h/2+8)});const e=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.9),new THREE.MeshBasicMaterial({map:ex}));e.position.set(-.4,3.3,-L+.3);g.add(e);b(2.4,2.6,.1,-.6,1.3,-L+.3,V(0xcfe4ee));this.tunL=L;g.visible=false;this.scene.add(g)}}
+ // the station is built once and moved under the avenue you enter from
+ tunnel(){this.tunL=2*ROW-3;this.sub=new Subway(this.scene,this.tunL);this.tun=this.sub.g;this.train=this.sub.train}}
