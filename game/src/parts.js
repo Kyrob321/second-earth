@@ -15,6 +15,7 @@ export class Parts{constructor(scene,world){this.l=[];this.b={};const body=get('
   const two=body.clone();two.userData={};two.onBeforeCompile=body.onBeforeCompile;two.customProgramCacheKey=()=>body.customProgramCacheKey()+'two';two.side=THREE.DoubleSide;
   for(const t of['sedan','suv']){const g=kit[t].find(p=>p.mat===body).geo;for(const k in CUT)mk(t+k,[[cut(g,CUT[k](t),null,false),two,true]]);
    const w=[[0,1,.5],[2,-1,0]],c=V(.80,t==='suv'?.385:.335,t==='suv'?-1.45:-1.42);mk(t+'wheel',kit[t].filter(p=>p.mat===get('Tyre')||p.mat===get('Chrome')).map(p=>[cut(p.geo,w,c),p.mat,false]))}
+  {const c=V(.80,.40,-2.36),near=[[0,1,.45],[2,1,-2.36-.44],[2,-1,-2.36+.44],[1,-1,.86]];mk('vanwheel',kit.van.filter(p=>p.mat===get('Tyre')||p.mat===get('Chrome')).map(p=>[cut(p.geo,near,c),p.mat,false]))}
   const P=[],N=[];for(let i=0;i<70;i++){const a=R(0,6.28),r=Math.sqrt(Math.random())*1.5,s=R(.012,.035),q=R(0,6.28);for(const k of[0,2.1,4.2]){P.push(Math.cos(a)*r+Math.cos(q-k)*s,.012+R(0,.012),Math.sin(a)*r+Math.sin(q-k)*s);N.push(R(-.3,.3),1,R(-.3,.3))}}
   const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gg.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));
   mk('glass',[[gg,new THREE.MeshStandardMaterial({color:0xa9c4c0,roughness:.08,metalness:.55,envMapIntensity:2,side:THREE.DoubleSide}),false]]);this.b.glass.m[0].castShadow=false;

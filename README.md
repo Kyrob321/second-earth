@@ -40,6 +40,9 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - The subway (`subway.js`): one shader lights the whole station from its ceiling lamps, the train, the stairs and the blast. The station takes the name of the street you came from.
 - People underground (`people.js`, `station` and `below`): while you are in the subway, part of the crowd moves to the benches, walls and platform. When the blast comes, most people on the street run from it and some crouch; in the station the runners turn back, the people standing crouch, and people on the benches either get up and run or duck where they sit. Anyone the fire reaches is no longer drawn (`Wave.dist`).
 - Hit cars dent where they were struck, scrape, crack their glass and lose the lamps there; landing on the roof crushes it (`materials`, `DENT` and `CRASH`; `world`, `dent`). Every car has its own number plate, drawn from a strip of letters in the paint sheet.
+- Thrown cars bounce off the player, faster cars harder (`events.js`, `cars`), and a car is never drawn from the inside (`world.js`, `cullCars`).
+- Sound levels (`audio.js`) were set by rendering each sound alone and comparing it with the background rumble: steps, breath, the helicopter and the falling-rock whistle have to stay above it.
+- Buses dent and trucks can lose a front wheel, like the smaller cars (`world.js`, `dent` and `lose`).
 - Hard hits knock off bumpers, hoods and wheels and leave glass on the road (`parts.js`; `world`, `lose`). The pieces are sliced from the car models as the game loads, so they keep that car's paint and plate.
 - Shadows meet the things that cast them: the sun's shadow offsets are set in `main.js` (`shadow.bias`, `normalBias`). Larger values make objects look like they float; smaller ones streak the walls.
 - Park grass is two rings of blades around the player (`weather.js`, `gr` near and `gf` farther out). Trash bags and mailboxes come from `blender/extras.py`.
