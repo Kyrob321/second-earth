@@ -2,6 +2,9 @@ import * as THREE from 'three'; import {Batch,kit,mtx} from './kit.js'; import {
 import {W} from './surface.js'; import {AX,ZS,PITCH,BLOCK,ROW,HALF,FRONT,AVES,ROWS,NORTH,SHIP,RUN,ESB,AVN,STN,START,rnd,rr,pick,crossZ} from './layout.js';
 export const boxes=[]; // colliders {x0,x1,z0,z1,h,on}
 export const box=(x0,z0,x1,z1,h=9)=>{const b={x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),h,on:true};boxes.push(b);return b};
+// height of a car under your feet, from its real shape: hood, windshield, roof, trunk
+const CARH={sedan:[.68,.85,.92,.95,1,1.11,1.28,1.43,1.47,1.47,1.46,1.43,1.32,1.17,1.07,1.05,.86],suv:[.8,1.04,1.11,1.13,1.17,1.31,1.55,1.74,1.8,1.8,1.79,1.79,1.78,1.76,1.74,1.58,1]};
+export const topOf=(b,x,z)=>{const v=b.v,T=v&&CARH[v.ty];if(!T)return b.h;const q=v.q;if(1-2*(q.x*q.x+q.z*q.z)<.96)return b.h;const l=(x-v.x)*2*(q.x*q.z+q.w*q.y)+(z-v.z)*(1-2*(q.x*q.x+q.y*q.y)),i=Math.max(0,Math.min(15.99,(l+2.4)/.3)),k=i|0;return v.y+T[k]+(T[k+1]-T[k])*(i-k)};
 export const TUN={y:-14,on:null}; // the subway tunnel, when you are in it
 const XW=AX(0)-24.2,XE=AX(AVES-1)+24.2,PS=NORTH-150; // PS: far side of the park
 export const WID=[8,8,8,8,8,8,16,16,16,16,16], HT=[18.5,21.8,18.5,21.8,25.1,21.8,39.7,48.4,64.4,41,26.2], ND=WID.length;
@@ -66,7 +69,7 @@ export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[
  vehicles(){const S=this.scene,t={tint:/paint|carp/};this.vb={sedan:new Batch(S,'sedan',187,t),suv:new Batch(S,'suv',136,t),van:new Batch(S,'van',51,t),bus:new Batch(S,'bus',27,t),cabtop:new Batch(S,'cabtop',102),copbar:new Batch(S,'copbar',20)};for(const k of['sedan','suv','van'])this.vb[k+'_lo']=new Batch(S,k+'_lo',k==='van'?51:150,t);this.vb.bus_lo=new Batch(S,'bus_lo',27,t);this.veh=[];
   const C=THREE.Color,cols=['#101216','#9a9fa4','#d6d6d2','#22406e','#6d1a16','#2f3d34','#3b3f45','#c8c4b8'].map(c=>new C(c)),cab=new C('#f0a80c'),wh=new C('#e8e8ea');
   this.car=(x,z,ry=0,o={})=>{const r=rnd(),ty=o.type||(r<.62?'sedan':r<.9?'suv':'van'),isCab=o.cab??(ty==='sedan'&&rnd()<.55),y=ground(x,z)>.1?.15:0,L=ty==='van'?3.3:ty==='bus'?6:2.4,W=ty==='bus'?1.3:1;const s=Math.abs(Math.sin(ry)),k=Math.abs(Math.cos(ry)),w=W*k+L*s,l=L*k+W*s;
-   const v={ty,x,y,z,q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),c:o.cop?wh:ty==='bus'?new C(.75,.77,.80):isCab?cab:pick(cols),top:o.cop?'copbar':isCab?'cabtop':null,L,W,fixed:o.fixed,box:box(x-w,z-l,x+w,z+l,ty==='bus'?3.1:ty==='van'?3:1.45)};this.veh.push(v);return v}}
+   const v={ty,x,y,z,q:new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry),c:o.cop?wh:ty==='bus'?new C(.75,.77,.80):isCab?cab:pick(cols),top:o.cop?'copbar':isCab?'cabtop':null,L,W,fixed:o.fixed,box:box(x-w,z-l,x+w,z+l,ty==='bus'?3.1:ty==='van'?3:1.45)};v.box.v=v;this.veh.push(v);return v}}
  cullCars(p,d,hide){this.lastCar=[p,d,hide];const n={};for(const k in this.vb)n[k]=0;const m=new THREE.Matrix4(),e=new THREE.Vector3(),u=new THREE.Vector3(1,1,1),far=p.y>9?230:170;
   for(const v of this.veh){const x=v.x-p.x,z=v.z-p.z,r=Math.hypot(x,z);if(r>far||(r>16&&(x*d.x+z*d.z)/r<.05))continue;if(!v.body&&hide(0,x,z))continue;const ty=r>26&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=this.vb[ty].max)continue;m.compose(e.set(v.x,v.y,v.z),v.q,u);this.vb[ty].set(n[ty]++,m,v.c);if(v.top&&n[v.top]<this.vb[v.top].max){e.set(0,v.top==='copbar'?1.80:1.46,v.top==='copbar'?0:-.4).applyQuaternion(v.q);if(v.flash)m.multiply(this.half??=new THREE.Matrix4().makeRotationY(Math.PI));m.setPosition(v.x+e.x,v.y+e.y,v.z+e.z);this.vb[v.top].set(n[v.top]++,m)}}
   for(const k in this.vb)this.vb[k].commit(n[k])}
