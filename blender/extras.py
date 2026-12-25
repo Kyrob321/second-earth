@@ -28,6 +28,14 @@ rg=[[(math.cos(i*2*math.pi/n)*r*(1+bump[i]*(2.6 if z<.05 else 1)),math.sin(i*2*m
 for k in range(len(rg)-1):
     for i in range(n): j=(i+1)%n; b.q([rg[k][i],rg[k][j],rg[k+1][j],rg[k+1][i]],'bark_k')
 b.q(rg[-1],'bark_k'); o=done([b.obj('x')],'trunk'); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); w_=o.modifiers.new('w','WELD'); w_.merge_threshold=.002
+# the street trees again, same shapes as in kit.py, with round tapering limbs in place of square bars
+def limb(b,p,e,r,m):
+    p=Vector(p); e=Vector(e); d=(e-p).normalized(); u=d.cross(Vector((.31,.95,.05))).normalized(); w=d.cross(u); n=9 if r>.05 else 6 if r>.02 else 4; r1=r*.60; p=p-d*r*.35
+    A=[[c+(u*math.cos(i*2*math.pi/n)+w*math.sin(i*2*math.pi/n))*q for i in range(n)] for c,q in((p,r*1.04),(e+d*r1*.4,r1))]
+    for i in range(n): j=(i+1)%n; b.q([A[0][i],A[0][j],A[1][j],A[1][i]],m)
+exec(K[K.index('def tree2(seed)'):K.index("done([tree2(3)],'tree0')")].replace("b.bar(p,e,r,'bark_k')","limb(b,p,e,r,'bark_k')"))
+for s_,n_ in((3,'tree0'),(9,'tree1')):
+    o=done([tree2(s_)],n_); o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); w_=o.modifiers.new('w','WELD'); w_.merge_threshold=.0005
 # food: hot dogs on the grill, pretzels on a rack, a row of cans, napkins
 b=B()
 def ball(c,r,m,sx=1): b.cyl((c[0]-r*sx,c[1],c[2]),r,2*r*sx,m,10,ax=0)
