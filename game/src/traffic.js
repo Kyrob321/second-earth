@@ -25,5 +25,5 @@ export class Traffic{constructor(o){Object.assign(this,o);this.on=new Set();this
    if(over&&c.s>3.2&&p.y<2.6&&!c.hit&&!G.under&&!G.carry){c.hit=1;c.s*=.3;this.hurt(22,v.top?'A taxi':'A car',1)}
    if((c.horn-=dt)<0){c.horn=R(2.5,7);if(who&&g<9||g<3&&Math.random()<.35)this.au.honk(dist,pan,c.top)}
    if(!c.pass&&dist<13&&c.s>4){c.pass=1;this.au.burst(.34,900,1.1,pan)}
-   if(dist<34&&c.s>4&&!this.told&&G.state==='run'&&Math.abs(dz)<30){this.told=1;this.say('Traffic is still moving across town. Look before you cross.',3.6)}}
+   if(dist<34&&c.s>4&&!this.told&&G.state==='run'&&!G.under&&!G.carry&&Math.abs(dz)<30){this.told=1;this.say('Traffic is still moving across town. Look before you cross.',3.6)}}
   return any}}

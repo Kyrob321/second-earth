@@ -41,6 +41,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - People underground (`people.js`, `station` and `below`): while you are in the subway, part of the crowd moves to the benches, walls and platform. When the blast comes, most people on the street run from it and some crouch; in the station the runners turn back, the people standing crouch, and people on the benches either get up and run or duck where they sit. Anyone the fire reaches is no longer drawn (`Wave.dist`).
 - Thrown cars (`events.js`, `cars`): each one rests on its lowest corner and slides clear of other cars.
 - Buildings have an inside (`inside.js`): floors, painted rooms and some furniture, seen when one breaks open. The street wall breaks off lower than the rooms behind it (`materials`, `clipMat`).
+- The sky fight (`heroes.js`, `flare.js`): each flyer leaves a ribbon of light along the path they flew, both wear capes that wave, and clashes flash and tear the air. They fight low over the avenue so you can follow it from the street.
+- Once people start running (`people.js`, `spawn`), about half of each new group starts out of sight behind you and runs past. Others come back towards you.
 - Wheels turn with the distance a car drives (`materials`, `wheelMat`). A thrown car slides off you, so you never look out from inside it (`events`, `cars`).
 - The rescue ship has a cabin (`world`, `cabin`): wall panels, harnesses, straps, a deck. Six people are seated before you arrive, and anyone you freed takes a seat when you board (`people`, `board`).
 - Sound (`audio.js`) is all made in code. Street echo, crowd voices, screams near a blast, your own breath, and a score that gains a pulse, drums and low brass as the clock runs down. N turns the music on or off.

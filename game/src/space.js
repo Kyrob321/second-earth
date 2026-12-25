@@ -17,7 +17,7 @@ export class Space{constructor(){const s=this.scene=new THREE.Scene();s.backgrou
     c+=vec3(1.,.55,.22)*pow(K.r,2.)*(1.-smoothstep(-.15,.10,nl))*(1.-cl*.8)*(1.-burn)*1.5;
     c=mix(c,vec3(.050,.034,.028)*(.4+b.r)*(nd*1.4+.10),burn*.93);float near=exp(-max(d,0.)*1.7);float crack=smoothstep(.66-.12*near,1.05,K.b*(.55+.75*a.g)+b.g*.22);float h=burn*(crack*(.34+.62*near)+smoothstep(.42,.75,a.g*.6+b.r*.4)*near*.62)+hit*1.35*exp(-max(d,0.)*(9.-min(age*.10,4.)))*(.62+.62*b.r);h*=.94+.06*sin(t*3.+a.r*40.);
     c+=fire(h);c+=vec3(1.,.36,.10)*hit*exp(-max(d,0.)*2.6)*.75*(D+.05+cl*.6)*(1.-burn*.7);
-    float w=(d-front*1.9-.05-(a.r-.5)*.07)*22.;c+=(vec3(.7,.9,1.2)*exp(-w*w)*1.3+vec3(.8,.85,.95)*exp(-max(0.,-w)*.35)*step(w,0.)*.12)*hit*exp(-max(0.,age)*.075)*(.4+cl);
+    float w=(d-front*1.9-.05-(a.r-.5)*.30-(b.r-.5)*.16)*13.,wb=smoothstep(.40,.72,b.g*.6+a.g*.55);c+=(vec3(.7,.9,1.2)*(exp(-w*w*5.)*.55+exp(-w*w*.6)*.16)*wb+vec3(.8,.85,.95)*exp(-max(0.,-w)*.35)*smoothstep(.6,-.6,w)*.10)*hit*exp(-max(0.,age)*.075)*(.4+cl);
     float rim=pow(1.-f,3.);c+=vec3(.18,.48,1.)*rim*(clamp(nl+.35,0.,1.)*1.7+.05)*(1.-burn*.7)+vec3(1.,.32,.08)*rim*hit*exp(-max(d,0.)*1.6)*.9;
     gl_FragColor=vec4(c,1.);}`}));
   const air=new THREE.Mesh(ag,new THREE.ShaderMaterial({uniforms:u,side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:`varying vec3 P,N;void main(){P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*position);gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,

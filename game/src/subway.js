@@ -24,8 +24,8 @@ void main(){vec3 nn=normalize(N),V=normalize(cameraPosition-o-P),p=P;vec2 u=uvm>
  float fd=max(0.,P.z-fz);c+=vec3(1.,.36,.07)*fi*(2.6*exp(-fd*.08)+.55*exp(-fd*.022))*(.45+.55*max(0.,-nn.z)+.25*abs(nn.x)+.2*abs(nn.y));
  vec3 col=a*c*ao;
  // shine: follow the reflected ray up to the lamps
- if(gl>0.){vec3 m=nn;float wet=1.;if(abs(N.y)>.5){vec2 r=vec2(texture2D(n,P.xz*.35).r,texture2D(n,P.zx*.35+.3).r)-.5;m=normalize(nn+vec3(r.x,0.,r.y)*.10);wet=.22+1.1*smoothstep(.50,.62,texture2D(n,P.xz*.06+.2).r);}
-  vec3 R=reflect(-V,m);float F=.05+.95*pow(1.-max(0.,dot(V,m)),5.);if(R.y>.02){vec3 e=P+R*((3.98-P.y)/R.y);float i=floor((-e.z-5.)/6.+.5);vec2 k=vec2(max(0.,abs(e.x+.4)-.8),max(0.,abs(e.z+5.+i*6.)-.12));float s=gl*wet,b=exp(-dot(k,k)*mix(2.2,7.,min(1.,wet)));col+=LC*lamp(i)*b*F*s*2.6*step(abs(e.x),3.4);}
+ if(gl>0.){vec3 m=nn;float wet=1.;if(abs(N.y)>.5){vec2 r=vec2(texture2D(n,P.xz*.35).r,texture2D(n,P.zx*.35+.3).r)-.5;m=normalize(nn+vec3(r.x,0.,r.y)*.035);wet=smoothstep(.54,.60,texture2D(n,P.xz*.06+.2).r+(texture2D(n,P.xz*.5).g-.5)*.05);}
+  vec3 R=reflect(-V,m);float F=.05+.95*pow(1.-max(0.,dot(V,m)),5.);if(R.y>.02){vec3 e=P+R*((3.98-P.y)/R.y);float i=floor((-e.z-5.)/6.+.5);vec2 k=vec2(max(0.,abs(e.x+.4)-.8),max(0.,abs(e.z+5.+i*6.)-.12));float s=gl,b=abs(N.y)>.5?exp(-k.x*k.x*3.-k.y*k.y*.55)*.30*(.6+.8*g)+wet*exp(-k.x*k.x*60.-k.y*k.y*45.)*.8:exp(-dot(k,k)*7.);col+=LC*lamp(i)*b*F*s*2.6*step(abs(e.x),3.4);}
   col+=vec3(1.,.36,.07)*fi*F*gl*wet*exp(-fd*.05)*2.5;}
  if(lit>0.)col+=a*smoothstep(.55,.85,dot(a,vec3(.33)))*lit;
  float D=length(cameraPosition-o-P);col=mix(vec3(.004,.005,.007)+vec3(.22,.06,.01)*fi*exp(-fd*.04),col,exp(-D*.0085));gl_FragColor=vec4(col,1.);}`;
