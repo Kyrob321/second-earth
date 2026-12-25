@@ -4,7 +4,7 @@ import sys, os
 HERE=os.path.dirname(os.path.abspath(__file__)); src=open(HERE+'/scene.py').read()
 sys.argv=['x','--','1']; __file__=HERE+'/scene.py'
 exec(src[:src.index('# ---------- street\n')]) # reuse the same builders as the look frames
-for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
+for n in('paint','cloth','hull','sign_g','sign_y','hazard','lime','cream','glassw','glassb','ship','shipd','glow','bay','suit','gold','cape','energy','armor','evil','bike','red','umb','umb2','shed','copper','ply','spire','clock','arm','white','amber','van','leafy','bark','print','carp','carg','conc','brickp'): M.setdefault(n+'_k',mat('K '+n,(.8,.8,.8)))
 KIT=[]
 def done(objs,name,shift=(0,0,0)):
     objs=[o for o in objs if o.type=='MESH']; bpy.ops.object.select_all(action='DESELECT')
@@ -51,7 +51,34 @@ def rock(name,seed,sc,sub):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub,radius=1); o=bpy.context.object; off=Vector((seed*7.7,3,1))
     for v in o.data.vertices: v.co=v.co*(1+.5*mn.noise(v.co*1.1+off)+.25*mn.noise(v.co*2.7+off)); v.co=Vector([round(c*3)/3*.35+c*.65 for c in v.co])*sc
     o.data.materials.append(M['stone' if seed%2 else 'red']); return o
-for i in range(3): done([rock('r',i,1,2)],f'rubble{i}')
+# broken masonry: a torn slab with bent rods, a clump of bricks still in mortar, a heap of small bits. About 1 m in radius each
+def slab(b,c,r,th,m,n,tilt=0):
+    a0=R.random()*6; T=[]; ca,sa=math.cos(tilt),math.sin(tilt)
+    for i in range(n): a=a0+i*2*math.pi/n+R.uniform(-.25,.25); q=r*R.uniform(.68,1.08); T.append((math.cos(a)*q,math.sin(a)*q))
+    f=lambda x,y,z:(c[0]+x,c[1]+y*ca-z*sa,c[2]+y*sa+z*ca)
+    top=[f(x*R.uniform(.86,.98),y*R.uniform(.86,.98),th*R.uniform(.38,.58)) for x,y in T]; mid=[f(x*1.04,y*1.04,th*R.uniform(-.1,.12)) for x,y in T]; bot=[f(x*R.uniform(.84,1.),y*R.uniform(.84,1.),-th*.5) for x,y in T]
+    for A,B_ in((mid,top),(bot,mid)):
+        for i in range(n): j=(i+1)%n; b.q([A[i],A[j],B_[j],B_[i]],m)
+    ct=f(0,0,th*.5); cb=f(0,0,-th*.5)
+    for i in range(n): j=(i+1)%n; b.q([ct,top[i],top[j]],m); b.q([cb,bot[j],bot[i]],m)
+def brickat(b,c,yaw,m,k=1):
+    ca,sa=math.cos(yaw),math.sin(yaw); w,d,h=.235*k,.11*k,.075*k; P=[(x,y,z) for z in(-h,h) for x,y in((-w,-d),(w,-d),(w,d),(-w,d))]; P=[(c[0]+x*ca-y*sa,c[1]+x*sa+y*ca,c[2]+z) for x,y,z in P]
+    for q in((3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)): b.q([P[i] for i in q],m)
+R.seed(77); b=B(); slab(b,(0,0,0),.98,.21,'conc_k',11); slab(b,(.25,-.2,.17),.42,.13,'conc_k',7,.12)
+for i in range(5): a=i*1.25+.3; p=(math.cos(a)*.7,math.sin(a)*.7,R.uniform(-.04,.05)); q=(math.cos(a+.1)*1.2,math.sin(a+.1)*1.2,p[2]+R.uniform(-.1,.2)); b.bar(p,q,.011,'iron'); b.bar(q,(q[0]*1.12,q[1]*1.05,q[2]+R.uniform(.05,.25)),.011,'iron')
+done([b.obj('x')],'rubble0')
+b=B(); b.box(-.52,-.26,-.40,.50,.24,.34,'conc_k')
+for r in range(6):
+    for i in range(-2,2):
+        for y in(-.26,.26):
+            if R.random()<.16+.05*abs(r-2.5): continue
+            brickat(b,(i*.49+.245+(.12 if r%2 else -.12)+R.uniform(-.015,.015),y,r*.165-.44),R.uniform(-.05,.05),'brickp_k')
+for i in range(5): brickat(b,(R.uniform(-.8,.8),R.uniform(-.6,.6),R.uniform(-.5,.5)),R.random()*3,'brickp_k')
+done([b.obj('x')],'rubble1')
+b=B()
+for i in range(5): slab(b,(R.uniform(-.7,.7),R.uniform(-.7,.7),R.uniform(-.2,.2)),R.uniform(.22,.46),R.uniform(.12,.24),'conc_k',6,R.uniform(-.7,.7))
+for i in range(9): brickat(b,(R.uniform(-.95,.95),R.uniform(-.95,.95),R.uniform(-.2,.2)),R.random()*3,'brickp_k')
+b.bar((-.8,-.3,.1),(.5,.4,.32),.014,'iron'); done([b.obj('x')],'rubble2')
 def tree2(seed):
     R.seed(seed); b=B()
     def leaf(e,d): # crossed cards of small leaves round every outer twig

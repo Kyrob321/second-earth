@@ -25,6 +25,7 @@ const ALB={
  car:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.62,.16,wP.y)*(.40+.8*n)+.07*smoothstep(.6,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.66);rAdd+=d*.40;}`,
  paint:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.95,.18,wP.y)*(.30+.7*n)+.16*smoothstep(.55,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.62);rAdd+=d*.38;}`,
  grass:`{float a=nz(wP.xz*.021),b=nz2(wP.xz*.13),c=texture2D(uN,wP.xz*1.7).b,e=texture2D(uN,wP.xz*vec2(5.3,2.9)).r;vec3 g=mix(vec3(.050,.075,.018),vec3(.115,.125,.035),a);g=mix(g,vec3(.15,.115,.06),smoothstep(.62,.9,b)*.7);diffuseColor.rgb=g*(.35+1.35*c)*(.55+.9*e);}`,
+ conc:`{vec3 q=wP*.55,w=pow(abs(wN)+.001,vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture2D(uN,q.zy).rgb*w.x+texture2D(uN,q.xz).rgb*w.y+texture2D(uN,q.xy).rgb*w.z;vec3 c=texture2D(uN,q.zy*5.3).rgb*w.x+texture2D(uN,q.xz*5.3).rgb*w.y+texture2D(uN,q.xy*5.3).rgb*w.z;float d=smoothstep(.0,.55,wP.y);diffuseColor.rgb*=(.42+.75*a.r)*(.45+1.1*c.b)*mix(.62,1.,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.19,.15),smoothstep(.45,.75,a.g)*.45);}`,
  win:`float wv=nz2(vec2(wP.x+wP.z,wP.y)*.083);`,
  metal:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.31);diffuseColor.rgb*=mix(.75,1.12,n);rAdd+=(n-.5)*.22;}`,
  glass:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.09);rAdd+=.10*smoothstep(.55,1.,n);}`};
@@ -50,7 +51,7 @@ export function surface(s,m,x){
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {vec3 rV=reflect(normalize(wP-cameraPosition),normalize(normal*mat3(viewMatrix)));float az=atan(rV.x,rV.z)*7.+(wP.x+wP.z)*.045,rc=floor(az),rh=.10+.55*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05)+wP.y*.004;float bl=smoothstep(rh+.02,rh-.02,el);vec2 rw=fract(vec2(az*7.,el*26.));float ww=step(.3,rw.x)*step(.35,rw.y);reflectedLight.indirectSpecular*=mix(1.35,.34+.16*ww,bl);}`);
  // car paint mirrors the street: dark building line below, sky above
- if(k==='car')f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ if(k==='car'||k==='carglass')f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {vec3 cN=normalize(normal*mat3(viewMatrix)),cV=normalize(wP-cameraPosition),rV=reflect(cV,cN);float az=atan(rV.x,rV.z)*5.+(wP.x+wP.z)*.06,rc=floor(az),rh=.16+.50*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05);float up=smoothstep(rh-.05,rh+.05,el);reflectedLight.indirectSpecular*=mix(.30,1.55,up)*(1.+2.2*pow(1.-max(dot(-cV,cN),0.),4.));}`);
  // shop windows: a real room behind the glass. The ray is followed to a counter, the back wall, sides, floor or ceiling
  if(k==='shop')f=f.replace('#include <map_fragment>',`vec3 shE;{vec2 cu=vMapUv*vec2(4.,2.),cc=floor(cu),q=cu-cc;if(q.y>.875){vec4 t=texture2D(map,vMapUv);diffuseColor*=t;shE=t.rgb;}else{

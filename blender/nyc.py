@@ -110,7 +110,9 @@ PR=lambda b,x,ya,yb,za,zb_,uv:b.q([(x,ya,za),(x,yb,za),(x,yb,zb_),(x,ya,zb_)],'p
 CZ=-1.46 # the sign sits this far above the road, the door stripes hang down from it
 for s in(-1,1): PR(d,s*.934,-.38-.96*s,-.38+.96*s,.50+CZ,.74+CZ,(.0,.755,1.,.995))
 done([b.obj('x',.02),d.obj('y')],'cabtop')
-b=B(); b.box(-.6,-.12,0,.6,.12,.05,'iron'); b.box(-.6,-.12,.05,-.05,.12,.17,'red_l'); b.box(.05,-.12,.05,.6,.12,.17,'energy_k'); done([b.obj('x')],'copbar')
+b=B(); b.box(-.6,-.12,0,.6,.12,.05,'iron'); b.box(-.6,-.12,.05,-.05,.12,.17,'red_l'); b.box(.05,-.12,.05,.6,.12,.17,'energy_k')
+for s in(-1,1): PR(b,s*.998,-1.02*s,1.02*s,.50-1.80,.96-1.80,(.005,.262,.995,.488))
+done([b.obj('x')],'copbar')
 # ---------- e-bike and first-person bars (+y is forward)
 def bike(b,view=False):
     bl='bike_k'; dk='iron'

@@ -35,7 +35,7 @@ def car(name,wd,Y,top,sh,bot,wid,tw,glass,wheel,wr,seams,rake=.0,box=None,back=(
         if grp:
             r=bmesh.ops.inset_region(bm,faces=grp,thickness=.022,depth=-.007,use_even_offset=True,use_boundary=True)
             for f in r['faces']: f.material_index=2; f.smooth=False
-    me=bpy.data.meshes.new('shell'); bm.to_mesh(me); bm.free(); [me.materials.append(M[k]) for k in('carp_k','glass','iron','rubber')]; me.uv_layers.new(name='UVMap'); o=bpy.data.objects.new('shell',me); C.objects.link(o)
+    me=bpy.data.meshes.new('shell'); bm.to_mesh(me); bm.free(); [me.materials.append(M[k]) for k in('carp_k','glass' if name=='van' else 'carg_k','iron','rubber')]; me.uv_layers.new(name='UVMap'); o=bpy.data.objects.new('shell',me); C.objects.link(o)
     cut=[]
     for y in wheel:
         for s in(-1,1):

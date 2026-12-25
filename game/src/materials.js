@@ -46,11 +46,24 @@ export const shopMat=patch(new THREE.MeshStandardMaterial({map:shopTex,emissive:
 lit.shop.emissiveMap=null;
 lit.tail=em('Tail light',0x380404,0xff1408,4);lit.head=em('Head light',0xdfe4ea,0xfff0d0,5.5);em('Signal red',0x300000,0xff1a08,6);em('Beacon',0x300000,0xff1a08,5);em('Neon',0x300000,0xff3018,4);em('Reflector',0x400402,0x000000,0);
 em('K sign_g',0x0a3018,0x2cff7a,3.2);
+M['K conc']=std({color:0x77726a,roughness:.96},'conc');M['K brickp']=std({color:0x5f3d31,roughness:.95},'conc');
+// car windows: the ray goes on inside to seats, wheel, dash and the window on the far side
+M['K carg']=patch(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.05,metalness:0,envMapIntensity:1.5}),null,{kind:'carglass',vert:s=>s.replace('#include <common>','#include <common>\nvarying vec3 vCP,vCD;').replace('#include <begin_vertex>','#include <begin_vertex>\n{mat4 cM=modelMatrix;\n#ifdef USE_INSTANCING\ncM=modelMatrix*instanceMatrix;\n#endif\nvCP=position;vCD=transpose(mat3(cM))*((cM*vec4(position,1.)).xyz-cameraPosition);}'),
+ frag:s=>s.replace('#include <common>',`#include <common>
+varying vec3 vCP,vCD;
+vec3 cabin(vec3 P,vec3 D){D+=vec3(1e-4);vec3 bx=vec3(.76,max(1.40,P.y+.06),1.75),bn=vec3(-.76,.42,-1.0);vec3 te=max((bx-P)/D,(bn-P)/D);float t=min(te.x,min(te.y,te.z));vec3 h=P+D*t,c;
+ if(t==te.x)c=h.y>.93&&abs(h.z-.35)<1.2&&abs(h.z-.15)>.05?vec3(.42,.46,.50):vec3(.075,.070,.066)*(h.y>.70&&h.y<.76?2.:1.);else if(t==te.y)c=D.y>0.?vec3(.20,.19,.175):vec3(.03);else c=h.y>.95?vec3(.40,.44,.48):vec3(.05);
+ float k;vec2 q;vec2 a;
+ k=(1.12-P.z)/D.z;if(k>0.&&k<t){q=(P+D*k).xy;if(abs(q.x)<.66&&q.y<1.0+.05*step(abs(abs(q.x)-.36),.14)*2.){t=k;c=vec3(.16,.145,.13)*(1.-.4*smoothstep(.03,.0,abs(q.x)))*(.6+.5*q.y);}}
+ k=(.28-P.z)/D.z;if(k>0.&&k<t){q=(P+D*k).xy;a=vec2(abs(abs(q.x)-.38),q.y);if(a.x<.245-.05*smoothstep(.8,1.05,q.y)&&q.y<1.06||a.x<.125&&q.y>1.08&&q.y<1.24||a.x<.05&&q.y<1.1){t=k;c=vec3(.19,.17,.15)*(.55+.5*q.y)*(1.-.35*smoothstep(.16,.24,a.x));}}
+ k=(-.40-P.z)/D.z;if(k>0.&&k<t){q=(P+D*k).xy-vec2(-.38,.93);float r=length(q);if(abs(r-.17)<.020||r<.05||abs(q.y)<.018&&r<.17){t=k;c=vec3(.035);}}
+ k=(-.70-P.z)/D.z;if(k>0.&&k<t){q=(P+D*k).xy;if(q.y<.95){c=vec3(.06)*(q.y>.90?1.8:1.);}}
+ return c;}`).replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb=cabin(vCP,normalize(vCD))*vec3(.17,.195,.19);')});
 M['K carp']=std({color:0xffffff,roughness:.17,metalness:.12,envMapIntensity:1.9},'car');
 // print for glb parts: taxi door stripe on top, number plate and news name below it (glb pictures are not flipped)
 {const t=sign(1024,1024,g=>{g.fillStyle='#e9b10e';g.fillRect(0,0,1024,256);for(let y=0;y<2;y++)for(let x=0;x<48;x++){g.fillStyle=(x+y)%2?'#111':'#f2c93a';g.fillRect(x*21.4,178+y*24,21.4,24)}g.fillStyle='#111';g.font='900 128px Helvetica,Arial';g.textAlign='center';g.fillText('NYC',250,142);g.fillText('TAXI',560,142);g.font='800 60px Helvetica,Arial';g.fillText('7K42',850,130);
  g.fillStyle='#e9eaea';g.fillRect(0,256,512,256);g.fillStyle='#17387a';g.fillRect(0,256,512,52);g.fillStyle='#e6a81a';g.fillRect(0,474,512,38);g.fillStyle='#fff';g.font='800 40px Helvetica,Arial';g.fillText('NEW YORK',256,297);g.fillStyle='#17387a';g.font='900 128px Helvetica,Arial';g.fillText('HJR 4182',256,440,480);
- g.fillStyle='#1c3a66';g.fillRect(512,256,512,256);g.fillStyle='#fff';g.font='900 120px Helvetica,Arial';g.fillText('CITY NEWS',768,425,490)});t.flipY=false;M['K print']=std({map:t,color:0xb4b4b4,roughness:.4},'paint')}
+ g.fillStyle='#1c3a66';g.fillRect(512,256,512,256);g.fillStyle='#fff';g.font='900 120px Helvetica,Arial';g.fillText('CITY NEWS',768,425,490);g.fillStyle='#eef0f2';g.fillRect(0,512,1024,256);g.fillStyle='#17408c';g.fillRect(0,540,1024,150);g.fillStyle='#c8a22a';g.fillRect(0,694,1024,12);g.fillStyle='#fff';g.font='900 140px Helvetica,Arial';g.fillText('POLICE',512,665);g.fillStyle='#17408c';g.font='800 44px Helvetica,Arial';g.fillText('CALL 911',512,752)});t.flipY=false;M['K print']=std({map:t,color:0xb4b4b4,roughness:.4},'paint')}
 M['K paint']=std({color:0xffffff,roughness:.27,metalness:.10,envMapIntensity:1.7},'paint');M['K cloth']=std({color:0xffffff,roughness:.95});
 M['Tyre']=std({color:0x121212,roughness:.9});M['Chrome']=std({color:0x777777,roughness:.35,metalness:.9});M['Tank wood']=std({color:0x4a3527,roughness:.9});M['Signal case']=std({color:0x8a6a10,roughness:.6});M['Bag black']=std({color:0x101012,roughness:.4});
 M['Car blu']=std({color:0x1c3a66,roughness:.5});M['Civ skin']=std({color:0xb07c5c,roughness:.7});M['Civ jean']=std({color:0x2a3547,roughness:.95});M['Civ hair']=std({color:0x1c140e,roughness:.9});M['Civ coat1']=std({color:0x333943});M['Civ coat2']=std({color:0x7a3526,roughness:.8});M['Civ coat3']=std({color:0x67625a});

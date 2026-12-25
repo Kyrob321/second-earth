@@ -31,6 +31,9 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - The last act: burning rooms behind windows and firelit towers (`surface`, `world`), smoke columns and grass (`weather`), and the park landing zone with floodlights, barricades and a crowd boarding the ship (`world.landing`, `people.parkStep`).
 - A news helicopter (`events.Heli`) follows the player with a searchlight and in some runs is knocked down. It lands ahead of the player, never on a trapped person. Shops, shutters, posters and murals wrap the block ends (`world`, `materials.decalM`).
 - Explosions and fires are soft burning clouds (`fx.Blaze`), sorted far to near and thinned close to the camera so the player can still see. Car paint mirrors the street (`surface`, kind `car`), and taxi stripes, plates and the news name come from one printed sheet (`materials`, `K print`).
+- You have a body (`people`, the last figure in the crowd): arms, legs and a full shadow. Only the camera's view hides its head.
+- A police car (`events`, `race`) finds a clear path through the stopped traffic and comes past you early in the run, sometimes into a fireball. Its siren gets louder as it nears.
+- Rubble is torn slabs, bent rods and bricks (`blender/kit.py`, `slab` and `brickat`). Car windows show seats and a steering wheel, drawn in the glass (`materials`, `K carg`).
 - `blender/cars.py` shapes the cars. `blender/people.py` makes the eight people with the MPFB add-on, and `tools/pack_people.py` packs them. `tools/get_textures.py` downloads the Poly Haven scans and makes the smaller copies the game uses.
 - `tools/shot.swift` takes pictures and timings without opening a browser (`swiftc -O tools/shot.swift -o /tmp/shot`).
 - `tools/loudness.js` renders every sound off line and reports how loud it is (run it with `tools/shot.swift`).
