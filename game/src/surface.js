@@ -24,7 +24,7 @@ const ALB={
  ashlar:`{vec2 q=vec2(wP.x+wP.z,wP.y)/vec2(1.24,.62);q.x+=.5*mod(floor(q.y),2.);vec2 f=abs(fract(q)-.5),j=smoothstep(vec2(.5)-.012*vec2(1.,2.)-fwidth(q),vec2(.5),f);float fd=smoothstep(60.,25.,wD);float h=fract(sin(dot(floor(q),vec2(41.3,289.1)))*43758.5);diffuseColor.rgb*=1.-.34*max(j.x,j.y)*fd*(1.-abs(wN.y));diffuseColor.rgb*=1.-.13*h*fd;}`,
  car:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.62,.16,wP.y)*(.40+.8*n)+.07*smoothstep(.6,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.66);rAdd+=d*.40;}`,
  paint:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.95,.18,wP.y)*(.30+.7*n)+.16*smoothstep(.55,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.62);rAdd+=d*.38;}`,
- grass:`{float a=nz(wP.xz*.021),b=nz2(wP.xz*.13),c=texture2D(uN,wP.xz*1.7).b,e=texture2D(uN,wP.xz*vec2(5.3,2.9)).r;vec3 g=mix(vec3(.050,.075,.018),vec3(.115,.125,.035),a);g=mix(g,vec3(.15,.115,.06),smoothstep(.62,.9,b)*.7);diffuseColor.rgb=g*(.35+1.35*c)*(.55+.9*e);}`,
+ grass:`{float a=nz(wP.xz*.021),b=nz2(wP.xz*.13),c=texture2D(uN,wP.xz*1.7).b,e=texture2D(uN,wP.xz*vec2(5.3,2.9)).r;vec3 g=mix(vec3(.050,.075,.018),vec3(.115,.125,.035),a);g=mix(g,vec3(.15,.115,.06),smoothstep(.62,.9,b)*.7);diffuseColor.rgb=g*(.35+1.35*c)*(.55+.9*e)*mix(vec3(.62,.74,.62),vec3(.92,.98,.86),smoothstep(.3,.7,nz2(wP.xz*.045)));}`,
  conc:`{vec3 q=wP*.55,w=pow(abs(wN)+.001,vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture2D(uN,q.zy).rgb*w.x+texture2D(uN,q.xz).rgb*w.y+texture2D(uN,q.xy).rgb*w.z;vec3 c=texture2D(uN,q.zy*5.3).rgb*w.x+texture2D(uN,q.xz*5.3).rgb*w.y+texture2D(uN,q.xy*5.3).rgb*w.z;float d=smoothstep(.0,.55,wP.y);diffuseColor.rgb*=(.42+.75*a.r)*(.45+1.1*c.b)*mix(.62,1.,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.19,.15),smoothstep(.45,.75,a.g)*.45);}`,
  tower:`ROOM`,
  win:`ROOM float wv=nz2(vec2(wP.x+wP.z,wP.y)*.083);`,
@@ -41,6 +41,13 @@ void room(vec3 P,vec3 N,float dist,out vec3 A,out vec3 L,out float C){vec3 V=nor
  else if(t==tt.y)c=r.y>0.?vec3(.74,.72,.68):vec3(.27,.17,.10)*(.8+.3*step(.5,fract(h.x*2.7)));else c=w*.72;
  vec3 lp=vec3(S.x*.5,S.y+.2,D*.5);float d2=dot(h-lp,h-lp);L=c*(.55+2.6/(1.+d2));if(t==tt.y&&r.y>0.)L+=vec3(2.6)*smoothstep(.42,.30,length(h.xz-lp.xz));
  A=c*(.09+.75*exp(-h.z*.85)*smoothstep(-1.2,1.,h.y+.4))*.55;C=0.;
+ // some people are still home, standing at the glass and looking out
+ float hw=fract(vWr.x*7.3+vWr.z*13.7+vWr.y*3.1);if(hw<.17&&dist<130.&&.15/r.z<t){vec2 q=o+r.xy/r.z*.15-vec2(S.x*(.30+.4*vWr.y),.68+.14*vWr.x);float y=-q.y,ax=abs(q.x),wd=y>.13?mix(.055,.245,sqrt(smoothstep(.13,.27,y)))-.02*smoothstep(.35,.75,y):0.;vec3 sk=mix(vec3(.62,.41,.30),vec3(.24,.14,.09),step(.55,vWr.z)),sh=vWr.y<.3?vec3(.50,.14,.12):vWr.y<.55?vec3(.16,.24,.38):vWr.y<.8?vec3(.55,.53,.48):vec3(.14,.26,.18);float P=0.;vec3 pc=sh;
+  if(ax<wd||y>.13&&ax<.10&&y<.2){P=1.;pc=y<.19?sk*.8:sh*(1.05-.5*smoothstep(.04,.24,ax))*(1.-.45*smoothstep(.014,.0,abs(ax-.165))*step(.32,y));if(y<.24&&y>.13&&ax<.13-y*.3)pc=sk*.85;}
+  if(length(q/vec2(.098,.135))<1.){P=1.;float l=vWr.x>.5?.066:.2;pc=(q.y>.055||ax>l)?vec3(.09,.06,.04):sk*(1.05-.4*smoothstep(.03,.1,ax));if(length((vec2(ax,q.y)-vec2(.036,.008))/vec2(.014,.009))<1.)pc=vec3(.04);if(length((q-vec2(0.,-.068))/vec2(.018,.014))<1.)pc=vec3(.20,.06,.05);}
+  if(vWr.x>.5&&y>-.05&&y<.42&&ax<.125&&ax>.07&&P<.5){P=1.;pc=vec3(.09,.06,.04);}
+  if(hw<.09){vec2 a=vec2(.20,-.52),b=vec2(.045,-.10),d=b-a,g=q-a;float u=clamp(dot(g,d)/dot(d,d),0.,1.);if(length(g-d*u)<mix(.052,.038,u)){P=1.;pc=u>.78?sk:sh*.82;}}
+  if(P>.5){A=pc*.62;L=pc*1.25;}}
  float dt=smoothstep(110.,45.,dist),bl=vWr.w<.42?S.y*(.12+1.7*vWr.w):0.;vec3 k=mix(vec3(.60,.55,.45),vec3(.68,.68,.66),step(.5,vWr.y));
  if(S.y-o.y<bl){float s=fract(o.y*15.);C=1.;A=k*mix(.86,.74+.26*s,smoothstep(26.,9.,dist));L=k*(.62+.25*(o.y/S.y));if(S.y-bl>o.y-.05)A*=.72;}
  else if(vWr.w>.60&&S.x<3.){float cw=S.x*(.12+.22*(vWr.w-.60)/.4),x=min(o.x,S.x-o.x);if(x<cw){C=1.;vec3 cc=vWr.y<.35?vec3(.55,.52,.47):vWr.y<.6?vec3(.36,.16,.13):vWr.y<.8?vec3(.20,.27,.35):vec3(.48,.42,.26);A=cc*mix(.72,.70+.13*sin(o.x*47.+1.3*sin(o.x*13.))+.07*sin(o.x*91.),dt);L=A*1.1;}}

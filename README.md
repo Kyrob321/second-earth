@@ -41,7 +41,10 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - People underground (`people.js`, `station` and `below`): while you are in the subway, part of the crowd moves to the benches, walls and platform. When the blast comes, most people on the street run from it and some crouch; in the station the runners turn back, the people standing crouch, and people on the benches either get up and run or duck where they sit. Anyone the fire reaches is no longer drawn (`Wave.dist`).
 - Hit cars dent where they were struck, scrape, crack their glass and lose the lamps there; landing on the roof crushes it (`materials`, `DENT` and `CRASH`; `world`, `dent`). Every car has its own number plate, drawn from a strip of letters in the paint sheet.
 - Hard hits knock off bumpers, hoods and wheels and leave glass on the road (`parts.js`; `world`, `lose`). The pieces are sliced from the car models as the game loads, so they keep that car's paint and plate.
-- Upper windows have rooms, blinds and curtains (`surface`, `room`). `kit.js` (`windows`) measures each pane as it loads, so new buildings get them without extra work.
+- Shadows meet the things that cast them: the sun's shadow offsets are set in `main.js` (`shadow.bias`, `normalBias`). Larger values make objects look like they float; smaller ones streak the walls.
+- Park grass is two rings of blades around the player (`weather.js`, `gr` near and `gf` farther out). Trash bags and mailboxes come from `blender/extras.py`.
+- A car that lost a wheel sags onto that corner (`world.js`, `lean`).
+- Upper windows have rooms, blinds, curtains and sometimes a person looking out (`surface`, `room`). `kit.js` (`windows`) measures each pane as it loads, so new buildings get them without extra work.
 - Thrown cars (`events.js`, `cars`): each one rests on its lowest corner and slides clear of other cars.
 - Buildings have an inside (`inside.js`): floors, painted rooms and some furniture, seen when one breaks open. The street wall breaks off lower than the rooms behind it (`materials`, `clipMat`).
 - The sky fight (`heroes.js`, `flare.js`): each flyer leaves a ribbon of light along the path they flew, both wear capes that wave, and clashes flash and tear the air. They fight low over the avenue so you can follow it from the street.

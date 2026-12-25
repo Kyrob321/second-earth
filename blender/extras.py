@@ -49,6 +49,37 @@ for z in(1.28,1.44,1.60):
 for i in range(5): b.cyl((.74,-.38+i*.10,1.10),.034,.125,('red_k','car_blu','white_k','red_k','umb_k')[i],12)
 b.box(.28,-.42,1.10,.44,-.26,1.20,'chrome'); b.box(.30,-.40,1.20,.42,-.28,1.215,'white_k')
 done([b.obj('x')],'cartfood')
+# a heap of tied trash bags: sagging, creased sacks with a gathered neck
+R.seed(21); b=B()
+def sack(cx,cy,r,h,tilt,seed):
+    q=__import__('random').Random(seed); n,m=22,12; ph=[q.uniform(0,6.3) for _ in range(6)]; tx,ty=math.cos(seed)*tilt,math.sin(seed)*tilt; G=[]
+    for k in range(m+1):
+        t=k/m; z=h*t; w=(1-(1-min(t/.38,1))**2)**.5*.30+.70 if t<.38 else max(.13,math.cos((t-.38)/.62*1.50)**.75); row=[]
+        for i in range(n):
+            a=i*2*math.pi/n; f=1+.09*math.sin(2*a+ph[0])+.06*math.sin(3*a+ph[1]+t*3)+(.025+.10*max(0,t-.45))*math.sin(9*a+ph[2]+2*math.sin(t*5+ph[3]))+.03*math.sin(5*a+t*11+ph[4])
+            row.append((cx+tx*z+math.cos(a)*r*w*f,cy+ty*z+math.sin(a)*r*w*f*.92,max(0,z+.02*math.sin(4*a+ph[5]+t*7)*(k>0))))
+        G.append(row)
+    for z,w in((1.04,.10),(1.12,.24),(1.20,.30)): G.append([(cx+tx*h*z+math.cos(i*2*math.pi/n)*r*w*(1+.35*math.sin(i*2.3+ph[1])*(z>1.05)),cy+ty*h*z+math.sin(i*2*math.pi/n)*r*w*(1+.35*math.cos(i*1.9+ph[2])*(z>1.05)),h*z+.03*math.sin(i*2.9)*(z>1.1)) for i in range(n)])
+    for k in range(len(G)-1):
+        for i in range(n): j=(i+1)%n; b.q([G[k][i],G[k][j],G[k+1][j],G[k+1][i]],'leaf')
+    b.q(G[-1],'leaf')
+for v in((-.52,.10,.33,.56,.10,1),(.12,-.16,.36,.62,.16,2),(.62,.18,.30,.50,.22,3),(.10,.44,.29,.47,.12,4),(-.30,-.50,.27,.42,.30,5)): sack(*v)
+def soft(o,d): o.data.polygons.foreach_set('use_smooth',[True]*len(o.data.polygons)); w=o.modifiers.new('w','WELD'); w.merge_threshold=d; return o
+soft(done([b.obj('x')],'bags'),.0006)
+# street mailbox: arched top, pull-down door with a handle, notice plate, riveted seams, four short legs
+b=B(); W,D=.29,.27; n=16; arc=[(-D,.16)]+[(-D*math.cos(i*math.pi/n),.98+D*math.sin(i*math.pi/n)) for i in range(n+1)]+[(D,.16)]
+for s in(-1,1): b.q([(s*W,y,z) for y,z in(arc if s<0 else arc[::-1])],'car_blu')
+for i in range(len(arc)-1): (y0,z0),(y1,z1)=arc[i],arc[i+1]; b.q([(-W,y0,z0),(W,y0,z0),(W,y1,z1),(-W,y1,z1)],'car_blu')
+b.q([(-W,-D,.16),(-W,D,.16),(W,D,.16),(W,-D,.16)],'car_blu')
+for s in(-1,1):
+    e=[(y*1.035,z+(.012 if z>.98 else 0)) for y,z in arc]
+    for i in range(len(e)-1): (y0,z0),(y1,z1)=e[i],e[i+1]; x0,x1=sorted((s*W*1.03,s*W*.90)); b.q([(x0,y0,z0),(x1,y0,z0),(x1,y1,z1),(x0,y1,z1)],'car_blu')
+    for y in(-D+.05,D-.05): b.box(s*(W-.05)-.028,y-.028,0,s*(W-.05)+.028,y+.028,.18,'car_blu'); b.box(s*(W-.05)-.045,y-.045,0,s*(W-.05)+.045,y+.045,.015,'iron')
+    for z in(.30,.50,.70,.90): b.cyl((s*W*.965,D*1.03,z),.010,.008,'chrome',6,ax=1)
+b.box(-.225,D,.90,.225,D+.012,1.02,'iron'); b.box(-.215,D+.004,.915,.215,D+.026,1.045,'car_blu'); b.box(-.10,D+.026,.99,.10,D+.060,1.008,'chrome')
+b.box(-.15,D,.60,.15,D+.008,.80,'white_k'); [b.box(-.12,D+.008,z,x,D+.011,z+.012,'iron') for z,x in((.755,.10),(.725,.06),(.695,.11),(.665,.02),(.635,.08))]
+b.box(-.20,D,.24,.20,D+.012,.54,'car_blu'); b.cyl((.15,D+.012,.40),.016,.012,'chrome',10,ax=1)
+done([b.obj('x')],'mailbox')
 bpy.ops.object.select_all(action='DESELECT')
 for o in KIT: o.select_set(True)
 bpy.ops.export_scene.gltf(filepath=ROOT+'/game/assets/extras.glb',use_selection=True,export_format='GLB',export_yup=True,export_apply=True,export_animations=False); print('EXPORTED',os.path.getsize(ROOT+'/game/assets/extras.glb'))
