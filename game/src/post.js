@@ -1,7 +1,8 @@
 import * as THREE from 'three'; import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js'; import {FullScreenQuad} from 'three/addons/postprocessing/Pass.js'; import {W} from './surface.js';
 // scene -> half-size copy with distance -> contact shadows -> bloom -> grade. The half-size copy is also what wet ground reflects next frame.
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',HF=THREE.HalfFloatType,mk=(uniforms,fragmentShader)=>new THREE.ShaderMaterial({uniforms,vertexShader:VS,fragmentShader:'varying vec2 u;\n'+fragmentShader,depthTest:false,depthWrite:false,toneMapped:false}),V=v=>({value:v});
-export class Post{constructor(rn){this.rn=rn;this.rt=new THREE.WebGLRenderTarget(4,4,{type:HF,samples:4});this.rt.depthTexture=new THREE.DepthTexture(4,4);const h=t=>new THREE.WebGLRenderTarget(4,4,{type:t,depthBuffer:false});this.half=h(HF);this.ao=h(THREE.UnsignedByteType);this.ao2=h(THREE.UnsignedByteType);this.bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.2,.45,1.15);this.bloom.blendMaterial=new THREE.ShaderMaterial({colorWrite:false,depthTest:false,depthWrite:false,vertexShader:'void main(){gl_Position=vec4(2.,2.,2.,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});this.q=new FullScreenQuad();
+const CC=new THREE.Color();
+export class Post{constructor(rn,low){this.rn=rn;this.rt=new THREE.WebGLRenderTarget(4,4,{type:HF,samples:low?2:4});this.rt.depthTexture=new THREE.DepthTexture(4,4);const h=t=>new THREE.WebGLRenderTarget(4,4,{type:t,depthBuffer:false});this.half=h(HF);this.ao=h(THREE.UnsignedByteType);this.ao2=h(THREE.UnsignedByteType);this.bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.2,.45,1.15);this.bloom.blendMaterial=new THREE.ShaderMaterial({colorWrite:false,depthTest:false,depthWrite:false,vertexShader:'void main(){gl_Position=vec4(2.,2.,2.,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}'});this.q=new FullScreenQuad();
   const nf=this.nf=V(new THREE.Vector2(.08,4500)),tn=this.tn=V(new THREE.Vector2(1,1)),px=this.px=V(new THREE.Vector2(1,1));W.uPv.value=this.half.texture;
   this.mCopy=mk({c:V(this.rt.texture),d:V(this.rt.depthTexture),nf},`uniform sampler2D c,d;uniform vec2 nf;void main(){float z=texture2D(d,u).r;gl_FragColor=vec4(min(texture2D(c,u).rgb,vec3(7.)),nf.x*nf.y/(nf.y-z*(nf.y-nf.x)));}`);
   this.mAO=mk({c:V(this.half.texture),tn,px},`uniform sampler2D c;uniform vec2 tn,px;vec3 P(vec2 q){float z=texture2D(c,q).a;return vec3((q*2.-1.)*tn*z,-z);}
@@ -18,10 +19,10 @@ export class Post{constructor(rn){this.rn=rn;this.rt=new THREE.WebGLRenderTarget
     vec3 o=tm<.5?ACESFilmicToneMapping(k):AgXToneMapping(k);if(tm>.5){o=clamp(o,0.,1.);o=pow(o,vec3(con));}
     if(sp<.5){vec2 q=u-.5;o*=1.-.34*smoothstep(.18,.62,dot(q,q)*1.35);}
     o=mix(o*12.92,1.055*pow(max(o,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,o));o+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/255.;gl_FragColor=vec4(o,1.);}`);
-  this.vp=new THREE.Matrix4();this.on={ao:1,mb:1,ssr:1}}
+  this.vp=new THREE.Matrix4();this.on={ao:1,mb:low?0:1,ssr:1}}
  setSize(w,h){this.rt.setSize(w,h);const a=Math.max(2,w>>1),b=Math.max(2,h>>1);for(const t of[this.half,this.ao,this.ao2])t.setSize(a,b);this.bloom.setSize(a,b);this.px.value.set(1/a,1/b)}
  pass(m,t){this.q.material=m;this.rn.setRenderTarget(t);this.q.render(this.rn)}
  render(scene,cam,space){const rn=this.rn,g=this.gr;g.sp.value=space?1:0;const t=Math.tan(cam.fov*Math.PI/360);this.tn.value.set(t*cam.aspect,t);this.nf.value.set(cam.near,cam.far);W.uSS.value=this.ok&&this.on.ssr&&!space?1:0;
   rn.setRenderTarget(this.rt);rn.clear();rn.render(scene,cam);
-  this.pass(this.mCopy,this.half);if(!space){this.pass(this.mAO,this.ao);this.pass(this.mBl,this.ao2);g.iv.value.copy(cam.matrixWorld);g.pm.value.copy(this.vp);this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(!this.ok)g.pm.value.copy(this.vp);W.uPM.value.copy(this.vp);this.ok=1;g.mb.value=this.on.mb?.38:0}else this.ok=0;
+  this.pass(this.mCopy,this.half);if(!space){if(this.on.ao){this.pass(this.mAO,this.ao);this.pass(this.mBl,this.ao2)}else{rn.getClearColor(CC);const a=rn.getClearAlpha();rn.setRenderTarget(this.ao2);rn.setClearColor(0xffffff,1);rn.clear();rn.setClearColor(CC,a)}g.iv.value.copy(cam.matrixWorld);g.pm.value.copy(this.vp);this.vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(!this.ok)g.pm.value.copy(this.vp);W.uPM.value.copy(this.vp);this.ok=1;g.mb.value=this.on.mb?.38:0}else this.ok=0;
   this.bloom.render(rn,null,this.half,0,false);this.pass(this.mOut,null)}}

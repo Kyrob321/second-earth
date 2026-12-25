@@ -29,7 +29,7 @@ export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[
   for(let r=-1;r<ROWS;r++)for(let a=0;a<AVES;a++)for(const s of[-1,1]){if(r===ESB.r&&((a===ESB.a&&s>0)||(a===ESB.a+1&&s<0))){box(AX(a)+s*(FRONT-.05),ZS(r)+.02,AX(a)+s*(FRONT+14),ZS(r)-BLOCK-.02,18);continue}f(a,r,s)}
   this.shops=new THREE.Mesh(Q.geo(),shopMat);this.shops.frustumCulled=false;this.shops.receiveShadow=true;S.add(this.shops);this.signs=new THREE.Mesh(N.geo(),signM);this.signs.frustumCulled=false;this.signs.receiveShadow=true;S.add(this.signs);
   this.one=(n,x,y,z,ry=0,sh=true)=>{const g=new THREE.Group();for(const p of kit[n]){const m=new THREE.Mesh(p.geo,p.mat);m.castShadow=sh;m.receiveShadow=true;g.add(m)}g.position.set(x,y,z);g.rotation.y=ry;S.add(g);return g};
-  this.one('esb',(AX(ESB.a)+AX(ESB.a+1))/2,0,ZS(ESB.r)-BLOCK/2);this.one('flatiron',AX(1)+26,0,PS-44);this.one('clocktower',XW-6,0,NORTH-96)}
+  this.one('esb',(AX(ESB.a)+AX(ESB.a+1))/2,0,ZS(ESB.r)-BLOCK/2);this.one('flatiron',AX(1)+26,0,PS-44);this.one('clocktower',XW-6,0,NORTH-96);box(XW-19,NORTH-109,XW+7,NORTH-83,60)}
  hideShop(b){for(const[M,L]of[[this.signs,b.s],[this.shops,b.q],[this.decals,b.d]]){const p=M.geometry.attributes.position;for(const o of L)for(let i=0;i<4;i++)p.setY(o+i,-50);p.needsUpdate=true}}
  // near buildings get full detail, far ones the flat version
  cull(p,dir){const n=Array(ND).fill(0),l=Array(ND).fill(0),row=Math.floor(-p.z/ROW),k=-p.z-row*ROW,cross=k>BLOCK-14||k<14||p.z<NORTH+4||p.y>9;
@@ -109,7 +109,7 @@ const ty=r>(v.wh||v.off?75:26)&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=th
   // police barriers wherever the edge of the map would otherwise be an open street
   for(let a=0;a<AVES;a++)for(let i=-4;i<=4;i++)bar.add(mtx(AX(a)+i*2.25,Math.abs(i)>2?.15:0,.95,0));
   for(let x=AX(1)-3;x<AX(1)+55;x+=2.25)bar.add(mtx(x,.02,PS+1.1,0));box(AX(1)-4,PS,AX(1)+55,PS+1.4).why='Police have closed the far side of the park. The ship is in the park.';
-  for(let z=NORTH-124;z<NORTH-66;z+=2.25)bar.add(mtx(XW+1.6,.02,z,Math.PI/2));box(XW,NORTH-125,XW+1.9,NORTH-65).why='Police have closed this side of the park. The ship is in the park.';
+  for(let z=NORTH-124;z<NORTH-66;z+=2.25)if(Math.abs(z-NORTH+96)>14)bar.add(mtx(XW+1.6,.02,z,Math.PI/2));box(XW,NORTH-125,XW+1.9,NORTH-65).why='Police have closed this side of the park. The ship is in the park.';
   for(let i=0;i<9;i++)this.car(START.x-5.8+(i%4)*3.1,9+((i/4)|0)*5.6,(rnd()-.5)*.3);
   this.police=[];for(const b of RUN.blocks){const X=AX(b.a),o={fixed:1},n0=this.veh.length;
    if(b.kind==='bus'){this.dent(this.car(X-3.6,b.z,Math.PI/2+.1,{type:'bus',fixed:1}),1.2,-5.2+rnd()*6,.7+rnd()*.25);this.dent(this.car(X+5.8,b.z-1.6,Math.PI/2-.16,{type:'bus',fixed:1}),rnd()<.5?1.2:-1.2,rnd()<.5?-5.7:5.4,.7+rnd()*.25);this.dent(this.car(X-7.2,b.z+3.4,.7,o),-.3,-2.4,.8);this.dent(this.car(X+3,b.z+4.4,1.2,o),.6,-2.4,.95);b.box=box(X-FRONT,b.z-1.5,X+FRONT,b.z+1);b.box.why='Two buses are wedged across the avenue. Go back and take another street.'}

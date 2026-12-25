@@ -4,7 +4,14 @@
 
 A first-person browser game. You are an ordinary person in Midtown Manhattan when another Earth starts to hit ours. A rescue ship is waiting in Madison Square Park, sixteen blocks downtown. You have seven minutes, and no two runs are the same.
 
-**Play:** double-click `Play Second Earth.command`. Needs a keyboard and mouse.
+**Play on a Mac:** double-click `Play Second Earth.command` and use a keyboard and mouse.
+
+**Play on a phone or tablet:** double-click `Play on Phone.command`, then open the address it shows on a phone that is on the same Wi-Fi. Hold the phone sideways.
+- Left thumb: slide to walk, push further out to run.
+- Right side: drag anywhere to look around.
+- Buttons: Jump, the phone map, pause (with the music switch), and a white button that appears when there is something to use.
+- On an iPhone, sound needs the ring/silent switch set to ring. Add the page to the Home Screen to play without the browser bars.
+- Phones get lighter graphics: smaller pictures and shadows, no motion blur, and lower sharpness if the phone falls behind. `?q=high` or `?q=low` forces either setting, and `?touch=1` shows the touch controls on a computer.
 
 | Control | Does |
 |---|---|

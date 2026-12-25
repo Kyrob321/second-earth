@@ -97,7 +97,7 @@ export function surface(s,m,x){
  if(k==='shop')f=f.replace('#include <common>','#include <common>\nuniform sampler2D uFr;').replace('#include <map_fragment>',`vec3 shE;{vec2 cu=vMapUv*4.,cc=floor(cu),q=cu-cc;float id=cc.x+(3.-cc.y)*4.;vec2 at=vec2(mod(id,2.),7.-floor(id*.5))/vec2(2.,8.);
   vec2 S=vec2(7.3,2.9);vec3 V=normalize(wP-cameraPosition),o=vec3((q.x-.016)/.968*S.x,q.y/.873*S.y,0.),r=abs(wN.z)>.5?vec3(wN.z>0.?V.x:-V.x,V.y,max(abs(V.z),.02)):vec3(wN.x>0.?-V.z:V.z,V.y,max(abs(V.x),.02));const float D=3.0,M=1.05,CH=.98;
   // px: how much of the room one screen dot covers, for the right sharpness
-  float px=wD*length(fwidth(V))*.72,ld=clamp(log2(px*140.+1e-3),0.,5.);
+  float px=wD*length(fwidth(V))*.72,ld=clamp(log2(px*float(textureSize(map,0).x)*.0684+1e-3),0.,5.);
   float tx=(r.x>0.?S.x-o.x:o.x)/max(abs(r.x),1e-4),ty=(r.y>0.?S.y-o.y:o.y)/max(abs(r.y),1e-4),tz=D/r.z,t=min(tz,min(tx,ty));vec3 h=o+r*t,c;
   #define AT(a,b,l) textureLod(map,at+vec2(clamp(a,.004+.002*exp2(l),.996-.002*exp2(l)),clamp(b,.006+.004*exp2(l),.994-.004*exp2(l)))/vec2(2.,8.),l).rgb
   bool wood=id==4.||id==8.||id==11.||id==12.;
