@@ -26,9 +26,27 @@ const ALB={
  paint:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.23),d=smoothstep(.95,.18,wP.y)*(.30+.7*n)+.16*smoothstep(.55,.95,n);d*=1.-.6*uRain;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.15,.13,.11),clamp(d,0.,1.)*.62);rAdd+=d*.38;}`,
  grass:`{float a=nz(wP.xz*.021),b=nz2(wP.xz*.13),c=texture2D(uN,wP.xz*1.7).b,e=texture2D(uN,wP.xz*vec2(5.3,2.9)).r;vec3 g=mix(vec3(.050,.075,.018),vec3(.115,.125,.035),a);g=mix(g,vec3(.15,.115,.06),smoothstep(.62,.9,b)*.7);diffuseColor.rgb=g*(.35+1.35*c)*(.55+.9*e);}`,
  conc:`{vec3 q=wP*.55,w=pow(abs(wN)+.001,vec3(4.));w/=w.x+w.y+w.z;vec3 a=texture2D(uN,q.zy).rgb*w.x+texture2D(uN,q.xz).rgb*w.y+texture2D(uN,q.xy).rgb*w.z;vec3 c=texture2D(uN,q.zy*5.3).rgb*w.x+texture2D(uN,q.xz*5.3).rgb*w.y+texture2D(uN,q.xy*5.3).rgb*w.z;float d=smoothstep(.0,.55,wP.y);diffuseColor.rgb*=(.42+.75*a.r)*(.45+1.1*c.b)*mix(.62,1.,d);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.19,.15),smoothstep(.45,.75,a.g)*.45);}`,
- win:`float wv=nz2(vec2(wP.x+wP.z,wP.y)*.083);`,
+ tower:`ROOM`,
+ win:`ROOM float wv=nz2(vec2(wP.x+wP.z,wP.y)*.083);`,
  metal:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.31);diffuseColor.rgb*=mix(.75,1.12,n);rAdd+=(n-.5)*.22;}`,
- glass:`{float n=nz2(vec2(wP.x+wP.z,wP.y)*.09);rAdd+=.10*smoothstep(.55,1.,n);}`};
+ glass:`ROOM{float n=nz2(vec2(wP.x+wP.z,wP.y)*.09);rAdd+=.10*smoothstep(.55,1.,n);}`};
+// a room behind every upper window: the ray goes on inside to walls, floor and ceiling. Blinds and curtains hang at the glass. rmA = colour seen by daylight, rmE = how it looks when the light is on, rmC = cloth at the glass
+const ROOMV=`attribute vec4 wq;varying vec4 vWq,vWr;`,ROOMF=`varying vec4 vWq,vWr;
+void room(vec3 P,vec3 N,float dist,out vec3 A,out vec3 L,out float C){vec3 V=normalize(P-cameraPosition),T=normalize(cross(vec3(0.,1.,0.),N));vec2 o=vWq.xy,S=vWq.zw;vec3 r=vec3(dot(V,T),V.y,max(-dot(V,N),.04));float D=2.8+2.*vWr.y,ex=.35+1.6*vWr.x;
+ vec3 lo=vec3(-ex,-.85,0.),hi=vec3(S.x+ex*1.1,S.y+.38,D),e=vec3(o,0.),tt=(mix(lo,hi,step(0.,r))-e)/(sign(r+1e-6)*max(abs(r),1e-4));float t=min(tt.x,min(tt.y,tt.z));vec3 h=e+r*t;
+ vec3 w=vWr.z<.3?vec3(.62,.56,.45):vWr.z<.5?vec3(.40,.47,.50):vWr.z<.7?vec3(.52,.54,.46):vWr.z<.85?vec3(.60,.40,.31):vec3(.66,.64,.60),c;
+ if(t==tt.z){c=w*.9;vec2 b=vec2(h.x/(S.x+.01),h.y);float dv=vWr.x;if(dv<.34){vec2 q=vec2((h.x-S.x*.1)/.30,(h.y+.85)/.36);if(h.x>S.x*.1&&h.x<S.x*.1+1.5&&h.y<S.y*.72){vec2 i=floor(q*vec2(6.,1.)),f=fract(q*vec2(6.,1.));float z=fract(sin(dot(i,vec2(12.9,78.2))+dv*40.)*43758.5);c=f.y<.10?vec3(.20,.12,.07):f.y<.55+.35*z?mix(vec3(.45,.16,.10),vec3(.14,.25,.33),z)*(.6+.6*fract(z*7.)):vec3(.07,.05,.04);}}
+  else if(dv<.72){vec2 q=abs(vec2(h.x-S.x*(.3+.5*vWr.y),h.y-S.y*.52))/vec2(.42,.32);float m=max(q.x,q.y);if(m<1.)c=m>.86?vec3(.09,.07,.05):mix(vec3(.25,.35,.42),vec3(.62,.42,.22),step(.1,q.y-.5*q.x)*vWr.z);}
+  else{float q=h.x-S.x*.35;if(q>0.&&q<.95&&h.y<S.y*.80)c=(q<.07||q>.88||h.y>S.y*.80-.07)?vec3(.72,.70,.66):vec3(.10,.09,.09);}}
+ else if(t==tt.y)c=r.y>0.?vec3(.74,.72,.68):vec3(.27,.17,.10)*(.8+.3*step(.5,fract(h.x*2.7)));else c=w*.72;
+ vec3 lp=vec3(S.x*.5,S.y+.2,D*.5);float d2=dot(h-lp,h-lp);L=c*(.55+2.6/(1.+d2));if(t==tt.y&&r.y>0.)L+=vec3(2.6)*smoothstep(.42,.30,length(h.xz-lp.xz));
+ A=c*(.09+.75*exp(-h.z*.85)*smoothstep(-1.2,1.,h.y+.4))*.55;C=0.;
+ float dt=smoothstep(110.,45.,dist),bl=vWr.w<.42?S.y*(.12+1.7*vWr.w):0.;vec3 k=mix(vec3(.60,.55,.45),vec3(.68,.68,.66),step(.5,vWr.y));
+ if(S.y-o.y<bl){float s=fract(o.y*15.);C=1.;A=k*mix(.86,.74+.26*s,smoothstep(26.,9.,dist));L=k*(.62+.25*(o.y/S.y));if(S.y-bl>o.y-.05)A*=.72;}
+ else if(vWr.w>.60&&S.x<3.){float cw=S.x*(.12+.22*(vWr.w-.60)/.4),x=min(o.x,S.x-o.x);if(x<cw){C=1.;vec3 cc=vWr.y<.35?vec3(.55,.52,.47):vWr.y<.6?vec3(.36,.16,.13):vWr.y<.8?vec3(.20,.27,.35):vec3(.48,.42,.26);A=cc*mix(.72,.70+.13*sin(o.x*47.+1.3*sin(o.x*13.))+.07*sin(o.x*91.),dt);L=A*1.1;}}
+ vec2 eg=min(o,S-o);float fr=step(min(eg.x,eg.y),.045);A=mix(A,vec3(.055),fr);L*=1.-fr;C=max(C,fr);}
+`,ROOMC=`vec3 rmA=vec3(0.),rmE=vec3(1.);float rmC=0.;if(vWq.z>.1)room(wP,wN,wD,rmA,rmE,rmC);`;
+for(const k of['win','glass','tower'])ALB[k]=ALB[k].replace('ROOM',ROOMC);
 export const KIND=new WeakMap();
 export function surface(s,m,x){
  Object.assign(s.uniforms,W);let f=s.fragmentShader;const k=x.kind,gr=k==='road'||k==='walk',alb=(k==='ashlar'?ALB.wall:'')+(k?ALB[k]||'':'');
@@ -45,7 +63,20 @@ export function surface(s,m,x){
  float fF=exp(-fogDensity*fogDensity*vFogDepth*vFogDepth)*(1.-uMist*(1.-exp(-vFogDepth*.022))*exp(-max(wP.y,0.)*.13));vec3 fV=normalize(wP-cameraPosition);
  gl_FragColor.rgb=mix(fogColor+uSc*pow(max(dot(fV,uSd),0.),7.),gl_FragColor.rgb,fF);
 #endif`);
- if(k==='win')f=f.replace('#include <emissivemap_fragment>',`{vec2 q=vec2(wP.x+wP.z,wP.y);float b=.55+.75*nz(vec2(q.x*.9,q.y*.05))*nz2(vec2(q.x*.21,q.y*.33));totalEmissiveRadiance*=b*mix(.45,1.35,wv);vec2 bc=floor(q/vec2(2.7,3.3));float bh=fract(sin(dot(bc,vec2(41.3,289.1)))*43758.5),bk=uBurn*.62*smoothstep(.50,.80,nz(q*.021+.13)),bo=smoothstep(1.-bk,1.04-bk,bh)*step(.02,bk);if(bo>0.){float bf=nz(vec2(q.x*.23,q.y*.16-uT*.55)+bh)*.75+nz2(vec2(q.x*.7,q.y*.4-uT*1.1))*.45;totalEmissiveRadiance=mix(totalEmissiveRadiance,mix(vec3(.30,.022,.002),vec3(1.9,.62,.10),smoothstep(.35,1.05,bf))*(.25+bf),bo);}}`);
+ if(k==='win'||k==='glass'||k==='tower'){f=f.replace('#include <common>','#include <common>\n'+ROOMF);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+ROOMV).replace('#include <begin_vertex>',`#include <begin_vertex>
+ {vWq=wq;vec3 bO=vec3(0.);
+ #ifdef USE_INSTANCING
+ bO=instanceMatrix[3].xyz;
+ #endif
+ vec2 wc=floor((position.y-wq.y)*3.+.5)*vec2(1.7,3.1)+floor(((normal.z*position.x-normal.x*position.z)-wq.x)*3.+.5)*vec2(2.3,.9)+floor(bO.xz*.5+.5)*vec2(.71,1.33)+floor(normal.xz*2.+.5);vWr=fract(sin(vec4(dot(wc,vec2(127.1,311.7)),dot(wc,vec2(269.5,183.3)),dot(wc,vec2(419.2,371.9)),dot(wc,vec2(97.3,157.7))))*43758.5453);}`);
+  f=f.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nif(vWq.z>.1)metalnessFactor*=1.-.55*rmC;');}
+ if(k==='win')f=f.replace('#include <emissivemap_fragment>',`totalEmissiveRadiance*=rmE;{vec2 q=vec2(wP.x+wP.z,wP.y);float b=.55+.75*nz(vec2(q.x*.9,q.y*.05))*nz2(vec2(q.x*.21,q.y*.33));totalEmissiveRadiance*=b*mix(.45,1.35,wv);vec2 bc=floor(q/vec2(2.7,3.3));float bh=fract(sin(dot(bc,vec2(41.3,289.1)))*43758.5),bk=uBurn*.62*smoothstep(.50,.80,nz(q*.021+.13)),bo=smoothstep(1.-bk,1.04-bk,bh)*step(.02,bk);if(bo>0.){float bf=nz(vec2(q.x*.23,q.y*.16-uT*.55)+bh)*.75+nz2(vec2(q.x*.7,q.y*.4-uT*1.1))*.45;totalEmissiveRadiance=mix(totalEmissiveRadiance,mix(vec3(.30,.022,.002),vec3(1.9,.62,.10),smoothstep(.35,1.05,bf))*(.25+bf),bo);}}`);
+ if(k==='win'||k==='glass'||k==='tower')f=f.replace('#include <aomap_fragment>',`#include <aomap_fragment>
+ if(vWq.z>.1){vec3 dl=(irradiance
+ #if defined(USE_ENVMAP)&&defined(STANDARD)
+ +iblIrradiance
+ #endif
+ )*RECIPROCAL_PI*eA;float gz=1.-pow(1.-max(-dot(normalize(wP-cameraPosition),wN),0.),3.);reflectedLight.indirectDiffuse+=rmA*dl*${k==='tower'?'.45':'1.'}*gz;if(rmC>.5)reflectedLight.indirectSpecular*=.55;}`);
  if(k==='glass'||k==='tower')f=f.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  vec2 pc=floor(vec2(wP.x+wP.z,wP.y)/vec2(1.5,1.8));vec2 ph2=fract(sin(vec2(dot(pc,vec2(127.1,311.7)),dot(pc,vec2(269.5,183.3))))*43758.5)-.5;normal=normalize(normal+mat3(viewMatrix)*vec3(ph2.x,ph2.y*.7,ph2.x)*.045*smoothstep(260.,60.,wD));`)
   .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
