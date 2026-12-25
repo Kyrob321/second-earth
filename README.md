@@ -42,6 +42,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Thrown cars (`events.js`, `cars`): each one rests on its lowest corner and slides clear of other cars.
 - Buildings have an inside (`inside.js`): floors, painted rooms and some furniture, seen when one breaks open. The street wall breaks off lower than the rooms behind it (`materials`, `clipMat`).
 - The sky fight (`heroes.js`, `flare.js`): each flyer leaves a ribbon of light along the path they flew, both wear capes that wave, and clashes flash and tear the air. They fight low over the avenue so you can follow it from the street.
+- `blender/flyers.py` builds the two fighters from MPFB bodies: real muscles, a flying pose set bone by bone, horns and armour fixed to the villain. `tools/pack_flyers.py` paints their suits, glow and metal from where each point sits on the body (`materials`, `fly_hero` and `fly_villain`).
+- People's skin has a realistic brightness and soft shadow baked into faces and clothes (`blender/people.py`, `tools/pack_people.py`). Runners keep about an arm's length apart (`people.js`, `apart`).
 - Once people start running (`people.js`, `spawn`), about half of each new group starts out of sight behind you and runs past. Others come back towards you.
 - Wheels turn with the distance a car drives (`materials`, `wheelMat`). A thrown car slides off you, so you never look out from inside it (`events`, `cars`).
 - The rescue ship has a cabin (`world`, `cabin`): wall panels, harnesses, straps, a deck. Six people are seated before you arrive, and anyone you freed takes a seat when you board (`people`, `board`).

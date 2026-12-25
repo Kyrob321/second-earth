@@ -22,7 +22,7 @@ def act(o):
     for x in sc.objects: x.select_set(False)
     vl.objects.active=o; o.select_set(True)
 ms=[o for o in sc.objects if o.type=='MESH']; body=[o for o in ms if o.name.endswith('.body')][0]
-KIND=lambda n:1 if L['cloth'] in n else 2 if L['hair'] in n or 'eyebrow' in n else 3 if 'shoes' in n else 0
+KIND=lambda n:4 if 'low-poly' in n else 1 if L['cloth'] in n else 2 if L['hair'] in n or 'eyebrow' in n else 3 if 'shoes' in n else 0
 for o in ms:
     act(o)
     if o.data.shape_keys: bpy.ops.object.shape_key_remove(all=True,apply_mix=True)
@@ -32,14 +32,14 @@ for o in ms:
     for i in range(len(o.data.uv_layers)-1,0,-1): o.data.uv_layers.remove(o.data.uv_layers[i])
     n=len(o.data.polygons); at=o.data.attributes.new('kind','FLOAT','FACE'); at.data.foreach_set('value',[float(KIND(o.name))]*n)
     # hair keeps more of its faces than the hidden rest
-    t=sum(len(p.vertices)-2 for p in o.data.polygons); lim={0:2900,1:2000,2:1500 if 'eyebrow' not in o.name else 60,3:500}[KIND(o.name)] if 'low-poly' not in o.name else 200
+    t=sum(len(p.vertices)-2 for p in o.data.polygons); lim={4:200,0:2900,1:2000,2:1500 if 'eyebrow' not in o.name else 60,3:500}[KIND(o.name)] if 'low-poly' not in o.name else 200
     print('PART',o.name,t)
     if t>lim: d=o.modifiers.new('d','DECIMATE'); d.ratio=lim/t; bpy.ops.object.modifier_move_to_index(modifier='d',index=0); bpy.ops.object.modifier_apply(modifier='d')
 act(body); [o.select_set(True) for o in ms]; bpy.ops.object.join(); me=body.data; mw=body.matrix_world.copy()
 uv=me.uv_layers.new(name='UV2'); me.uv_layers.active=uv; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.reveal(); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.2,island_margin=.0); bpy.ops.object.mode_set(mode='OBJECT')
 hz=(arm.matrix_world@arm.data.bones['mixamorig:Head'].head_local).z; u=me.uv_layers['UV2'].data
 for p in me.polygons: # the face gets more of the picture
-    k=2.1 if (mw@p.center).z>hz else 1
+    k=2.7 if (mw@p.center).z>hz else 1
     for l in p.loop_indices: u[l].uv=u[l].uv*k
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.pack_islands(rotate=True,margin=.004); bpy.ops.object.mode_set(mode='OBJECT')
 sc.render.engine='CYCLES'; sc.cycles.samples=1; sc.cycles.device='CPU'; S=[]
@@ -52,14 +52,15 @@ for m in me.materials:
     S.append((nt,e,t,dict(bc=src('Base Color',(.5,.5,.5,1)),al=src('Alpha',1.0),pos=ge.outputs['Position'],kind=ak.outputs['Fac'])))
 def bake(w,flt):
     im=bpy.data.images.new(w,R,R,float_buffer=flt,alpha=True); im.colorspace_settings.name='Non-Color' if flt else 'sRGB'
-    for nt,e,t,s in S: t.image=im; nt.links.new(s[w],e.inputs[0])
-    act(body); bpy.ops.object.bake(type='EMIT',margin=6,use_clear=True); a=np.empty(R*R*4,np.float32); im.pixels.foreach_get(a); return a.reshape(R,R,4)[::-1]
+    for nt,e,t,s in S: t.image=im; w=='ao' or nt.links.new(s[w],e.inputs[0])
+    act(body); bpy.ops.object.bake(type='AO' if w=='ao' else 'EMIT',margin=6,use_clear=True); a=np.empty(R*R*4,np.float32); im.pixels.foreach_get(a); return a.reshape(R,R,4)[::-1]
 bc,al,pos,kind=bake('bc',False)[...,:3],bake('al',True)[...,0],bake('pos',True),bake('kind',True)[...,0]
+sc.world=sc.world or bpy.data.worlds.new('w'); sc.world.light_settings.distance=.22; sc.cycles.samples=32; ao=bake('ao',True)[...,0]
 hipz=(arm.matrix_world@arm.data.bones['mixamorig:Hips'].head_local).z
 top=(np.abs(kind-1)<.1)&(pos[...,2]>hipz+(.0 if L['flat'] else .02))&(L['waist']<9)
 if L['flat']: # plain shirt in place of the printed one
     v=bc[top]; q=np.percentile(v.mean(1),60) if len(v) else .5; bc[top]=np.clip(.62+.25*(np.clip(v.mean(1),q*.55,q)-q)/max(q,.1),0,1)[:,None]
-np.savez_compressed(OUT+f'p{I}.npz',bc=(bc*255).astype(np.uint8),al=(np.clip(al,0,1)*255).astype(np.uint8),top=top)
+np.savez_compressed(OUT+f'p{I}.npz',bc=(bc*255).astype(np.uint8),al=(np.clip(al,0,1)*255).astype(np.uint8),top=top,ao=(np.clip(ao,0,1)*255).astype(np.uint8),kind=np.round(kind).astype(np.uint8))
 # joints, x to the right when seen from behind, y up, walks toward -z
 B=lambda n:(lambda v:[-v.x,v.z,v.y])(arm.matrix_world@arm.data.bones['mixamorig:'+n].head_local)
 J={k:B(n) for k,n in dict(hips='Hips',spine='Spine1',neck='Neck',ua0='LeftArm',ua1='RightArm',fa0='LeftForeArm',fa1='RightForeArm',ha0='LeftHand',ha1='RightHand',th0='LeftUpLeg',th1='RightUpLeg',sh0='LeftLeg',sh1='RightLeg',ft0='LeftFoot',ft1='RightFoot',to0='LeftToeBase',to1='RightToeBase').items()}
