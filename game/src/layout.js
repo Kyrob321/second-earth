@@ -24,10 +24,13 @@ export const RUN={
  subs:take(3,o=>o.r>0&&o.r<ROWS-3).map(o=>({...o,side:rnd()<.5?-1:1})),
  story:pick(['mom','other','other','sister']), fight:pick(['beams','slams','both']), save:pick(['carry','carry','shield']),
  warm:rnd(), heroAt:rr(.17,.3), gravAt:[rr(.42,.55),rr(.68,.85)]};
+// your sister waits on a pavement about halfway, on your avenue or the next one
+RUN.sis=(q=>({...q,side:(q.a+q.r)%2?-1:1}))(take(1,o=>o.r>4&&o.r<9&&Math.abs(o.a-START.a)<2)[0]||take(1,o=>o.r>3&&o.r<10)[0]);
 export const inRow=z=>Math.floor(-z/ROW), aveOf=x=>Math.max(0,Math.min(AVES-1,Math.round(x/PITCH)+2));
 // route finder over avenue segments and cross streets, avoiding the closed ones passed in
-export function route(x,z,shut){
-  if(z<NORTH-3)return{pts:[GATE],len:Math.hypot(x-GATE.x,z-GATE.z)};
+export function route(x,z,shut,to){
+  if(to&&aveOf(x)===to.a&&inRow(z)===to.r&&Math.abs(x-AX(to.a))<11)return{pts:[to],len:Math.hypot(x-to.x,z-to.z)};
+  if(!to&&z<NORTH-3)return{pts:[GATE],len:Math.hypot(x-GATE.x,z-GATE.z)};
   const a0=aveOf(x),node=(a,c)=>a+c*AVES,N=AVES*(ROWS+1),r=Math.max(0,Math.min(ROWS-1,inRow(z))),inCross=(-z)%ROW>BLOCK-2;
   const dist=Array(N).fill(1e9),prev=Array(N).fill(-1),done=new Set(),blocked=(a,row)=>shut.find(b=>b.a===a&&b.r===row);
   const put=(n,d,p)=>{if(d<dist[n]){dist[n]=d;prev[n]=p}},cost=(a,c)=>Math.abs(AX(a)-x)+Math.abs(crossZ(c)-z);
@@ -36,5 +39,5 @@ export function route(x,z,shut){
   for(;;){let u=-1;for(let i=0;i<N;i++)if(!done.has(i)&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i;if(u<0)break;done.add(u);
     const a=u%AVES,c=(u/AVES)|0;if(a>0&&c>0)put(u-1,dist[u]+PITCH,u);if(a<AVES-1&&c>0)put(u+1,dist[u]+PITCH,u);
     if(c<ROWS&&!blocked(a,c))put(u+AVES,dist[u]+ROW,u);if(c>0&&!blocked(a,c-1))put(u-AVES,dist[u]+ROW,u)}
-  let best=-1,bd=1e9;for(let a=0;a<AVES;a++){const n=node(a,ROWS),d=dist[n]+Math.hypot(AX(a)-GATE.x,crossZ(ROWS)-GATE.z);if(d<bd){bd=d;best=n}}
-  if(best<0)return{pts:[],len:1e9};const pts=[GATE];for(let n=best;n>=0;n=prev[n])pts.unshift({x:AX(n%AVES),z:crossZ((n/AVES)|0)});return{pts,len:bd}}
+  let best=-1,bd=1e9;if(to)for(const c of[to.r,to.r+1]){const n=node(to.a,c),d=dist[n]+Math.abs(crossZ(c)-to.z);if(d<bd){bd=d;best=n}}else for(let a=0;a<AVES;a++){const n=node(a,ROWS),d=dist[n]+Math.hypot(AX(a)-GATE.x,crossZ(ROWS)-GATE.z);if(d<bd){bd=d;best=n}}
+  if(best<0)return{pts:[],len:1e9};const pts=[to||GATE];for(let n=best;n>=0;n=prev[n])pts.unshift({x:AX(n%AVES),z:crossZ((n/AVES)|0)});return{pts,len:bd}}

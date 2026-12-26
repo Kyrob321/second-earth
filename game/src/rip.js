@@ -6,7 +6,7 @@ const mid=(r,X)=>{const x=X-r.x,s=r.w;return r.y+.55*Math.sin(x*.55+s)+.2*Math.s
 const half=(r,X)=>{const x=X-r.x,s=r.w;return r.z*(.82+.2*Math.sin(x*1.3+s*3)+.12*Math.sin(x*3.7+s))*(1-.5*sst(x*Math.sign(Math.sin(s*7)),1,9))};
 let hidden=false;const live=r=>!hidden&&r.z>.12;
 // people leap it as they reach it; anyone standing there is pushed back to the edge
-export function hop(c,y0){for(const r of V){if(!live(r)||Math.abs(c.x-r.x)>HX)continue;const m=mid(r,c.x),h=half(r,c.x),d=c.z-m,q=d/(h+.75);if(Math.abs(q)>=1)continue;if(c.v<1.3){if(Math.abs(d)<h+.35)c.z=m+(d<0?-1:1)*(h+.35);return}c.gy=y0+.85*(1-q*q)*Math.min(1,r.z);return}}
+export function hop(c,y0){for(const r of V){if(!live(r)||Math.abs(c.x-r.x)>HX)continue;const m=mid(r,c.x),h=half(r,c.x),d=c.z-m,q=d/(h+.75);if(Math.abs(q)>=1)continue;if(c.v<1.3&&!c.pal){if(Math.abs(d)<h+.35)c.z=m+(d<0?-1:1)*(h+.35);return}c.gy=y0+.85*(1-q*q)*Math.min(1,r.z);return}}
 export class Rips{constructor(o){Object.assign(this,o);this.n=0;this.k=[null,null,null];const N=72,D=[0,.05,.16,.34,.6,1],p=[],ix=[],row=(s,d,e=0)=>{const b=p.length/3;for(let i=0;i<=N;i++)p.push(i/N*2-1,s,d+e*2);return b},quad=(a,b)=>{for(let i=0;i<N;i++)ix.push(a+i,b+i,a+i+1,a+i+1,b+i,b+i+1)};
   const cap=[];for(const s of[-1,1]){const rs=D.map(d=>row(s,d));for(let j=0;j<rs.length-1;j++)quad(rs[j],rs[j+1]);cap.push(rs)}quad(cap[0][D.length-1],cap[1][D.length-1]);for(let j=0;j<D.length-1;j++)for(const i of[0,N]){const a=cap[0][j]+i,b=cap[1][j]+i,c=cap[0][j+1]+i,d=cap[1][j+1]+i;ix.push(a,b,c,c,b,d)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);
@@ -35,7 +35,7 @@ export class Rips{constructor(o){Object.assign(this,o);this.n=0;this.k=[null,nul
  out(p){const r=this.at(p.x,p.z);if(r)p.z=this.edge(r,p.x,this.side(r,p.x,p.z),1.1)}
  // a clear stretch ahead, away from anything fixed to the pavement or that you may need
  spot(p){const a=aveOf(p.x),X=AX(a),G=this.G,H=this.dir.heli;if(Math.abs(p.x-X)>9)return null;for(let i=0;i<22;i++){const z=p.z-R(17,38),k=-z%84.4;if(k<9||k>57||z<NORTH+14)continue;const by=(l,d)=>l.some(o=>Math.abs((o.x??AX(o.a))-X)<14&&Math.abs(o.z-z)<d);
-   if(boxes.some(b=>b.on&&!b.v&&b.x1>X-10&&b.x0<X+10&&b.z1>z-2.4&&b.z0<z+2.4)||by(G.use,4.5)||(H?.hit&&Math.abs(H.hit.z-z)<11&&Math.abs(H.hit.x-X)<14)||by(RUN.help,6)||by(RUN.rifts,5)||by(RUN.blocks,9)||by(G.known,9)||by(G.shut,9)||by(this.world.mh,2.3)||by(this.world.veh.filter(v=>v.fixed),8)||this.near(X,z,16))continue;return{x:X,z}}return null}
+   if(boxes.some(b=>b.on&&!b.v&&b.x1>X-10&&b.x0<X+10&&b.z1>z-2.4&&b.z0<z+2.4)||by(G.use,4.5)||(H?.hit&&Math.abs(H.hit.z-z)<11&&Math.abs(H.hit.x-X)<14)||by(RUN.help,6)||by([RUN.sis],7)||by(RUN.rifts,5)||by(RUN.blocks,9)||by(G.known,9)||by(G.shut,9)||by(this.world.mh,2.3)||by(this.world.veh.filter(v=>v.fixed),8)||this.near(X,z,16))continue;return{x:X,z}}return null}
  open(p){let i=V.findIndex(r=>r.z===0);if(i<0){i=V.findIndex(r=>Math.abs(r.x-p.x)>30||Math.abs(r.y-p.z)>75);if(i<0)return false}const s=this.spot(p);if(!s)return false;this.tear(i,s.x,s.z);return true}
  tear(i,x,z){const{fx,au,G}=this,r=V[i];this.fires(i);r.set(x,z,.001,R(0,50));this.k[i]={t:0,w:R(1.32,1.62)};this.n++;this.m[i].visible=true;G.quake=Math.max(G.quake,1.25);au.burst(1.1,110,3.2);au.sweep(90,34,2.6,.3);au.crumble?.();
   for(const v of this.world.veh)if(!v.fixed&&!v.body&&Math.abs(v.x-x)<11&&Math.abs(v.z-z)<4.6)this.dir.throw(v,R(-1,1),R(5,6.5),(v.z<z?-1:1)*R(5.5,7.5));
