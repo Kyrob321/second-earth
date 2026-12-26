@@ -15,5 +15,5 @@ window.__bot=(skill=1,o={bike:1,rift:1,help:0,sub:0})=>{const g=__game,{G,pl,key
   if(skill>.3&&!G.bike)for(const m of g.fx.met)if(m.o&&m.o.near&&!(m.o.y>3)&&m.t>.5){const d=Math.hypot(m.x-pl.x,m.z-pl.z);if(d<6.5){const A=Math.atan2(m.x-pl.x,m.z-pl.z);if(!g.hits(pl.x-Math.sin(A)*2,pl.z-Math.cos(A)*2,pl.y-1.7)){pl.yaw=A;key.KeyW=key.ShiftLeft=true}}}
   if(want&&Math.hypot(want.x-pl.x,want.z-pl.z)<2){G.tap=1;if(want.t==='help'){key.KeyW=false;key.KeyE=true}}else key.KeyE=false;
   if((stuck+=dt)>1.2){if(Math.hypot(pl.x-lx,pl.z-lz)<1.2&&!G.down&&!key.KeyE&&key.KeyW){sT=1+Math.random();side*=-1;log.push([Math.round(G.t),Math.round(pl.x),Math.round(pl.z)])}stuck=0;lx=pl.x;lz=pl.z}
-  g.tick(dt);if(G.hp<hp-4)hurts.push(Math.round(G.t)+' '+G.why+' '+Math.round(hp-G.hp));hp=G.hp}
+  if(!G.other){const r=!G.bike&&g.rips.at(pl.x,pl.z+pl.vz*.12-.35);if(r)key.Space=true}g.tick(dt);if(G.hp<hp-4)hurts.push(Math.round(G.t)+' '+G.why+' '+Math.round(hp-G.hp));hp=G.hp}
  for(const k in key)key[k]=false;return{seed:g.SEED,end:G.end,left:Math.round(G.left),hp:Math.round(G.hp),saved:G.saved,at:[Math.round(pl.x),Math.round(pl.z)],bikes:G.st.bikes,rifts:G.st.rifts,falls:g.dir.nCol,ev:g.dir.did,shut:G.shut.length,stuck:log.length,where:log.slice(0,5),hurts}};

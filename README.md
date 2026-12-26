@@ -68,6 +68,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Your best escape is remembered in the browser and shown on the title and end screens.
 - The last seconds: with 25 seconds left the rescue ship lifts off with its ramp still down, and you have to jump and pull yourself up. Miss it and you watch it leave.
 - Close calls: when a fireball, falling building or car just misses you, time slows for half a second and your breath comes back (at most once every 12 seconds).
+- The street splits (`rip.js`): in the second half chasms tear open across the avenue ahead of you. A running jump clears one, a short jump or a run without one leaves you hanging on the far edge, and falling in costs health. `RIPF` in `surface.js` is the shape of the gap and `rip.js` has the same sums for the player, so change both together.
+- The last minutes (`surface.js`, `uWreck`): glowing cracks spread over the road, and shops lose their power, then their glass, and some burn.
 - The sky fight (`heroes.js`, `flare.js`): each flyer leaves a ribbon of light along the path they flew, both wear capes that wave, and clashes flash and tear the air. They fight low over the avenue so you can follow it from the street.
 - `blender/flyers.py` builds the two fighters from MPFB bodies: real muscles, a flying pose set bone by bone, horns and armour fixed to the villain. `tools/pack_flyers.py` paints their suits, glow and metal from where each point sits on the body (`materials`, `fly_hero` and `fly_villain`).
 - People's skin has a realistic brightness and soft shadow baked into faces and clothes (`blender/people.py`, `tools/pack_people.py`). Runners keep about an arm's length apart (`people.js`, `apart`).
