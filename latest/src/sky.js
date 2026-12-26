@@ -28,7 +28,7 @@ export class Sky{constructor(scene){const pk=tex('earth_pack.jpg'),day=tex('eart
    col+=(vec3(30.,26.,20.)*smoothstep(.99977,.99985,su)+vec3(1.,.86,.62)*(pow(su,900.)*1.6+pow(su,60.)*.35))*max(day,.0);}
   if(v.y>.0){vec2 cu=v.xz/(v.y+.16);float cn=textureLod(n,cu*.10+t*.0006,0.).r*.62+textureLod(n,cu*.31-t*.0009,0.).g*.38;float cm=smoothstep(.54,.74,cn)*smoothstep(.02,.22,v.y);vec3 cc=mix(vec3(.030,.026,.030)+vec3(.16,.045,.01)*fire+vec3(.20,.13,.08)*ring*pow(1.-up,3.),vec3(.96,.93,.90)*(.80+.5*pow(su,6.)),day);col=mix(col,cc,cm*mix(.45,.70,day));}
   col+=vec3(1.,.38,.10)*fire*.16*exp(-pow(distance(v,normalize(vec3(c.x,.10+(c.y*0.),c.z)))*2.1,2.));
-  gl_FragColor=vec4(col+flash*vec3(1.,.95,.86),1.);}`}));m.frustumCulled=false;m.renderOrder=999;scene.add(m);
+  gl_FragColor=vec4(col+flash*vec3(1.,.95,.86),1.);}`}));m.frustumCulled=false;m.renderOrder=999;scene.add(m);this.m=m;
  // contact fire: displaced balls with the same burning shader as the Blender frames
  this.puffs=new Puffs(scene,130,3,1/420,true);let s=5;const r=()=>(s=(s*48271)%2147483647)/2147483647,ga=()=>(r()+r()+r()-1.5)*.95;this.P=[...Array(130)].map(()=>({a:ga(),t:Math.pow(r(),1.5),h:.6+r()*.6,r:110+r()*190,k:r(),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(r()*6,r()*6,r()*6))}))}
  update(p,t,cam,flash){const u=this.u,k=key(p),el=k[1]*Math.PI/180,az=k[2]*Math.PI/180,ra=k[3]*Math.PI/180;this.az=az;this.el=el;this.ra=ra;
