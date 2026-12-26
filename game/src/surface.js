@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 // weather and wear shared by every surface. uWet: puddles 0..1, uRain: falling now, uMist: ground mist, uPv: last frame (colour, distance) for reflections
-export const W={uWet:{value:.45},uRain:{value:0},uMist:{value:.05},uT:{value:0},uN:{value:null},uPv:{value:null},uPM:{value:new THREE.Matrix4()},uSS:{value:0},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:new THREE.Color(0,0,0)},uBurn:{value:0}};
-const COMMON=`uniform float uWet,uRain,uMist,uT,uSS,uBurn;uniform sampler2D uN,uPv;uniform mat4 uPM;uniform vec3 uSd,uSc;
+export const W={uWet:{value:.45},uRain:{value:0},uMist:{value:.05},uT:{value:0},uN:{value:null},uPv:{value:null},uPM:{value:new THREE.Matrix4()},uSS:{value:0},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:new THREE.Color(0,0,0)},uBurn:{value:0},uFrost:{value:0}};
+const COMMON=`uniform float uWet,uRain,uMist,uT,uSS,uBurn,uFrost;uniform sampler2D uN,uPv;uniform mat4 uPM;uniform vec3 uSd,uSc;
 float nz(vec2 p){return clamp((texture2D(uN,p).r-.51)*2.6+.5,0.,1.);}
 float nz2(vec2 p){return clamp((texture2D(uN,p).g-.46)*2.4+.5,0.,1.);}`;
 const GROUND=`uniform sampler2D gM,gN,gA;
@@ -63,7 +63,7 @@ export function surface(s,m,x){
  f=f.replace('#include <common>','#include <common>\n'+COMMON+(gr?GROUND:''))
   .replace('#include <map_fragment>',PRE+(gr?`${ALB[k]}pud*=smoothstep(.6,.9,wN.y);diffuseColor.rgb*=ga*mix(1.,.56,damp)*mix(1.,.45,pud);`:'#include <map_fragment>'))
   .replace('#include <color_fragment>','#include <color_fragment>\n'+(gr?'':alb+'float wu=smoothstep(.55,.95,wN.y)*damp;diffuseColor.rgb*=1.-.36*wu;rMul*=1.-'+(k==='grass'||k==='leaf'?'.08':'.62')+'*wu;'))
-  .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(gr?'vec3 gm=mix(texture2D(gA,gu).rgb,texture2D(gA,gv).rgb,gb);roughnessFactor=mix(gm.g*mix(1.,.50,damp),.045,pud);':'roughnessFactor=clamp((roughnessFactor+rAdd)*rMul,.035,1.);'));
+  .replace('#include <roughnessmap_fragment>','if(uFrost>.0){float fz=nz(wP.xz*.21)*.6+nz2(wP.xz*.9+wP.y*.7)*.4,fs=smoothstep(.30,.80,wN.y)*smoothstep(.22,.55,fz)*'+(gr?'.80':'.95')+'+(1.-smoothstep(.3,.8,wN.y))*.20*smoothstep(.45,.9,nz2(vec2(wP.x+wP.z,wP.y*.4)*.17));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.77,.84)*(.82+.36*fz),fs*uFrost);rAdd+=fs*.6;}\n#include <roughnessmap_fragment>\n'+(gr?'vec3 gm=mix(texture2D(gA,gu).rgb,texture2D(gA,gv).rgb,gb);roughnessFactor=mix(gm.g*mix(1.,.50,damp),.045,pud);':'roughnessFactor=clamp((roughnessFactor+rAdd)*rMul,.035,1.);'));
  if(gr)f=f.replace('#include <normal_fragment_maps>',`vec3 na=texture2D(gN,gu).xyz*2.-1.,nb=texture2D(gN,gv).xyz*2.-1.;nb.xy=nb.xy*mat2(.8,.6,-.6,.8);vec3 nm=mix(na,nb,gb);nm.xy*=1.35*smoothstep(70.,8.,wD)*(1.-pud*.96);
   if(wN.y>.6){if(uRain>.01&&wD<22.){vec2 dr=drops(wP.xz,2.6,0.)+drops(wP.xz+3.7,3.9,2.)+drops(wP.xz+9.1,6.3,5.)*.7;nm.xy+=dr*uRain*.55*smoothstep(22.,6.,wD)*mix(.35,1.,pud);}nm.xy+=(vec2(texture2D(uN,wP.xz*.35+uT*.05).r,texture2D(uN,wP.xz*.35-uT*.04+.5).r)-.51)*.05*pud;normal=normalize(mat3(viewMatrix)*vec3(nm.x,max(nm.z,.3),nm.y));}`);
  f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\n${gr?`reflectedLight.indirectDiffuse*=mix(1.,gm.r,.8);

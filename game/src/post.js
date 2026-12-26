@@ -11,7 +11,7 @@ export class Post{constructor(rn,low){this.rn=rn;this.rt=new THREE.WebGLRenderTa
    float ao=1.-clamp(o/8.*1.75,0.,.86);gl_FragColor=vec4(mix(ao,1.,smoothstep(45.,90.,-p.z)));}`);
   this.mBl=mk({a:V(this.ao.texture),c:V(this.half.texture),px},`uniform sampler2D a,c;uniform vec2 px;void main(){float z=texture2D(c,u).a,s=0.,w=0.;for(int x=-2;x<2;x++)for(int y=-2;y<2;y++){vec2 q=u+(vec2(x,y)+.5)*px;float k=exp(-abs(texture2D(c,q).a-z)*6./(.3+z*.12));s+=texture2D(a,q).r*k;w+=k;}gl_FragColor=vec4(s/max(w,.0001));}`);
   this.gr={c:V(this.rt.texture),h:V(this.half.texture),a:V(this.ao2.texture),bl:V(this.bloom.renderTargetsHorizontal[0].texture),sp:V(0),tn,iv:V(new THREE.Matrix4()),pm:V(new THREE.Matrix4()),mb:V(.4),toneMappingExposure:V(1),sh:V(new THREE.Vector3(0,0,0)),hi:V(new THREE.Vector3(1,1,1)),sat:V(1.1),con:V(1.1),ex:V(1),tm:V(0)};
-  this.mOut=mk(this.gr,`uniform sampler2D c,h,a,bl;uniform vec2 tn;uniform mat4 iv,pm;uniform float sp,mb,sat,con,ex,tm;uniform vec3 sh,hi;
+  this.gr.fl=V(0);this.mOut=mk(this.gr,`uniform sampler2D c,h,a,bl;uniform vec2 tn;uniform mat4 iv,pm;uniform float sp,mb,sat,con,ex,tm;uniform vec3 sh,hi;
    #include <common>
    #include <tonemapping_pars_fragment>
    void main(){vec3 k=texture2D(c,u).rgb;if(sp<.5){float z=texture2D(h,u).a;if(mb>.01&&z>1.3){vec4 w=iv*vec4((u*2.-1.)*tn*z,-z,1.),q=pm*w;vec2 v=(u-(q.xy/q.w*.5+.5))*mb;float l=length(v);v*=min(1.,.022/max(l,1e-5));if(l>.0016){float j=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5;for(int i=1;i<6;i++)k+=texture2D(c,u-v*((float(i)+j)/5.-.5)).rgb;k/=6.;}}k*=mix(vec3(1.),vec3(texture2D(a,u).r),.92);}
@@ -19,6 +19,7 @@ export class Post{constructor(rn,low){this.rn=rn;this.rt=new THREE.WebGLRenderTa
     vec3 o=tm<.5?ACESFilmicToneMapping(k):AgXToneMapping(k);if(tm>.5){o=clamp(o,0.,1.);o=pow(o,vec3(con));}
     if(sp<.5){vec2 q=u-.5;o*=1.-.34*smoothstep(.18,.62,dot(q,q)*1.35);}
     o=mix(o*12.92,1.055*pow(max(o,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,o));o+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/255.;gl_FragColor=vec4(o,1.);}`);
+  this.mOut.vertexShader='varying vec2 u;uniform float fl;void main(){u=vec2(mix(uv.x,1.-uv.x,fl),uv.y);gl_Position=vec4(position.xy,0.,1.);}'; // fl 1: seen in a mirror
   this.vp=new THREE.Matrix4();this.on={ao:1,mb:low?0:1,ssr:1}}
  setSize(w,h){this.rt.setSize(w,h);const a=Math.max(2,w>>1),b=Math.max(2,h>>1);for(const t of[this.half,this.ao,this.ao2])t.setSize(a,b);this.bloom.setSize(a,b);this.px.value.set(1/a,1/b)}
  pass(m,t){this.q.material=m;this.rn.setRenderTarget(t);this.q.render(this.rn)}

@@ -2,7 +2,7 @@
 // skill 0..1. opts: {bike,sub,rift,help} let it use things on the way. Each page load is a new city (?seed=N).
 window.__bot=(skill=1,o={bike:1,rift:1,help:0,sub:0})=>{const g=__game,{G,pl,key,SHIP,GATE}=g;G.manual=true;document.querySelector('#screen').hidden=true;g.run();
  let stuck=0,side=1,sT=0,lx=pl.x,lz=pl.z,n=0,think=0,tgt=null,hp=100,want=null;const log=[],hurts=[],W=[];
- while(G.state==='run'&&n++<14000){const dt=1/30;if(G.carry){g.tick(dt);lx=pl.x;lz=pl.z;continue}
+ while(G.state==='run'&&n++<14000){const dt=1/30;if(G.other){const P=g.other.P;key.KeyA=key.KeyD=key.Space=false;pl.yaw=Math.atan2(-(P.ex-pl.x),-(P.ez-pl.z));key.KeyW=key.ShiftLeft=true;g.tick(dt);lx=pl.x;lz=pl.z;continue}if(G.carry){g.tick(dt);lx=pl.x;lz=pl.z;continue}
   if(G.under){pl.yaw=0;key.KeyW=true;key.ShiftLeft=true;if(pl.z<G.under.z1-g.world.tunL+5)G.tap=1;g.tick(dt);continue}
   if((think-=dt)<=0){think=.4;const r=g.route(pl.x,pl.z,G.known.filter(b=>!b.gap));let p=r.pts[0]||GATE;for(const q of (((-pl.z)%84.4)>66&&r.pts.length>1?r.pts.slice(1):r.pts)){if(Math.hypot(q.x-pl.x,q.z-pl.z)>7){p=q;break}p=q}tgt=p;const l=pl.z-SHIP.z;if(l<34&&Math.abs(pl.x-SHIP.x)<3.5||l<30)tgt=Math.abs(pl.x-SHIP.x)>2?{x:SHIP.x,z:SHIP.z+(l<24&&Math.abs(pl.x-SHIP.x)>6?pl.z-SHIP.z+8:29)}:{x:SHIP.x,z:SHIP.z+5};
    want=null;if(pl.z>g.NORTH)for(const u of G.use){if(u.done||!o[u.t]||u.t==='bike'&&(G.bike||u.charge<.1))continue;const d=Math.hypot(u.x-pl.x,u.z-pl.z);if(d<(u.t==='bike'?26:12)&&u.z<pl.z+3){want=u;break}}if(want&&(want.tr=(want.tr||0)+1)<30)tgt=want;else want=null;
