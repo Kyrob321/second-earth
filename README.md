@@ -4,7 +4,10 @@
 
 A first-person browser game. You are an ordinary person in Midtown Manhattan when another Earth starts to hit ours. A rescue ship is waiting in Madison Square Park, sixteen blocks downtown. You have seven minutes, and no two runs are the same.
 
-**Play in your browser, on a computer or a phone:** https://kyrob321.github.io/second-earth/ (`tools/publish.sh` updates it)
+**Play in your browser, on a computer or a phone:**
+
+- Newest version: https://kyrob321.github.io/second-earth/latest/ (`tools/publish.sh` updates it)
+- Saved version from 26 Dec 2026, which never changes: https://kyrob321.github.io/second-earth/ (git tag `public-v1`)
 
 **Play on a Mac:** double-click `Play Second Earth.command` and use a keyboard and mouse.
 
