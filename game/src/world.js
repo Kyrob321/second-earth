@@ -9,8 +9,9 @@ export const topOf=(b,x,z)=>{const v=b.v,T=v&&CARH[v.ty];if(!T)return b.h;const 
 export const TUN={y:-14,on:null}; // the subway tunnel, when you are in it
 const XW=AX(0)-24.2,XE=AX(AVES-1)+24.2,PS=NORTH-150; // PS: far side of the park
 export const WID=[8,8,8,8,8,8,16,16,16,16,16], HT=[18.5,21.8,18.5,21.8,25.1,21.8,39.7,48.4,64.4,41,26.2], ND=WID.length;
+export const LIFT={y:0,box:null}; // how far the rescue ship has come off the grass while its ramp is still down
 export function ground(x,z){if(TUN.on)return TUN.y;
- const l=z-SHIP.z,dx=Math.abs(x-SHIP.x);if(l>3&&l<25&&dx<2.7)return l<17?2.4:.15+(25-l)/8*2.25;
+ const l=z-SHIP.z,dx=Math.abs(x-SHIP.x);if(l>3&&l<25&&dx<2.7)return LIFT.y+(l<17?2.4:.15+(25-l)/8*2.25);
  if(z<NORTH-16.2)return .15;if(z<NORTH-4.2)return 0;const r=Math.floor(-(z-4.2)/ROW),k=-(z-4.2)-r*ROW,u=((x+HALF+PITCH*6)%PITCH);return k<BLOCK+8.4&&u>HALF*2?.15:0}
 const quads=()=>{const p=[],n=[],u=[],ix=[];return{add(a,b,c,d,nn,uv){const o=p.length/3;for(const v of[a,b,c,d]){p.push(...v);n.push(...nn)}u.push(...uv);ix.push(o,o+1,o+2,o,o+2,o+3);return o},geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}}};
 export const SEATZ=i=>16.5-.8*i;
@@ -132,7 +133,7 @@ const ty=r>(v.wh||v.off?75:26)&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=th
   // the far side and both flanks of the square
   this.far=[];this.farB=[];const H=this.farH=Array.from({length:ND},(_,i)=>new Batch(this.scene,`bld${i}`,26,{tint:/Brick|lime|cream/}));const F=this.farL=Array.from({length:ND},(_,i)=>new Batch(this.scene,`bld${i}_lo`,26,{tint:/Brick|lime|cream/,shadow:false})),put=(x,z,ry)=>{const v=6+((rnd()*5)|0),t=.8+rnd()*.3;this.farB.push({v,x,z,m:mtx(x,0,z,ry),c:new THREE.Color(t,t*.98,t*.95)})};
   for(let x=XW-30;x<XE+30;x+=16.4)if(Math.abs(x+8-(AX(1)+26))>24)put(x+16,PS-6,-Math.PI/2);for(let z=NORTH-18;z>PS;z-=16.4){if(Math.abs(z-8-(NORTH-96))>22)put(XW-2,z,0);put(XE+2,z-16,Math.PI)}}
- ship(){const g=this.shipG=this.one('ship',SHIP.x,.15,SHIP.z);const X=SHIP.x,Z=SHIP.z;for(const s of[-1,1]){box(X+s*2.75,Z+17,X+s*11.5,Z-20,9);box(X+s*2.45,Z+24,X+s*2.6,Z+17,2)}box(X-3,Z+2.6,X+3,Z-22,9);this.lamps.push({x:X,y:6.5,z:Z+21,sh:1});
+ ship(){const g=this.shipG=this.one('ship',SHIP.x,.15,SHIP.z);const X=SHIP.x,Z=SHIP.z;for(const s of[-1,1]){box(X+s*2.75,Z+17,X+s*11.5,Z-20,9);box(X+s*2.45,Z+24,X+s*2.6,Z+17,2)}box(X-3,Z+2.6,X+3,Z-22,9);LIFT.box=box(X-2.7,Z+25,X+2.7,Z+23.7,.5);LIFT.box.on=false;LIFT.box.ramp=1;this.lamps.push({x:X,y:6.5,z:Z+21,sh:1});
   const t=sign(1024,128,(g,w,h)=>{g.fillStyle='#fff';g.font='700 96px Helvetica,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('RESCUE  07',w/2,h/2+4)});const m=new THREE.Mesh(new THREE.PlaneGeometry(6.4,.8),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(0,6.98,17.03);g.add(m);this.cabin(g);
   this.beam=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.2,260,12,1,true),new THREE.MeshBasicMaterial({color:0x5fe0ff,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));this.beam.position.set(0,137,-2);g.add(this.beam)}
  // inside the ship: the same stretch of cabin eight times, a front wall, and a harness bar for each of the 32 seats
