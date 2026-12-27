@@ -45,5 +45,5 @@ def paint(w):
     ao2=.42+.58*np.clip(A*1.12,0,1); c=np.clip(c*np.where(gl>.5,1,ao2)[:,None],0,1); c=c*(1-gl[:,None])+glc*gl[:,None]
     a=np.where(kd==2,al[:,0],1); f=lambda v:(np.clip(v,0,1)*255).astype(np.uint8); return f(c).reshape(1024,1024,3),np.stack([f(gl),f(me),f(a)],1).reshape(1024,1024,3)
 A=[paint(w) for w in('hero','villain')]; Image.fromarray(np.concatenate([a[0] for a in A],1)).save(O+'flyers.jpg',quality=91); Image.fromarray(np.concatenate([a[1] for a in A],1)).save(O+'flyers_m.png',optimize=True)
-for w in('hero','villain'): shutil.copy(I+f'fly_{w}.glb',O+f'fly_{w}.glb')
+for w in('hero','villain'): shutil.copy(I+f'fly_{w}.glb',O+f'fly_{w}.glb'); shutil.copy(I+f'stand_{w}.glb',O+f'stand_{w}.glb')
 print({f:os.path.getsize(O+f) for f in('flyers.jpg','flyers_m.png','fly_hero.glb','fly_villain.glb')})
