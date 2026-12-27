@@ -39,6 +39,7 @@ export class Director{constructor(o){Object.assign(this,o);this.w={barrage:R(.6,
   const t=this.G.t;if(t>this.nextM){this.nextM=t+THREE.MathUtils.lerp(7.5,2.5,e)*R(.55,1.45);this.rock(p,e)}
   if(p.z<NORTH-14)return;
   if(!this.raced&&t>this.rT){this.rT=t+3;if(this.go('race',p,e))this.raced=this.did.race=1}
+  if(!this.did.duel&&this.heroes.on&&e>this.duel.at0&&e<.88&&t>(this.duT||0)){this.duT=t+.7;if(this.duel.go(p)){this.did.duel=1;this.nextE=Math.max(this.nextE,t+11);this.nextM=Math.max(this.nextM,t+8);this.ripT=Math.max(this.ripT||0,t+11);this.rT=Math.max(this.rT,t+11)}}
   if(e>.5&&!this.did.rip&&t>(this.ripT||0)){this.ripT=t+2;if(this.go('rip',p,e)){this.did.rip=1;this.last='rip';this.nextE=Math.max(this.nextE,t+7)}}
   if(t>this.nextE){let W=0;const c=Object.keys(this.w).filter(k=>k!==this.last&&!(k==='collapse'&&(this.nCol>7||e<.08))&&!(k==='rip'&&e<.5)&&!(k==='race'&&(e>.8||this.race))&&!(['slam','rake','fling'].includes(k)&&!this.heroes.on));for(const k of c)W+=this.w[k];let r=Math.random()*W,pick=c[0];for(const k of c){r-=this.w[k];if(r<=0){pick=k;break}}
    if(this.go(pick,p,e)){this.last=pick;this.did[pick]=(this.did[pick]||0)+1;this.nextE=t+THREE.MathUtils.lerp(17,8.5,e)*R(.75,1.3)}else this.nextE=t+1.2}}

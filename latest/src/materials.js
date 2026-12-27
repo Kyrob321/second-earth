@@ -1,9 +1,11 @@
 import * as THREE from 'three'; import {W,KIND,surface} from './surface.js'; import {LOW} from './env.js';
 const L=new THREE.TextureLoader();
-const sign=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};export{sign};
-// each picture is loaded and kept in graphics memory once, however many materials use it. Phones get smaller copies.
-const pics={},fit=(i,f)=>{const m=f.startsWith('ph/')?1024:2048,k=m/Math.max(i.width,i.height);if(k>.9)return i;const c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);return c};
-export const tex=(f,srgb,rep=1)=>{const p=pics[f]??={l:[]};p.t??=L.load('assets/'+f,t=>{if(LOW)t.image=fit(t.image,f);for(const q of p.l)q.needsUpdate=true;p.ok=1});const t=p.t.clone();p.l.push(t);if(p.ok)t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+// signs are drawn at half size on phones: the same drawing, scaled, so a quarter of the memory
+const sign=(w,h,draw)=>{const c=document.createElement('canvas'),k=LOW&&w*h>4096?.5:1;c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.scale(k,k);draw(x,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=LOW?4:8;return t};export{sign};
+// each picture is loaded and kept in graphics memory once, however many materials use it.
+// Phones load the small copies in assets/lo/ (tools/pack_lo.py): resizing the big ones on the phone itself needed a full-size decode and a second copy of every picture, and crashed iPhones.
+const pics={};
+export const tex=(f,srgb,rep=1)=>{const p=pics[f]??={l:[]};p.t??=L.load((LOW?'assets/lo/':'assets/')+f,t=>{for(const q of p.l)q.needsUpdate=true;p.ok=1});const t=p.t.clone();p.l.push(t);if(p.ok)t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=LOW?4:8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
 export const noise=tex('noise.png');W.uN.value=noise;
 // the eclipse: every surface knows where the planet's shadow edge is. x edge z, y softness, z sun allowed anyway (fire phase)
 export const E={uE:{value:new THREE.Vector4(-9999,40,0,0)},uEA:{value:new THREE.Vector3(1,1,1)}};
