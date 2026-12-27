@@ -16,7 +16,8 @@ A first-person browser game. You are an ordinary person in Midtown Manhattan whe
 - Right side: drag anywhere to look around.
 - Buttons: Jump, the phone map, pause (with the music switch), and a white button that appears when there is something to use.
 - On an iPhone, sound needs the ring/silent switch set to ring. Add the page to the Home Screen to play without the browser bars.
-- Phones get lighter graphics: smaller pictures and shadows, no motion blur, and lower sharpness if the phone falls behind. `?q=high` or `?q=low` forces either setting, and `?touch=1` shows the touch controls on a computer.
+- Phones get lighter graphics: their own small copies of the pictures (`game/assets/lo/`, made by `tools/pack_lo.py`), half-size signs, smaller shadows, no motion blur, and lower sharpness if the phone falls behind. This keeps an iPhone 12 at about 200 MB of graphics memory instead of 515 MB, which Safari used to kill. If the page still crashes or the graphics drop out, the next start uses an even lighter setting and says so on the title screen (`env.js`, kept in the browser as `se-tier`). When the graphics drop out mid-run, the game waits on the pause screen and carries on once the browser brings them back. `?q=high`, `?q=low` or `?q=lowest` forces a setting, and `?touch=1` shows the touch controls on a computer.
+- After changing any picture in `game/assets/`, run `python3 tools/pack_lo.py` so the phone copies match.
 
 | Control | Does |
 |---|---|
