@@ -25,14 +25,14 @@ A first-person browser game. You are an ordinary person in Midtown Manhattan whe
 | W A S D | Walk |
 | Shift | Run (uses breath) |
 | Space | Jump |
-| E | Use a bike, food cart or subway. Hold it to free someone. |
+| E | Use a bike, food cart, deli counter or subway. Hold it to free someone. |
 | M | Phone map with your route and closed streets |
 | Esc | Pause and How to play |
 
 The first play teaches the controls before the clock starts, and each new thing explains itself the first time you meet it. How to play is on the title and pause screens.
 
 ## What changes every run
-Where you start, where the ship is, which streets are closed, which buildings fall, the shops and traffic, bikes and their battery, food carts, subway entrances, trapped strangers, rifts, when the heroes arrive and how they fight, how you are saved, when gravity slips, and who texts you. Add `?seed=8` to the address to replay one city. Dangers during the run are still random.
+Where you start, where the ship is, which streets are closed, which buildings fall, the shops and traffic, bikes and their battery, food carts, open delis, subway entrances, trapped strangers, rifts, when the heroes arrive and how they fight, how you are saved, when gravity slips, and who texts you. Add `?seed=8` to the address to replay one city. Dangers during the run are still random.
 
 ## Recording
 `?hud=0` hides the interface. `?cam=hero|start|front|total|mid|late|park|people|back|high` shows a fixed shot.
@@ -84,6 +84,8 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Warning circles (`fx`) have a thin edge and an inner ring that closes as the fireball comes in.
 - Freeing someone (`rescue.js`): eight people sit with their legs under a slab. Holding E walks you to its edge, you squat and lift it with both hands, and they get out and stand up. Let go early and it falls back.
 - The nearest food cart has a vendor until things get bad (`people`, `vendor`).
+- Open delis (`store.js`, `blender/deli.py`, `RUN.delis`): up to eleven walk-ups each run have a real room you can run into. Its light is worked out in Blender and stored in the corner colours. Nothing falling reaches you inside, the owner fills health and breath, people shelter there, the TV follows the clock, and the lights flicker with every shock and die near the end. `world.lots` opens the wall and `parts.cut` cuts the building.
+- People in the other shops: `tools/shoppers_page.js` photographs the game's own civilians, `tools/pack_shoppers.py` cuts them out into `shoppers.webp`, and the shop shader in `surface.js` stands up to three behind each window.
 - Scattered rubble is turned nearly flat and set on its lowest corners (`fx`, `lay`).
 - Cross-town traffic (`traffic.js`): each cross street gets a short line of cars that drives one way across town as you come near. They brake for you, for people and for anything in the lane, honk, and queue behind the buses at the far end.
 - People on the cross streets (`people.js`, `spawn` and `held`): some come out of the side streets toward the avenue, and runners wait for a passing car.

@@ -108,7 +108,7 @@ export function surface(s,m,x){
  if(k==='car'||k==='carglass')f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  {vec3 cN=normalize(normal*mat3(viewMatrix)),cV=normalize(wP-cameraPosition),rV=reflect(cV,cN);float az=atan(rV.x,rV.z)*5.+(wP.x+wP.z)*.06,rc=floor(az),rh=.16+.50*fract(sin(rc*91.7)*4375.5),el=rV.y/max(length(rV.xz),.05);float up=smoothstep(rh-.05,rh+.05,el);reflectedLight.indirectSpecular*=mix(.30,1.55,up)*(1.+2.2*pow(1.-max(dot(-cV,cN),0.),4.));}`);
  // shop windows: a real room behind the glass. The ray is followed to a counter, the back wall, sides, floor or ceiling
- if(k==='shop')f=f.replace('#include <common>','#include <common>\nuniform sampler2D uFr;').replace('#include <map_fragment>',`vec3 shE,shF=vec3(0.);{vec2 cu=vMapUv*4.,cc=floor(cu),q=cu-cc;float id=cc.x+(3.-cc.y)*4.;vec2 at=vec2(mod(id,2.),7.-floor(id*.5))/vec2(2.,8.);
+ if(k==='shop')f=f.replace('#include <common>','#include <common>\nuniform sampler2D uFr,uPp;').replace('#include <map_fragment>',`vec3 shE,shF=vec3(0.);{vec2 cu=vMapUv*4.,cc=floor(cu),q=cu-cc;float id=cc.x+(3.-cc.y)*4.;vec2 at=vec2(mod(id,2.),7.-floor(id*.5))/vec2(2.,8.);
   vec2 S=vec2(7.3,2.9);vec3 V=normalize(wP-cameraPosition),o=vec3((q.x-.016)/.968*S.x,q.y/.873*S.y,0.),r=abs(wN.z)>.5?vec3(wN.z>0.?V.x:-V.x,V.y,max(abs(V.z),.02)):vec3(wN.x>0.?-V.z:V.z,V.y,max(abs(V.x),.02));const float D=3.0,M=1.05,CH=.98;
   // px: how much of the room one screen dot covers, for the right sharpness
   float px=wD*length(fwidth(V))*.72,ld=clamp(log2(px*float(textureSize(map,0).x)*.0684+1e-3),0.,5.);
@@ -126,6 +126,11 @@ export function surface(s,m,x){
   float tm=M/r.z;if(tm<t){vec3 m=o+r*tm;if(r.y<0.&&m.y>CH){vec3 g=o+r*((CH-o.y)/r.y);if(g.z<M+.62&&g.z<h.z+.01){vec4 k3=textureLod(uFr,at+vec2(clamp(g.x/S.x,.01,.99),.505)/vec2(2.,8.),1.);c=mix(c,k3.rgb*.85,smoothstep(.6,.95,k3.a));}}
    // what it hides behind it is a little darker near the floor
    if(m.y<1.9&&m.y>0.){vec2 fu=vec2(clamp(m.x/S.x,.004,.996),clamp(m.y/1.9,.008,.996));vec4 k3=textureLod(uFr,at+fu/vec2(2.,8.),min(ld,3.));c=mix(c,k3.rgb,smoothstep(.12,.8,k3.a));}}
+  // people who ran in off the street: up to three between the glass and the counter, pictures of the game's own civilians
+  if(wD<75.&&o.y+r.y*(.34/r.z)<1.75){float au=abs(wN.z)>.5?(wN.z>0.?wP.x:-wP.x):(wN.x>0.?-wP.z:wP.z),sb=floor((au-o.x)/3.+.5)+floor((abs(wN.z)>.5?wP.z:wP.x)*.5)*7.+id*3.;
+   for(int i=2;i>=0;i--){vec4 e=fract(sin(vec4(1.,2.3,3.7,5.1)*(sb*12.9898+float(i)*4.137))*43758.5);if(e.x>.60-.45*smoothstep(.55,.95,uWreck))continue;
+    float z=.34+.24*float(i)+.10*e.y,ph=e.z*40.;vec3 m=o+r*(z/r.z);vec2 u=vec2((m.x-S.x*(.17+.33*float(i)+.16*(e.z-.5))-.018*sin(uT*.8+ph)*smoothstep(0.,1.5,m.y))/.889*(e.w>.5?1.:-1.)+.5,(m.y+.30+.004*sin(uT*1.9+ph))/2.);
+    if(z/r.z<t&&u.x>.01&&u.x<.99&&u.y>.0&&u.y<.995){float n=floor(fract(e.y*7.3+float(i)*.37)*8.);vec4 k4=textureLod(uPp,vec2((n+u.x)/8.,u.y),clamp(log2(px*170.+1e-3),0.,4.));c=mix(c,(k4.rgb*1.9+.02)*(1.05-.25*z),smoothstep(.35,.65,k4.a));}}}
   c*=exp(-h.z*.05);rAdd=-.2;
   // as the end gets close the shops lose their power, their glass, and some catch fire
   float wk=max(uWreck,.24*step(wP.z,uShk));if(wk>.01){bool zf=abs(wN.z)>.5;float al=zf?(wN.z>0.?wP.x:-wP.x):(wN.x>0.?-wP.z:wP.z),bk=floor((al-o.x)/3.+.5),bh=fract(sin(bk*12.93+floor((zf?wP.z:wP.x)*.5+.37)*4.17+id*3.31)*43758.5),b2=fract(bh*37.7),b3=fract(bh*91.3);

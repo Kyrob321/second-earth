@@ -1,6 +1,6 @@
-import * as THREE from 'three'; import {AX,ZS,FRONT,NORTH,ROWS,RUN,route,aveOf,inRow,ESB} from './layout.js'; import {boxes,ground,box} from './world.js'; import {noise,DRV} from './materials.js'; import {kit} from './kit.js';
+import * as THREE from 'three'; import {AX,ZS,FRONT,NORTH,ROWS,RUN,route,aveOf,inRow,ESB} from './layout.js'; import {boxes,ground,box,roofs} from './world.js'; import {noise,DRV} from './materials.js'; import {kit} from './kit.js';
 const R=(a,b)=>a+Math.random()*(b-a),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const solid=(x,z)=>boxes.some(b=>b.on&&b.h>4&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1);
+const solid=(x,z)=>boxes.some(b=>b.on&&b.h>4&&x>b.x0-1&&x<b.x1+1&&z>b.z0-1&&z<b.z1+1)||roofs.some(b=>x>b.x0-.6&&x<b.x1+.6&&z>b.z0-.6&&z<b.z1+.6);
 // decides what happens next. Every run gets its own mix of dangers.
 const IQ=new THREE.Quaternion(),CH={},tall=y=>CH[y]??=Math.max(...kit[y].map(p=>(p.geo.boundingBox||p.geo.computeBoundingBox(),p.geo.boundingBox.max.y)))-.09; // how tall each kind of car is, for when it lands on its roof
 // the top of a dented car, worked out from its real shape (same sums as DENT in materials.js), so it rests on its roof without floating
