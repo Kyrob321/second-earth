@@ -1,11 +1,12 @@
 import {Subway} from './subway.js';
 import * as THREE from 'three'; import {Batch,kit,mtx} from './kit.js'; import {decalM,road,walk,grass,sign,get,noise,shopMat,signM,patch,wheelMat,dentMat,E} from './materials.js';
-import {W} from './surface.js'; import {AX,ZS,PITCH,BLOCK,ROW,HALF,FRONT,AVES,ROWS,NORTH,SHIP,RUN,ESB,AVN,STN,START,rnd,rr,pick,crossZ} from './layout.js';
+import {W} from './surface.js'; import {clearing} from './camp.js'; import {AX,ZS,PITCH,BLOCK,ROW,HALF,FRONT,AVES,ROWS,NORTH,SHIP,RUN,ESB,AVN,STN,START,rnd,rr,pick,crossZ} from './layout.js';
 export const boxes=[]; // colliders {x0,x1,z0,z1,h,on}
 export const box=(x0,z0,x1,z1,h=9)=>{const b={x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),h,on:true};boxes.push(b);return b};
 // height of a car under your feet, from its real shape: hood, windshield, roof, trunk
 const CARH={sedan:[.68,.85,.91,.96,.99,1.14,1.27,1.39,1.46,1.47,1.46,1.40,1.27,1.15,1.02,1.01,.97],suv:[.83,1.03,1.08,1.12,1.15,1.37,1.55,1.67,1.72,1.74,1.74,1.73,1.71,1.7,1.68,1.48,1.08]};
 export const topOf=(b,x,z)=>{const v=b.v,T=v&&CARH[v.ty];if(!T)return b.h;const q=v.q;if(1-2*(q.x*q.x+q.z*q.z)<.96)return b.h;const l=(x-v.x)*2*(q.x*q.z+q.w*q.y)+(z-v.z)*(1-2*(q.x*q.x+q.y*q.y)),i=Math.max(0,Math.min(15.99,(l+2.4)/.3)),k=i|0;return v.y+T[k]+(T[k+1]-T[k])*(i-k)};
+export const roofs=[]; // open shops: nothing falls through these
 export const TUN={y:-14,on:null}; // the subway tunnel, when you are in it
 const XW=AX(0)-24.2,XE=AX(AVES-1)+24.2,PS=NORTH-150; // PS: far side of the park
 export const WID=[8,8,8,8,8,8,16,16,16,16,16], HT=[18.5,21.8,18.5,21.8,25.1,21.8,39.7,48.4,64.4,41,26.2], ND=WID.length;
@@ -22,20 +23,26 @@ export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[
    const n=PK();b.d.push(wall(.07,.25,7.3,.0,4.3,D,CU(6)));b.q.push(wall(.16,.55,7.0,.5,3.4,Q,RM(n)));b.s.push(wall(.28,.4,7.15,3.48,4.18,N,SU(n)));
    const k=PW();b.d.push(wall(.07,7.9,13.3,.12,k===7||k===12?4.2:3.3,D,CU(k)))};
   this.decal=(i,m,P)=>{const p=P.map(q=>new THREE.Vector3(...q).applyMatrix4(m)),n=p[1].clone().sub(p[0]).cross(p[3].clone().sub(p[0])).normalize();D.add(...p.map(q=>q.toArray()),n.toArray(),CU(i))};
-  const f=(a,r,side)=>{let last=-1;const x=AX(a)+side*FRONT;for(let k=0;k<8;){let v;do v=k<7&&rnd()<.62?6+((rnd()*5)|0):(rnd()*6)|0;while(v===last);last=v;const w=WID[v],z=ZS(r)-k*8,m=side<0?mtx(x,0,z):mtx(x,0,z-w,Math.PI),t=.80+rnd()*.34;
-    const b={x,z:z-w/2,a,r,v,m,w,h:HT[v],side,hits:0,q:[],s:[],d:[],c:new THREE.Color(t,t*(.95+rnd()*.08),t*.98)};this.blds.push(b);
-    for(let j=0;j<w/8;j++){const n=PK(),z0=z-j*8-.35,z1=z0-7.3,L=(e,y0,y1,K,O,uv)=>{const X=x-side*e;O.push(side<0?K.add([X,y0,z0],[X,y0,z1],[X,y1,z1],[X,y1,z0],[1,0,0],uv):K.add([X,y0,z1],[X,y0,z0],[X,y1,z0],[X,y1,z1],[-1,0,0],uv))};L(-.30,.5,3.4,Q,b.q,RM(n));L(v<6?.16:.24,3.48,4.18,N,b.s,SU(n))}
+  const walls={},f=(a,r,side)=>{let last=-1;const x=AX(a)+side*FRONT;for(let k=0;k<8;){let v;do v=k<7&&rnd()<.62?6+((rnd()*5)|0):(rnd()*6)|0;while(v===last);last=v;const w=WID[v],z=ZS(r)-k*8,m=side<0?mtx(x,0,z):mtx(x,0,z-w,Math.PI),t=.80+rnd()*.34;
+    const b={x,z:z-w/2,a,r,v,m,w,h:HT[v],side,hits:0,n:[],q:[],s:[],d:[],c:new THREE.Color(t,t*(.95+rnd()*.08),t*.98)};this.blds.push(b);
+    for(let j=0;j<w/8;j++){const n=PK(),z0=z-j*8-.35,z1=z0-7.3,L=(e,y0,y1,K,O,uv)=>{const X=x-side*e;O.push(side<0?K.add([X,y0,z0],[X,y0,z1],[X,y1,z1],[X,y1,z0],[1,0,0],uv):K.add([X,y0,z1],[X,y0,z0],[X,y1,z0],[X,y1,z1],[-1,0,0],uv))};b.n.push(n);L(-.30,.5,3.4,Q,b.q,RM(n));L(v<6?.16:.24,3.48,4.18,N,b.s,SU(n))}
     if(k===0)end(b,a,side,ZS(r),1);if(k+w/8>=8)end(b,a,side,ZS(r)-w-k*8,-1);k+=w/8}
-    box(AX(a)+side*(FRONT-.05),ZS(r)+.02,AX(a)+side*(FRONT+14),ZS(r)-BLOCK-.02,18)};
+    walls[a+'|'+r+'|'+side]=box(AX(a)+side*(FRONT-.05),ZS(r)+.02,AX(a)+side*(FRONT+14),ZS(r)-BLOCK-.02,18)};
   for(let r=-1;r<ROWS;r++)for(let a=0;a<AVES;a++)for(const s of[-1,1]){if(r===ESB.r&&((a===ESB.a&&s>0)||(a===ESB.a+1&&s<0))){box(AX(a)+s*(FRONT-.05),ZS(r)+.02,AX(a)+s*(FRONT+14),ZS(r)-BLOCK-.02,18);continue}f(a,r,s)}
   this.shops=new THREE.Mesh(Q.geo(),shopMat);this.shops.frustumCulled=false;this.shops.receiveShadow=true;S.add(this.shops);this.signs=new THREE.Mesh(N.geo(),signM);this.signs.frustumCulled=false;this.signs.receiveShadow=true;S.add(this.signs);
+  // open delis (store.js): an 8 m walk-up gives up its ground floor, and the wall along the block opens there
+  this.delis=[];for(const o of RUN.delis){const c=this.blds.filter(b=>b.a===o.a&&b.r===o.r&&b.v<6&&b.s.length===1);if(!c.length)continue;const b=c[(o.a*3+o.r*7)%c.length],w=walls[b.a+'|'+b.r+'|'+b.side],z1=b.z+4,z0=b.z-4;b.gone=b.deli=true;this.delis.push(b);w.on=false;box(w.x0,z1,w.x1,w.z1,18);box(w.x0,w.z0,w.x1,z0,18);const X=b.x+b.side*8;box(X,z0,b.x+b.side*14,z1,18);
+   const u=this.signs.geometry.attributes.uv,k=SU(0);for(let i=0;i<4;i++)u.setXY(b.s[0]+i,k[i*2],k[i*2+1]);const p=this.shops.geometry.attributes.position;for(const q of b.q)for(let i=0;i<4;i++)p.setY(q+i,-50);
+  }
+  // a deli sign always means one you can walk into: the others trade as something no one else on their block does
+  {const u=this.signs.geometry.attributes.uv,su=this.shops.geometry.attributes.uv,on={};for(const q of this.blds)(on[q.a+'|'+q.r+'|'+q.side]??=new Set());for(const q of this.blds)q.n.forEach(n=>on[q.a+'|'+q.r+'|'+q.side].add(n));for(const q of this.blds){if(q.deli)continue;const have=on[q.a+'|'+q.r+'|'+q.side];q.n.forEach((n,j)=>{if(n)return;let t=1+(q.a*5+q.r*3+q.v+j)%15;for(let k=0;k<15&&have.has(t);k++)t=1+t%15;have.add(t);q.n[j]=t;const S=SU(t),R=RM(t);for(let i=0;i<4;i++){u.setXY(q.s[j]+i,S[i*2],S[i*2+1]);su.setXY(q.q[j]+i,R[i*2],R[i*2+1])}})}}
   this.one=(n,x,y,z,ry=0,sh=true)=>{const g=new THREE.Group();for(const p of kit[n]){const m=new THREE.Mesh(p.geo,p.mat);m.castShadow=sh;m.receiveShadow=true;g.add(m)}g.position.set(x,y,z);g.rotation.y=ry;S.add(g);return g};
   this.one('esb',(AX(ESB.a)+AX(ESB.a+1))/2,0,ZS(ESB.r)-BLOCK/2);this.one('flatiron',AX(1)+26,0,PS-44);this.one('clocktower',XW-6,0,NORTH-96);box(XW-19,NORTH-109,XW+7,NORTH-83,60)}
  hideShop(b){for(const[M,L]of[[this.signs,b.s],[this.shops,b.q],[this.decals,b.d]]){const p=M.geometry.attributes.position;for(const o of L)for(let i=0;i<4;i++)p.setY(o+i,-50);p.needsUpdate=true}}
  // near buildings get full detail, far ones the flat version
  cull(p,dir){const n=Array(ND).fill(0),l=Array(ND).fill(0),row=Math.floor(-p.z/ROW),k=-p.z-row*ROW,cross=k>BLOCK-14||k<14||p.z<NORTH+4||p.y>9;
-  for(const b of this.blds){if(b.gone)continue;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),same=Math.abs(AX(b.a)-p.x)<FRONT+1;if(d>30&&(dx*dir.x+dz*dir.z)/d<-.05)continue;if(!same&&!cross&&d>40&&b.h<34)continue;if(d>470)continue;
-   if(d<95&&n[b.v]<46)this.hi[b.v].set(n[b.v]++,b.m,b.c);else if(l[b.v]<130)this.lo[b.v].set(l[b.v]++,b.m,b.c)}
+  for(const b of this.blds){if(b.g)b.g.visible=false;if(b.gone&&!b.deli)continue;const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz),same=Math.abs(AX(b.a)-p.x)<FRONT+1;if(d>30&&(dx*dir.x+dz*dir.z)/d<-.05)continue;if(!same&&!cross&&d>40&&b.h<34)continue;if(d>470)continue;
+   if(b.g&&d<95)b.g.visible=true;else if(d<95&&n[b.v]<46)this.hi[b.v].set(n[b.v]++,b.m,b.c);else if(l[b.v]<130)this.lo[b.v].set(l[b.v]++,b.m,b.c)}
   const side=(q,x,z)=>Math.abs(x)>17&&Math.abs(z)>30&&!cross;for(const b of this.pb){b.hide=side;b.cull(p,dir,p.y>9?210:125)}this.cullCars(p,dir,side);
   for(let i=0;i<ND;i++){this.hi[i].commit(n[i]);this.lo[i].commit(l[i])}
   if(this.farB){n.fill(0);l.fill(0);for(const b of this.farB){const dx=b.x-p.x,dz=b.z-p.z,d=Math.hypot(dx,dz);if(d>30&&(dx*dir.x+dz*dir.z)/d<-.05||d>480)continue;const near=d<120;if(near)this.farH[b.v].set(n[b.v]++,b.m,b.c);else this.farL[b.v].set(l[b.v]++,b.m,b.c)}for(let i=0;i<ND;i++){this.farH[i].commit(n[i]);this.farL[i].commit(l[i])}}}
@@ -66,7 +73,7 @@ export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[
    vec3 fl=vec3(1.,.40,.13)*fire*(.50*max(0.,-nn.z)+.26*abs(nn.x)*(.6+.4*sin(t*6.+id*40.))+.04)*mix(1.25,.55,clamp(p.y/top,0.,1.));vec3 nc=wall*(vec3(.040,.050,.075)*(1.+.8*nn.y)+fl);nc=mix(nc,vec3(.010,.014,.022)+fl*.22*h(c+5.),w*.9);
    vec3 l=mix(vec3(1.,.62,.3),vec3(.6,.8,1.),step(.78,h(c+9.)));nc+=l*w*on*.6;float bn=step(1.-.13*fire,h(vec2(floor(c.x*.5),floor(c.y*.34))+id*9.));nc+=mix(vec3(.45,.05,.004),vec3(1.5,.50,.09),h(c+7.))*bn*w*fire*(.75+.25*sin(t*8.+r*30.));
    gl_FragColor=vec4(mix(mix(nc,dc,day),haze,1.-exp(-dd*mix(.0012,.0009,day))),1.);}`}),M);
-  for(let i=0;i<M;i++){const a=i/M*6.283+rnd()*.03,d=rr(430,1000),cx=0,cz=-430,x=cx+Math.sin(a)*d,z=cz-Math.cos(a)*(d+330),h=26+rnd()*70+(rnd()<.16?rnd()*170:0),w=20+rnd()*22,X0=XW-75,X1=XE+75,Z1=NORTH-75;let qx=x,qz=z;if(z>Z1&&x>X0&&x<X1){const l=x-X0,r=X1-x,b=z-Z1;if(b<Math.min(l,r)&&z<PS)qz=Z1-(i%7)*22;else if(l<r)qx=X0-(i%7)*22;else qx=X1+(i%7)*22}sk.setMatrixAt(i,new THREE.Matrix4().makeScale(w,h,w).setPosition(qx,-1,qz))}sk.frustumCulled=false;S.add(sk);
+  for(let i=0;i<M;i++){const a=i/M*6.283+rnd()*.03,d=rr(430,1000),cx=0,cz=-430,x=cx+Math.sin(a)*d,z=cz-Math.cos(a)*(d+330),h=26+rnd()*70+(rnd()<.16?rnd()*170:0),w=20+rnd()*22,X0=XW-75,X1=XE+75,Z1=PS-34;let qx=x,qz=z;if(z>Z1&&x>X0&&x<X1){const l=x-X0,r=X1-x,b=z-Z1;if(z<NORTH+60||b<Math.min(l,r)&&z<PS)qz=Z1-(i%7)*22;else if(l<r)qx=X0-(i%7)*22;else qx=X1+(i%7)*22}sk.setMatrixAt(i,new THREE.Matrix4().makeScale(w,h,w).setPosition(qx,-1,qz))}sk.frustumCulled=false;S.add(sk);
   // downtown, block after block: only seen from the ship, so it is only drawn during the flight out
   {let s=77;const r=()=>(s=s*16807%2147483647)/2147483647,L=[];for(let i=-24;i<=24;i++)for(let j=0;j<30;j++){if(r()<.07)continue;const tall=Math.exp(-(((i-2)/7)**2+((j-17)/5)**2));L.push([i*34+(r()-.5)*5+SHIP.x,PS-34-j*38+(r()-.5)*5,12+r()*26+(r()<.12?r()*50:0)+tall*r()*150,19+r()*8,21+r()*8])}
    const d=this.south=new THREE.InstancedMesh(tg,this.sky,L.length);L.forEach(([x,z,h,w,l],i)=>d.setMatrixAt(i,new THREE.Matrix4().makeScale(w,h,l).setPosition(x,-1,z)));d.frustumCulled=false;d.visible=false;S.add(d)}
@@ -128,7 +135,7 @@ const ty=r>(v.wh||v.off?75:26)&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=th
  screen(sec,line){if(this.scrS===sec)return;this.scrS=sec;const g=this.scr.getContext('2d');g.fillStyle='#b00d12';g.fillRect(0,0,512,288);g.fillStyle='#fff';g.fillRect(0,0,512,54);g.fillStyle='#b00d12';g.font='800 36px Helvetica,Arial';g.textAlign='center';g.fillText('EMERGENCY ALERT',256,40);g.fillStyle='#fff';g.font='800 118px Helvetica,Arial';g.fillText(line,256,175);g.font='700 32px Helvetica,Arial';g.fillText('GO TO MADISON SQUARE PARK',256,240);this.scrT.needsUpdate=true}
  park(){this.slab(XW-40,PS+4,XE+40,NORTH-16.2);const G=(x0,z0,x1,z1)=>this.slab(x0,z0,x1,z1,grass,.02),n=4,w=(XE-XW)/n;for(let i=0;i<n;i++)G(XW+i*w+3,PS+12,XW+(i+1)*w-3,NORTH-27);
   const pl=new Batch(this.scene,'parklamp',40);this.pb.push(pl);const clear=(x,z)=>Math.abs(x-SHIP.x)>22||z<SHIP.z-28;
-  for(let i=0;i<78;i++){const x=rr(XW+4,XE-4),z=rr(PS+8,NORTH-26);if(clear(x,z)&&!(Math.abs(x-SHIP.x)<30&&z>SHIP.z)){this.tree[i%2].add(mtx(x,.15,z,rnd()*6,1.1+rnd()*.7));box(x-.25,z-.25,x+.25,z+.25)}}
+  for(let i=0;i<78;i++){const x=rr(XW+4,XE-4),z=rr(PS+8,NORTH-26);if(clear(x,z)&&!(Math.abs(x-SHIP.x)<30&&z>SHIP.z)){const m=mtx(x,.15,z,rnd()*6,1.1+rnd()*.7);if(!clearing(x,z))continue;this.tree[i%2].add(m);box(x-.25,z-.25,x+.25,z+.25)}}
   for(let i=0;i<18;i++){const x=XW+8+i*(XE-XW-16)/17;if(clear(x,NORTH-22)||1){if(Math.abs(x-SHIP.x)>6){pl.add(mtx(x,.15,NORTH-21));this.lamps.push({x,y:3.6,z:NORTH-21,sm:1});if(i%2)this.bench.add(mtx(x+3,.15,NORTH-24,Math.PI))}}}
   // the far side and both flanks of the square
   this.far=[];this.farB=[];const H=this.farH=Array.from({length:ND},(_,i)=>new Batch(this.scene,`bld${i}`,26,{tint:/Brick|lime|cream/}));const F=this.farL=Array.from({length:ND},(_,i)=>new Batch(this.scene,`bld${i}_lo`,26,{tint:/Brick|lime|cream/,shadow:false})),put=(x,z,ry)=>{const v=6+((rnd()*5)|0),t=.8+rnd()*.3;this.farB.push({v,x,z,m:mtx(x,0,z,ry),c:new THREE.Color(t,t*.98,t*.95)})};
@@ -150,6 +157,8 @@ const ty=r>(v.wh||v.off?75:26)&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=th
   for(const[x,z]of mast){const ry=Math.atan2(-x,8-z)+Math.PI;add(pole,B(.16,9,.16),X+x,4.6,Z+z);add(pole,B(.9,.55,.9),X+x,.42,Z+z);add(pole,B(.07,.07,2.6),X+x,.2,Z+z,.6);add(pole,B(.07,.07,2.6),X+x,.2,Z+z,-.97);add(pole,B(2.7,.12,.12),X+x,8.9,Z+z,ry);for(const i of[-1,0,1]){const q=new THREE.Vector3(i*.86,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),ry);add(pole,B(.74,.62,.3),X+x+q.x,8.9,Z+z+q.z,ry);const f=new THREE.Vector3(i*.86,0,-.17).applyAxisAngle(new THREE.Vector3(0,1,0),ry);add(head,B(.64,.52,.04),X+x+f.x,8.9,Z+z+f.z,ry)}
    const c=new THREE.Mesh(new THREE.CylinderGeometry(.7,5.2,26,20,1,true).translate(0,-13,0),cm);c.position.set(X+x,8.9,Z+z);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),new THREE.Vector3(-x*.8,-4.5,10-z).normalize());c.frustumCulled=false;c.renderOrder=1400;S.add(c);box(X+x-.5,Z+z-.5,X+x+.5,Z+z+.5)}
   for(let i=0;i<9;i++)for(const s of[-1,1])add(lane,B(.26,.10,.26),X+s*(3.1+i*.22),.22,Z+26+i*3);
+  // buses that brought people here stand along the curb, clear of the avenue
+  for(const s of[-1,1])for(const k of[0,1]){const x=X+s*(19+k*13.4);if(Math.abs(x)<XE-10)this.car(x,NORTH-13.9+k*.25,Math.PI/2*(s>0?1:-1)+.02*(k?1:-1),{type:'bus',fixed:1})}
   const M=(L,m)=>{const o=new THREE.Mesh(mg(L),get(m));o.castShadow=m==='Painted iron';o.receiveShadow=true;S.add(o)};M(pole,'Painted iron');M(head,'K flood');M(lane,'K glow');
   for(const s of[-1,1])for(let i=0;i<2;i++){const x=X+s*(5.6+i*.7),z=Z+31+i*2.3;this.bar.add(mtx(x,.15,z,Math.PI/2+s*.3));box(x-.35,z-1.1,x+.35,z+1.1,1.1)}}
  // the station is built once and moved under the avenue you enter from

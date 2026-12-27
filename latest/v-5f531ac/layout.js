@@ -26,6 +26,8 @@ export const RUN={
  warm:rnd(), heroAt:rr(.17,.3), gravAt:[rr(.42,.55),rr(.68,.85)]};
 // your sister waits on a pavement about halfway, on your avenue or the next one
 RUN.sis=(q=>({...q,side:(q.a+q.r)%2?-1:1}))(take(1,o=>o.r>4&&o.r<9&&Math.abs(o.a-START.a)<2)[0]||take(1,o=>o.r>3&&o.r<10)[0]);
+// delis that are still open: one close to the start, then a pair every few blocks. Taken last, so older seeds keep their streets
+RUN.delis=[...take(1,o=>o.r>0&&o.r<3&&o.a===START.a),...[[1,3],[4,6],[7,9],[10,12],[13,14]].flatMap(([a,b])=>take(2,o=>o.r>=a&&o.r<=b))];
 export const inRow=z=>Math.floor(-z/ROW), aveOf=x=>Math.max(0,Math.min(AVES-1,Math.round(x/PITCH)+2));
 // route finder over avenue segments and cross streets, avoiding the closed ones passed in
 export function route(x,z,shut,to){
