@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 // weather and wear shared by every surface. uWet: puddles 0..1, uRain: falling now, uMist: ground mist, uPv: last frame (colour, distance) for reflections
 const V4=n=>({value:[...Array(n)].map(()=>new THREE.Vector4(0,0,0,0))});
-export const W={uCr:V4(8),uBl:V4(6),uCrOn:{value:1},uWet:{value:.45},uRain:{value:0},uMist:{value:.05},uT:{value:0},uHm:{value:null},uHf:{value:null},uN:{value:null},uPv:{value:null},uPM:{value:new THREE.Matrix4()},uSS:{value:0},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:new THREE.Color(0,0,0)},uBurn:{value:0},uFrost:{value:0},uWreck:{value:0},uShk:{value:-1e5},uRipOn:{value:1},uRip:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))}};
+export const W={uCr:V4(8),uBl:V4(6),uCrOn:{value:1},uDs:V4(2),uWet:{value:.45},uRain:{value:0},uMist:{value:.05},uT:{value:0},uHm:{value:null},uHf:{value:null},uN:{value:null},uPv:{value:null},uPM:{value:new THREE.Matrix4()},uSS:{value:0},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:new THREE.Color(0,0,0)},uBurn:{value:0},uFrost:{value:0},uWreck:{value:0},uShk:{value:-1e5},uRipOn:{value:1},uRip:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))}};
 // the shape of a chasm: xz of its middle, half-width, seed. rip.js has the same sums for the player
 export const RIPF=`float ripT(float x){return abs(fract(x)-.5)*4.-1.;}
 float ripC(float x,vec4 r){float s=r.w;return r.y+.55*sin(x*.55+s)+.2*sin(x*1.7+s*2.3)+.11*ripT(x*.83+s)+.05*ripT(x*2.9+s*3.);}
@@ -13,7 +13,7 @@ vec2 crD(vec2 p){float n=9.,s=0.;if(uCrOn>.5)for(int i=0;i<8;i++){vec4 c=uCr[i];
 uniform vec4 uRip[3];uniform float uRipOn,uWreck,uShk;
 ${RIPF}float ripD(vec2 p){float d=9.;for(int i=0;i<3;i++){vec4 r=uRip[i];float x=p.x-r.x;if(r.z>0.&&uRipOn>.5&&abs(x)<10.4&&abs(p.y-r.y)<9.)d=min(d,abs(p.y-ripC(x,r))-ripW(x,r));}return d;}
 `;
-const COMMON=`uniform float uWet,uRain,uMist,uT,uSS,uBurn,uFrost;uniform sampler2D uN,uPv;uniform mat4 uPM;uniform vec3 uSd,uSc;
+const COMMON=`uniform vec4 uDs[2];uniform float uWet,uRain,uMist,uT,uSS,uBurn,uFrost;uniform sampler2D uN,uPv;uniform mat4 uPM;uniform vec3 uSd,uSc;
 float nz(vec2 p){return clamp((texture2D(uN,p).r-.51)*2.6+.5,0.,1.);}
 float nz2(vec2 p){return clamp((texture2D(uN,p).g-.46)*2.4+.5,0.,1.);}`;
 const GROUND=RIPD+`uniform sampler2D gM,gN,gA;
@@ -22,7 +22,7 @@ vec4 ssr(vec3 P,vec3 R,float j){float s=.35+j*.35,ps=0.;vec2 uv=vec2(0.);for(int
   if(d>0.&&d<s*.44+.8){float a=ps,b=s;for(int k=0;k<4;k++){float m=(a+b)*.5;vec4 q=uPM*vec4(P+R*m,1.);vec2 u2=q.xy/q.w*.5+.5;if(q.w>texture2D(uPv,u2).a){b=m;uv=u2;}else a=m;}vec2 e=smoothstep(vec2(0.),vec2(.10),uv)*smoothstep(vec2(1.),vec2(.92),uv);return vec4(texture2D(uPv,uv).rgb,e.x*e.y);}
   ps=s;s=s*1.36+.12;}
  vec4 c=uPM*vec4(P+R*3000.,1.);uv=c.xy/c.w*.5+.5;if(c.w<0.||uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return vec4(0.);vec4 t=texture2D(uPv,uv);vec2 e=smoothstep(vec2(0.),vec2(.10),uv)*smoothstep(vec2(1.),vec2(.92),uv);return vec4(t.rgb,t.a>900.?e.x*e.y:0.);}`;
-const PRE=`vec3 wP=cameraPosition+(-vViewPosition)*mat3(viewMatrix),wN=normalize(vNormal*mat3(viewMatrix));float wD=length(vViewPosition),pud=0.,damp=clamp(uWet*.7+uRain,0.,1.),rAdd=0.,rMul=1.;\n`;
+const PRE=`vec3 wP=cameraPosition+(-vViewPosition)*mat3(viewMatrix),wN=normalize(vNormal*mat3(viewMatrix));float wD=length(vViewPosition),pud=0.,damp=clamp(uWet*.7+uRain,0.,1.),rAdd=0.,rMul=1.,dsA=0.;\n`;
 // albedo work per kind of surface
 const ALB={
  road:`vec2 gu=wP.xz/3.1,gv=mat2(.8,.6,-.6,.8)*gu*.87+.37;float gb=smoothstep(.35,.65,nz(wP.xz*.017));vec3 ga=mix(texture2D(gM,gu).rgb,texture2D(gM,gv).rgb,gb);float gp=nz2(wP.xz*.0063+.2),gq=nz(wP.xz*.071);
@@ -90,7 +90,7 @@ export function surface(s,m,x){
    diffuseColor.rgb*=1.-.82*ln;pud*=1.-ln;float pu=.7+.3*sin(uT*1.7+wP.x*.3+wP.z*.21);totalEmissiveRadiance+=vec3(3.4,.62,.05)*co*pu*smoothstep(.30,.85,max(uWreck,rn));
    diffuseColor.rgb*=mix(1.,.34,smoothstep(.55,.0,rd+(nz(wP.xz*.7)-.5)*.35));totalEmissiveRadiance+=vec3(3.0,.58,.05)*ga*(exp(-rd*1.0)*2.1)*step(rd,5.)*(.85+.15*sin(uT*2.3+wP.x*.7));}`:'#include <map_fragment>'))
   .replace('#include <color_fragment>','#include <color_fragment>\n'+(gr?'':alb+'float wu=smoothstep(.55,.95,wN.y)*damp;diffuseColor.rgb*=1.-.36*wu;rMul*=1.-'+(k==='grass'||k==='leaf'?'.08':'.62')+'*wu;'))
-  .replace('#include <roughnessmap_fragment>','if(uFrost>.0){float fz=nz(wP.xz*.21)*.6+nz2(wP.xz*.9+wP.y*.7)*.4,fs=smoothstep(.30,.80,wN.y)*smoothstep(.22,.55,fz)*'+(gr?'.80':'.95')+'+(1.-smoothstep(.3,.8,wN.y))*.20*smoothstep(.45,.9,nz2(vec2(wP.x+wP.z,wP.y*.4)*.17));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.77,.84)*(.82+.36*fz),fs*uFrost);rAdd+=fs*.6;}\n#include <roughnessmap_fragment>\n'+(gr?'vec3 gm=mix(texture2D(gA,gu).rgb,texture2D(gA,gv).rgb,gb);roughnessFactor=mix(gm.g*mix(1.,.50,damp),.045,pud);':'roughnessFactor=clamp((roughnessFactor+rAdd)*rMul,.035,1.);'));
+  .replace('#include <roughnessmap_fragment>','{float ds=0.;for(int i=0;i<2;i++){vec4 c=uDs[i];if(c.w>.0){float dx=abs(wP.x-c.x);ds=max(ds,c.w*smoothstep(0.,14.,c.z-abs(wP.z-c.y)-6.*nz(wP.xz*.05))*(1.-smoothstep(11.,17.,dx)));}}if(ds>.01){float dn=nz(wP.xz*.31)*.6+nz2(wP.xz*1.3+wP.y)*.4,da=ds*(smoothstep(.25,.85,wN.y)*mix(.80,.30,smoothstep(.35,.75,dn))+(1.-smoothstep(.25,.85,wN.y))*.30*smoothstep(6.,.0,wP.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.145,.129,.108)*(.75+.4*dn),da);rAdd+=da*.8;dsA=da;}}\nif(uFrost>.0){float fz=nz(wP.xz*.21)*.6+nz2(wP.xz*.9+wP.y*.7)*.4,fs=smoothstep(.30,.80,wN.y)*smoothstep(.22,.55,fz)*'+(gr?'.80':'.95')+'+(1.-smoothstep(.3,.8,wN.y))*.20*smoothstep(.45,.9,nz2(vec2(wP.x+wP.z,wP.y*.4)*.17));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.77,.84)*(.82+.36*fz),fs*uFrost);rAdd+=fs*.6;}\n#include <roughnessmap_fragment>\n'+(gr?'vec3 gm=mix(texture2D(gA,gu).rgb,texture2D(gA,gv).rgb,gb);pud*=1.-.9*dsA;roughnessFactor=mix(mix(gm.g*mix(1.,.50,damp),.045,pud),.95,dsA);':'roughnessFactor=clamp((roughnessFactor+rAdd)*rMul,.035,1.);'));
  if(gr)f=f.replace('#include <normal_fragment_maps>',`vec3 na=texture2D(gN,gu).xyz*2.-1.,nb=texture2D(gN,gv).xyz*2.-1.;nb.xy=nb.xy*mat2(.8,.6,-.6,.8);vec3 nm=mix(na,nb,gb);nm.xy*=1.35*smoothstep(70.,8.,wD)*(1.-pud*.96);
   if(wN.y>.6){if(uRain>.01&&wD<22.){vec2 dr=drops(wP.xz,2.6,0.)+drops(wP.xz+3.7,3.9,2.)+drops(wP.xz+9.1,6.3,5.)*.7;nm.xy+=dr*uRain*.55*smoothstep(22.,6.,wD)*mix(.35,1.,pud);}nm.xy+=(vec2(texture2D(uN,wP.xz*.35+uT*.05).r,texture2D(uN,wP.xz*.35-uT*.04+.5).r)-.51)*.05*pud;normal=normalize(mat3(viewMatrix)*vec3(nm.x,max(nm.z,.3),nm.y));}`);
  f=f.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>\n${gr?`reflectedLight.indirectDiffuse*=mix(1.,gm.r,.8);
