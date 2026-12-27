@@ -10,7 +10,7 @@ O = os.path.join(A, 'lo')
 # longest side for each picture on a phone. Everything else gets 1024.
 BIG = {'earth_day.jpg': 2048, 'earth_pack.jpg': 2048, 'people.jpg': 2048, 'shops.jpg': 1536, 'shops_f.webp': 1536, 'autos.jpg': 1536}
 FILES = ['autos.jpg', 'autos_m.png', 'bus.jpg', 'bus_m.png', 'flyers.jpg', 'flyers_m.png', 'noise.png', 'ship.jpg', 'ship_m.png',
-         'shops.jpg', 'shops_f.webp', 'shoppers.webp', 'people.jpg', 'people_m.png', 'earth_day.jpg', 'earth_pack.jpg']
+         'shops.jpg', 'shops_f.webp', 'shoppers.webp', 'homes.jpg', 'homes_f.webp', 'people.jpg', 'people_m.png', 'earth_day.jpg', 'earth_pack.jpg']
 for k in ['red_brick', 'factory_brick', 'brick_wall_003', 'brick_wall_10', 'concrete_wall_008', 'asphalt_02', 'concrete_pavement']:
     FILES += [f'ph/{k}_diff.jpg', f'ph/{k}_nor.jpg', f'ph/{k}_arm.jpg']
 
