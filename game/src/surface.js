@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 // weather and wear shared by every surface. uWet: puddles 0..1, uRain: falling now, uMist: ground mist, uPv: last frame (colour, distance) for reflections
-export const W={uWet:{value:.45},uRain:{value:0},uMist:{value:.05},uT:{value:0},uN:{value:null},uPv:{value:null},uPM:{value:new THREE.Matrix4()},uSS:{value:0},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:new THREE.Color(0,0,0)},uBurn:{value:0},uFrost:{value:0},uWreck:{value:0},uRipOn:{value:1},uRip:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))}};
+export const W={uWet:{value:.45},uRain:{value:0},uMist:{value:.05},uT:{value:0},uN:{value:null},uPv:{value:null},uPM:{value:new THREE.Matrix4()},uSS:{value:0},uSd:{value:new THREE.Vector3(0,1,0)},uSc:{value:new THREE.Color(0,0,0)},uBurn:{value:0},uFrost:{value:0},uWreck:{value:0},uShk:{value:-1e5},uRipOn:{value:1},uRip:{value:[0,1,2].map(()=>new THREE.Vector4(0,0,0,0))}};
 // the shape of a chasm: xz of its middle, half-width, seed. rip.js has the same sums for the player
 export const RIPF=`float ripT(float x){return abs(fract(x)-.5)*4.-1.;}
 float ripC(float x,vec4 r){float s=r.w;return r.y+.55*sin(x*.55+s)+.2*sin(x*1.7+s*2.3)+.11*ripT(x*.83+s)+.05*ripT(x*2.9+s*3.);}
 float ripW(float x,vec4 r){float s=r.w;return r.z*(.82+.2*sin(x*1.3+s*3.)+.12*sin(x*3.7+s))*(1.-.5*smoothstep(1.,9.,x*sign(sin(s*7.))));}
 `;
-const RIPD=`uniform vec4 uRip[3];uniform float uRipOn,uWreck;
+const RIPD=`uniform vec4 uRip[3];uniform float uRipOn,uWreck,uShk;
 ${RIPF}float ripD(vec2 p){float d=9.;for(int i=0;i<3;i++){vec4 r=uRip[i];float x=p.x-r.x;if(r.z>0.&&uRipOn>.5&&abs(x)<10.4&&abs(p.y-r.y)<9.)d=min(d,abs(p.y-ripC(x,r))-ripW(x,r));}return d;}
 `;
 const COMMON=`uniform float uWet,uRain,uMist,uT,uSS,uBurn,uFrost;uniform sampler2D uN,uPv;uniform mat4 uPM;uniform vec3 uSd,uSc;
@@ -69,7 +69,7 @@ export const KIND=new WeakMap();
 export function surface(s,m,x){
  Object.assign(s.uniforms,W);let f=s.fragmentShader;const k=x.kind,gr=k==='road'||k==='walk',alb=(k==='ashlar'?ALB.wall:'')+(k?ALB[k]||'':'');
  if(gr){s.uniforms.gM={value:x.maps[0]};s.uniforms.gN={value:x.maps[1]};s.uniforms.gA={value:x.maps[2]}}
- f=f.replace('#include <common>','#include <common>\n'+COMMON+(gr?GROUND:k==='mark'?RIPD:k==='shop'?'uniform float uWreck;':''))
+ f=f.replace('#include <common>','#include <common>\n'+COMMON+(gr?GROUND:k==='mark'?RIPD:k==='shop'?'uniform float uWreck,uShk;':''))
   .replace('#include <map_fragment>',PRE+(gr?`${ALB[k]}pud*=smoothstep(.6,.9,wN.y);float rd=ripD(wP.xz);if(rd<0.)discard;diffuseColor.rgb*=ga*mix(1.,.56,damp)*mix(1.,.45,pud);
   // hairline cracks: around a chasm, and across the whole street as the end gets close
   if(wN.y>.6&&(uWreck>.01||rd<5.)){float ra=texture2D(uN,wP.xz*.052+.13).r-.51,rb=texture2D(uN,wP.xz*.115+.41).g-.46,rn=exp(-rd*.8)*step(rd,5.),zone=clamp(smoothstep(.62-.42*uWreck,.80-.34*uWreck,nz2(wP.xz*.016+.7))*uWreck+rn*1.3,0.,1.);
@@ -128,10 +128,10 @@ export function surface(s,m,x){
    if(m.y<1.9&&m.y>0.){vec2 fu=vec2(clamp(m.x/S.x,.004,.996),clamp(m.y/1.9,.008,.996));vec4 k3=textureLod(uFr,at+fu/vec2(2.,8.),min(ld,3.));c=mix(c,k3.rgb,smoothstep(.12,.8,k3.a));}}
   c*=exp(-h.z*.05);rAdd=-.2;
   // as the end gets close the shops lose their power, their glass, and some catch fire
-  if(uWreck>.01){bool zf=abs(wN.z)>.5;float al=zf?(wN.z>0.?wP.x:-wP.x):(wN.x>0.?-wP.z:wP.z),bk=floor((al-o.x)/3.+.5),bh=fract(sin(bk*12.93+floor((zf?wP.z:wP.x)*.5+.37)*4.17+id*3.31)*43758.5),b2=fract(bh*37.7),b3=fract(bh*91.3);
-   if(b2<uWreck*.62)c*=mix(.05,.9,step(.93,fract(sin(floor(uT*9.)*7.1+bh*50.)*437.5))*step(b2,uWreck*.62)*step(uWreck*.44,b2));
-   if(b3<(uWreck-.35)*.55){vec3 fq=o+r*(1.6/r.z);float fl=nz(vec2(fq.x*.34+bh*7.,fq.y*.15-uT*.55))*.7+nz2(vec2(fq.x*.9+bh*3.,fq.y*.38-uT*1.1))*.55,fm=smoothstep(.22+fq.y*.20,.95+fq.y*.16,fl);shF=mix(vec3(.10,.012,.002),vec3(3.4,1.05,.16),fm)*(.2+fm)*smoothstep(-.7,.1,fq.y);c*=.25;}
-   if(bh<uWreck*.95){vec2 ip=vec2(S.x*(.28+.44*fract(bh*31.)),1.05+.7*fract(bh*17.)),q=(o.xy-ip)*vec2(.62,1.);float L=length(q),an=(atan(q.y,q.x)/6.28318+.5)*17.,ai=floor(an),af=an-ai,r1=fract(sin(ai*41.3+bh*90.)*437.5),r2=fract(sin(mod(ai+1.,17.)*41.3+bh*90.)*437.5),rad=(.45+1.25*mix(r1,r2,af)+.28*abs(af-.5))*(.55+.7*fract(bh*57.));
+  float wk=max(uWreck,.24*step(wP.z,uShk));if(wk>.01){bool zf=abs(wN.z)>.5;float al=zf?(wN.z>0.?wP.x:-wP.x):(wN.x>0.?-wP.z:wP.z),bk=floor((al-o.x)/3.+.5),bh=fract(sin(bk*12.93+floor((zf?wP.z:wP.x)*.5+.37)*4.17+id*3.31)*43758.5),b2=fract(bh*37.7),b3=fract(bh*91.3);
+   if(b2<wk*.62)c*=mix(.05,.9,step(.93,fract(sin(floor(uT*9.)*7.1+bh*50.)*437.5))*step(b2,wk*.62)*step(wk*.44,b2));
+   if(b3<(wk-.35)*.55){vec3 fq=o+r*(1.6/r.z);float fl=nz(vec2(fq.x*.34+bh*7.,fq.y*.15-uT*.55))*.7+nz2(vec2(fq.x*.9+bh*3.,fq.y*.38-uT*1.1))*.55,fm=smoothstep(.22+fq.y*.20,.95+fq.y*.16,fl);shF=mix(vec3(.10,.012,.002),vec3(3.4,1.05,.16),fm)*(.2+fm)*smoothstep(-.7,.1,fq.y);c*=.25;}
+   if(bh<wk*.95){vec2 ip=vec2(S.x*(.28+.44*fract(bh*31.)),1.05+.7*fract(bh*17.)),q=(o.xy-ip)*vec2(.62,1.);float L=length(q),an=(atan(q.y,q.x)/6.28318+.5)*17.,ai=floor(an),af=an-ai,r1=fract(sin(ai*41.3+bh*90.)*437.5),r2=fract(sin(mod(ai+1.,17.)*41.3+bh*90.)*437.5),rad=(.45+1.25*mix(r1,r2,af)+.28*abs(af-.5))*(.55+.7*fract(bh*57.));
     if(L<rad)rAdd=.9;else{float ln=smoothstep(.007+wD*.0007,.0,min(af,1.-af)*L*.36)*smoothstep(rad+1.5,rad,L)+smoothstep(.005+wD*.0007,.0,abs(L-rad-.33-.4*r1))*smoothstep(.0,.2,r2)*.7;c+=vec3(.16,.19,.21)*ln;}
     c+=vec3(.30,.36,.38)*smoothstep(.012+wD*.0008,.0,abs(L-rad));}}
   diffuseColor.rgb*=c*.45;shE=c;}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance=totalEmissiveRadiance*shE+shF;');
