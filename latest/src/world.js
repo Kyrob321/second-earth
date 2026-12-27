@@ -11,7 +11,9 @@ export const TUN={y:-14,on:null}; // the subway tunnel, when you are in it
 const XW=AX(0)-24.2,XE=AX(AVES-1)+24.2,PS=NORTH-150; // PS: far side of the park
 export const WID=[8,8,8,8,8,8,16,16,16,16,16], HT=[18.5,21.8,18.5,21.8,25.1,21.8,39.7,48.4,64.4,41,26.2], ND=WID.length;
 export const LIFT={y:0,box:null}; // how far the rescue ship has come off the grass while its ramp is still down
-export function ground(x,z){if(TUN.on)return TUN.y;
+export const holes=[];holes.on=true;
+export function ground(x,z){let y=flat(x,z);if(holes.on&&!TUN.on)for(const h of holes){const d=Math.hypot(x-h.x,z-h.z)/h.r;if(d<1.5)y+=d<.95?h.r*(-.44+.44*d*d*d):.06*h.r*(1.5-d)/.55}return y}
+function flat(x,z){if(TUN.on)return TUN.y;
  const l=z-SHIP.z,dx=Math.abs(x-SHIP.x);if(l>3&&l<25&&dx<2.7)return LIFT.y+(l<17?2.4:.15+(25-l)/8*2.25);
  if(z<NORTH-16.2)return .15;if(z<NORTH-4.2)return 0;const r=Math.floor(-(z-4.2)/ROW),k=-(z-4.2)-r*ROW,u=((x+HALF+PITCH*6)%PITCH);return k<BLOCK+8.4&&u>HALF*2?.15:0}
 const quads=()=>{const p=[],n=[],u=[],ix=[];return{add(a,b,c,d,nn,uv){const o=p.length/3;for(const v of[a,b,c,d]){p.push(...v);n.push(...nn)}u.push(...uv);ix.push(o,o+1,o+2,o,o+2,o+3);return o},geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}}};

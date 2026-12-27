@@ -11,7 +11,9 @@ export const TUN={y:-14,on:null}; // the subway tunnel, when you are in it
 const XW=AX(0)-24.2,XE=AX(AVES-1)+24.2,PS=NORTH-150; // PS: far side of the park
 export const WID=[8,8,8,8,8,8,16,16,16,16,16], HT=[18.5,21.8,18.5,21.8,25.1,21.8,39.7,48.4,64.4,41,26.2], ND=WID.length;
 export const LIFT={y:0,box:null}; // how far the rescue ship has come off the grass while its ramp is still down
-export function ground(x,z){if(TUN.on)return TUN.y;
+export const holes=[];holes.on=true;
+export function ground(x,z){let y=flat(x,z);if(holes.on&&!TUN.on)for(const h of holes){const d=Math.hypot(x-h.x,z-h.z)/h.r;if(d<1.5)y+=d<.95?h.r*(-.44+.44*d*d*d):.06*h.r*(1.5-d)/.55}return y}
+function flat(x,z){if(TUN.on)return TUN.y;
  const l=z-SHIP.z,dx=Math.abs(x-SHIP.x);if(l>3&&l<25&&dx<2.7)return LIFT.y+(l<17?2.4:.15+(25-l)/8*2.25);
  if(z<NORTH-16.2)return .15;if(z<NORTH-4.2)return 0;const r=Math.floor(-(z-4.2)/ROW),k=-(z-4.2)-r*ROW,u=((x+HALF+PITCH*6)%PITCH);return k<BLOCK+8.4&&u>HALF*2?.15:0}
 const quads=()=>{const p=[],n=[],u=[],ix=[];return{add(a,b,c,d,nn,uv){const o=p.length/3;for(const v of[a,b,c,d]){p.push(...v);n.push(...nn)}u.push(...uv);ix.push(o,o+1,o+2,o,o+2,o+3);return o},geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}}};
@@ -20,7 +22,7 @@ export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[
  lots(){this.hi=[];this.lo=[];const S=this.scene;for(let i=0;i<ND;i++){this.hi.push(new Batch(S,'bld'+i,60,{tint:/Brick|lime|cream/}));this.lo.push(new Batch(S,`bld${i}_lo`,230,{tint:/Brick|lime|cream/,shadow:false}))}
   // shops and printed walls also wrap the block ends, so corners are never bare
   const Q=quads(),N=quads(),D=this.D=quads(),SU=n=>{const u=n%2*.5+.002,v=1-(n>>1)*.125-.002;return[u,v-.121,u+.496,v-.121,u+.496,v,u,v]},RM=n=>{const u=(n%4)/4+.004,v=1-((n/4)|0)*.25;return[u,v-.25,u+.242,v-.25,u+.242,v-.03175,u,v-.03175]},CU=i=>{const u=i%4/4+.002,v=1-(i>>2)*.25-.001;return[u,v-.248,u+.246,v-.248,u+.246,v,u,v]};let pn=-1;const PK=()=>{let n=(rnd()*16)|0;if(n===pn)n=(n+5)%16;return pn=n};const pw=[];const PW=()=>{const A=[2,3,4,5,7,8,9,10,11,12,13];let i=(rnd()*11)|0;while(pw.includes(A[i]))i=(i+1)%11;pw.push(A[i]);if(pw.length>5)pw.shift();return A[i]};const end=(b,a,side,z,s)=>{const X=AX(a),wall=(o,x0,x1,y0,y1,K,uv)=>{const A=X+side*(FRONT+x0),B=X+side*(FRONT+x1),l=s>0?Math.min(A,B):Math.max(A,B),h=s>0?Math.max(A,B):Math.min(A,B),Z=z+s*o;return K.add([l,y0,Z],[h,y0,Z],[h,y1,Z],[l,y1,Z],[0,0,s],uv)};
-   const n=PK();b.d.push(wall(.07,.25,7.3,.0,4.3,D,CU(6)));b.q.push(wall(.16,.55,7.0,.5,3.4,Q,RM(n)));b.s.push(wall(.28,.4,7.15,3.48,4.18,N,SU(n)));
+   const n=PK()||9;b.d.push(wall(.07,.25,7.3,.0,4.3,D,CU(6)));b.q.push(wall(.16,.55,7.0,.5,3.4,Q,RM(n)));b.s.push(wall(.28,.4,7.15,3.48,4.18,N,SU(n)));
    const k=PW();b.d.push(wall(.07,7.9,13.3,.12,k===7||k===12?4.2:3.3,D,CU(k)))};
   this.decal=(i,m,P)=>{const p=P.map(q=>new THREE.Vector3(...q).applyMatrix4(m)),n=p[1].clone().sub(p[0]).cross(p[3].clone().sub(p[0])).normalize();D.add(...p.map(q=>q.toArray()),n.toArray(),CU(i))};
   const walls={},f=(a,r,side)=>{let last=-1;const x=AX(a)+side*FRONT;for(let k=0;k<8;){let v;do v=k<7&&rnd()<.62?6+((rnd()*5)|0):(rnd()*6)|0;while(v===last);last=v;const w=WID[v],z=ZS(r)-k*8,m=side<0?mtx(x,0,z):mtx(x,0,z-w,Math.PI),t=.80+rnd()*.34;

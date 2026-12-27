@@ -25,7 +25,7 @@ export class Fx{constructor(scene,hook){this.hook=hook;this.puffs=new Blaze(scen
  update(dt,t,cam){let n=0;const M=new THREE.Matrix4(),v=new THREE.Vector3(),c=cam.position;
   for(let i=this.met.length-1;i>=0;i--){const m=this.met[i];m.t+=dt;let x,y,z,dx,dy,dz;
    if(m.far){m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;x=m.x;y=m.y;z=m.z;dx=-m.vx;dy=-m.vy;dz=-m.vz;if(m.t>m.T||y<20){this.met.splice(i,1);continue}}
-   else{const k=1-m.t/m.T;x=m.x+m.dx*m.D*k;y=(m.o.y||0)+m.D*k;z=m.z+m.dz*m.D*k;dx=m.dx;dy=1;dz=m.dz;if(k<=0){this.met.splice(i,1);this.boom(m.x,(m.o.y||0)+.4,m.z,m.s);m.o.done?.();if(m.rg)m.rg.visible=false;continue}
+   else{const k=1-m.t/m.T;x=m.x+m.dx*m.D*k;y=(m.o.y||0)+m.D*k;z=m.z+m.dz*m.D*k;dx=m.dx;dy=1;dz=m.dz;if(k<=0){this.met.splice(i,1);if(!m.o.y&&m.o.near)this.crater?.(m.x,m.z,m.s);this.boom(m.x,(m.o.y||0)+.4,m.z,m.s);m.o.done?.();if(m.rg)m.rg.visible=false;continue}
     if(m.rg){m.rg.position.set(m.x,ground(m.x,m.z)+.05,m.z);m.rg.scale.setScalar(4.4*m.s);m.rg.material.uniforms.k.value=Math.min(1,m.t/m.T);m.rg.material.uniforms.a.value=.75+.25*Math.sin(m.t*18)}}
    if(n<60){const d=v.set(dx,dy,dz).normalize().clone(),to=new THREE.Vector3(c.x-x,c.y-y,c.z-z),sd=new THREE.Vector3().crossVectors(d,to).normalize(),w=m.far?m.s:.9*m.s,l=m.far?m.s*34:22*m.s;M.makeBasis(sd.multiplyScalar(w),new THREE.Vector3(0,1,0),d.multiplyScalar(l)).setPosition(x,y,z);this.tr.setMatrixAt(n++,M)}}
   this.tr.count=n;this.tr.instanceMatrix.needsUpdate=true;
