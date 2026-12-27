@@ -7,7 +7,7 @@ A first-person browser game. You are an ordinary person in Midtown Manhattan whe
 **Play in your browser, on a computer or a phone:**
 
 - Newest version: https://kyrob321.github.io/second-earth/latest/ (`tools/publish.sh` updates it)
-- Saved version from 26 Dec 2026, which never changes: https://kyrob321.github.io/second-earth/ (git tag `public-v1`)
+- Saved version from 26 Dec 2026: https://kyrob321.github.io/second-earth/ (git tag `public-v1.1`: the same game as `public-v1`, plus the phone memory fix from 27 Dec so iPhones stop crashing)
 
 **Play on a Mac:** double-click `Play Second Earth.command` and use a keyboard and mouse.
 
