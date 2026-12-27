@@ -4,7 +4,7 @@ const R=(a,b)=>a+Math.random()*(b-a),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),M
 const solid=(x,z)=>boxes.some(b=>b.on&&b.h>4&&x>b.x0-.4&&x<b.x1+.4&&z>b.z0-.4&&z<b.z1+.4);
 // each piece is what is left of the car after slicing it with flat planes: [axis, side, where]
 const CUT={front:t=>[[2,-1,-2.02],[1,-1,.66]],rear:t=>[[2,1,2.02],[1,-1,.66]],hood:t=>[[2,1,-2.10],[2,-1,-1.14],[1,1,t==='suv'?.90:.70],[0,1,-.80],[0,-1,.80]]};
-function cut(geo,planes,c,floor=true){const g=geo.index?geo.toNonIndexed():geo,A=['position','normal','uv','uv1'].filter(n=>g.attributes[n]).map(n=>[n,g.attributes[n]]),out=[],N=g.attributes.position.count;
+export function cut(geo,planes,c,floor=true){const g=geo.index?geo.toNonIndexed():geo,A=['position','normal','uv','uv1','wq'].filter(n=>g.attributes[n]).map(n=>[n,g.attributes[n]]),out=[],N=g.attributes.position.count;
  for(let i=0;i<N;i+=3){let P=[0,1,2].map(k=>A.flatMap(([,a])=>[...Array(a.itemSize).keys()].map(q=>a.getComponent(i+k,q))));if(!floor&&(P[0][4]+P[1][4]+P[2][4])/3<-.55)continue;
   for(const[ax,sd,w]of planes){const Q=[];P.forEach((a,k)=>{const b=P[(k+1)%P.length],da=(a[ax]-w)*sd,db=(b[ax]-w)*sd;if(da>=0)Q.push(a);if(da*db<0){const t=da/(da-db);Q.push(a.map((v,m)=>v+(b[m]-v)*t))}});P=Q;if(!P.length)break}
   for(let k=1;k+1<P.length;k++)out.push(P[0],P[k],P[k+1])}
