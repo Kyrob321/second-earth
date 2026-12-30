@@ -1,5 +1,5 @@
 import {Subway} from './subway.js';
-import * as THREE from 'three'; import {Batch,kit,mtx} from './kit.js'; import {decalM,road,walk,grass,sign,get,noise,shopMat,signM,patch,wheelMat,dentMat,E} from './materials.js';
+import * as THREE from 'three'; import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'; import {Batch,kit,mtx} from './kit.js'; import {decalM,road,walk,grass,sign,get,noise,shopMat,signM,patch,wheelMat,dentMat,E,std} from './materials.js';
 import {W} from './surface.js'; import {clearing} from './camp.js'; import {AX,ZS,PITCH,BLOCK,ROW,HALF,FRONT,AVES,ROWS,NORTH,SHIP,RUN,ESB,AVN,STN,START,rnd,rr,pick,crossZ} from './layout.js';
 export const boxes=[]; // colliders {x0,x1,z0,z1,h,on}
 export const box=(x0,z0,x1,z1,h=9)=>{const b={x0:Math.min(x0,x1),x1:Math.max(x0,x1),z0:Math.min(z0,z1),z1:Math.max(z0,z1),h,on:true};boxes.push(b);return b};
@@ -12,11 +12,18 @@ const XW=AX(0)-24.2,XE=AX(AVES-1)+24.2,PS=NORTH-150; // PS: far side of the park
 export const WID=[8,8,8,8,8,8,16,16,16,16,16], HT=[18.5,21.8,18.5,21.8,25.1,21.8,39.7,48.4,64.4,41,26.2], ND=WID.length;
 export const LIFT={y:0,box:null}; // how far the rescue ship has come off the grass while its ramp is still down
 export const holes=[];holes.on=true;
-export function ground(x,z){let y=flat(x,z);if(holes.on&&!TUN.on)for(const h of holes){const d=Math.hypot(x-h.x,z-h.z)/h.r;if(d<1.5)y+=d<.95?h.r*(-.44+.44*d*d*d):.06*h.r*(1.5-d)/.55}return y}
+// how far a crater's edge reaches in direction a. Same sums as lobe() in surface.js
+export const lobe=(a,s)=>1+.17*Math.sin(2*a+s)+.12*Math.sin(3*a+s*2.3)+.075*Math.sin(5*a+s*4.1)+.045*Math.sin(9*a+s*7.3)+.03*Math.sin(17*a+s*3.7),lseed=(x,z)=>{const q=x*.137+z*.071;return(q-Math.floor(q))*6.2832};
+// subway stairs: a real opening in the sidewalk, 4.7 m long, going down
+export const WELL=[];const SW=1.12,SL=4.7;
+export const well=(x,z)=>{for(const w of WELL)if(Math.abs(x-w.x)<SW&&z<w.z-.12&&z>w.z-SL-.3)return w;return null};
+export function ground(x,z){let y=flat(x,z);if(!TUN.on){const w=well(x,z);if(w)return .15-3.1*Math.min(1,(w.z-.12-z)/(SL-.3))}if(holes.on&&!TUN.on)for(const h of holes){const d=Math.hypot(x-h.x,z-h.z)/h.r/lobe(Math.atan2(z-h.z,x-h.x),h.sd);if(d<1.5)y+=d<.95?h.r*(-.44+.44*d*d*d):.06*h.r*(1.5-d)/.55}return y}
 function flat(x,z){if(TUN.on)return TUN.y;
  const l=z-SHIP.z,dx=Math.abs(x-SHIP.x);if(l>3&&l<25&&dx<2.7)return LIFT.y+(l<17?2.4:.15+(25-l)/8*2.25);
  if(z<NORTH-16.2)return .15;if(z<NORTH-4.2)return 0;const r=Math.floor(-(z-4.2)/ROW),k=-(z-4.2)-r*ROW,u=((x+HALF+PITCH*6)%PITCH);return k<BLOCK+8.4&&u>HALF*2?.15:0}
 const quads=()=>{const p=[],n=[],u=[],ix=[];return{add(a,b,c,d,nn,uv){const o=p.length/3;for(const v of[a,b,c,d]){p.push(...v);n.push(...nn)}u.push(...uv);ix.push(o,o+1,o+2,o,o+2,o+3);return o},geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g}}};
+// what a blast does to street furniture: reach, and weight (over 3: it stays put and falls over burning)
+const BRK={bags:[5.2,1],basket:[5.2,1.1],mailbox:[4.4,1.7],barricade:[5,1.2],newsstand:[3.6,5],tree0:[3.4,6],tree1:[3.4,6],trunk:[3.4,6]};
 export const SEATZ=i=>16.5-.8*i;
 export class World{constructor(scene){this.scene=scene;this.blds=[];this.lamps=[];this.hyd=[];this.vents=[];this.use=[];this.lots();this.streets();this.vehicles();this.north=NORTH;this.props();this.park();this.ship();this.landing();this.tunnel();for(const b of this.pb)b.keep()}
  lots(){this.hi=[];this.lo=[];const S=this.scene;for(let i=0;i<ND;i++){this.hi.push(new Batch(S,'bld'+i,60,{tint:/Brick|lime|cream/}));this.lo.push(new Batch(S,`bld${i}_lo`,230,{tint:/Brick|lime|cream/,shadow:false}))}
@@ -99,13 +106,22 @@ const ty=r>(v.wh||v.off?75:26)&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=th
  lose(v,x,z,k){const go=(n,at)=>this.onPart?this.onPart(v,n,at,0):this.lost.push([v,n,at,1]);if(!v.gl){v.gl=1;go('glass')}const r=Math.random;if(v.ty==='van'&&k>.5&&!v.wh&&z<0&&r()<.4){v.wh=1+(x>0?1:0);go('wheel',new THREE.Vector3(x>0?.8:-.8,.40,-2.36))}if(v.ty==='van'||v.ty==='bus')return;v.off??=0;const end=Math.abs(z)>1.7;
   if(end&&z<0&&!(v.off&1)&&r()<.75){v.off|=1;go('front')}if(end&&z>0&&!(v.off&2)&&r()<.75){v.off|=2;go('rear')}if(z<-1&&k>.55&&!(v.off&4)&&r()<.5){v.off|=4;go('hood')}
   if(k>.5&&!v.wh&&r()<.35){const R=v.ty==='suv'?.385:.335,a=v.ty==='suv'?1.45:1.42;v.wh=1+(x>0?1:0)+(z>0?2:0);go('wheel',new THREE.Vector3(x>0?.8:-.8,R,z>0?a:-a))}}
- props(){const S=this.scene,B=(n,k,o)=>{const b=new Batch(S,n,k,o);this.pb.push(b);return b};this.pb=[];
+ flying=[]
+ // the stairs down to a subway station: steps, tiled walls and the lit passage at the bottom
+ stairs(x,z){WELL.push({x,z});W.uSub.value[WELL.length-1].set(x,z);const T=new Map(),B=(m,w,h,d,X,Y,Z)=>{const q=new THREE.BoxGeometry(w,h,d).translate(x+X,Y,z+Z);T.has(m)?T.get(m).push(q):T.set(m,[q])},st=get('Stone trim'),n=13;
+  for(let i=0;i<n;i++){const y=.15-3.1*(i+1)/n;B(st,2.26,.34,4.4/n+.03,0,y-.17,-.12-4.4*(i+.5)/n);B(this.nose??=std({color:0xb89a2e,roughness:.7}),2.2,.012,.05,0,y+.004,-.12-4.4*(i+.05)/n-.02)}
+  const tile=this.tile??=std({map:sign(256,256,(c,w,h)=>{c.fillStyle='#77756c';c.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=-1;k<4;k++){const v=196+((r*7+k*13)%5)*7;c.fillStyle=`rgb(${v},${v-2},${v-12})`;c.fillRect(k*64+(r%2)*32+1,r*32+1,62,30)}}),roughness:.32});if(!this.tiled){this.tiled=1;tile.map.wrapS=tile.map.wrapT=THREE.RepeatWrapping;tile.map.repeat.set(5,4)}
+  for(const s of[-1,1])B(tile,.12,3.2,6.4,s*1.19,-1.52,-3.2);B(tile,2.5,.75,.12,0,-.30,-4.94);B(st,2.5,.12,2,0,-3.02,-5.4);const p=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.35),this.pass??=new THREE.MeshBasicMaterial({color:new THREE.Color(1.25,1.2,.98),map:sign(128,128,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#fffdf0');q.addColorStop(.35,'#a8a794');q.addColorStop(1,'#33342f');c.fillStyle=q;c.fillRect(0,0,w,h);c.fillStyle='#0004';c.fillRect(w*.30,h*.28,w*.40,h*.72);c.fillStyle='#fff8';c.fillRect(w*.40,0,w*.2,h*.10)})}));p.position.set(x,-1.85,z-6.2);this.scene.add(p);for(const[m,l]of T){const g=new THREE.Mesh(mergeGeometries(l),m);g.receiveShadow=true;this.scene.add(g)}}
+ // a blast throws bags, bins and mailboxes about, flattens newsstands and snaps trees
+ smash(x,z,s,fx){let n=0;for(const b of this.pb){const k=b.kind;if(!BRK[k]||!b.all)continue;for(const q of b.all){const e=q[0].elements,dx=e[12]-x,dz=e[14]-z,d=Math.hypot(dx,dz);if(d>(BRK[k][0])*s||q.f||n>9)continue;n++;q.f=1;const c=boxes.find(o=>o.on&&!o.v&&o.x1-o.x0<4.2&&e[12]>o.x0-.05&&e[12]<o.x1+.05&&e[14]>o.z0-.05&&e[14]<o.z1+.05);if(c)c.on=false;const w=BRK[k][1],p=(1-d/(6*s))*s;this.flying.push({q,k,t:0,w,x:e[12],y:e[13],z:e[14],y0:e[13],vx:dx/(d+.2)*9*p/w,vy:(3+6*p)/w,vz:dz/(d+.2)*9*p/w,r:new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(q[0])),sc:new THREE.Vector3().setFromMatrixScale(q[0]),ax:new THREE.Vector3(dz,0,-dx).normalize(),a:0});if(w>3)fx.fire(e[12],e[14],.7,k[0]==='t'?1:1.1)}}return n}
+ fly(dt,fx){const Q=new THREE.Quaternion(),P=new THREE.Vector3();for(let i=this.flying.length;i--;){const f=this.flying[i];f.t+=dt;if(f.w>3){f.a=Math.min(1.45,f.a+dt*(.5+f.a*3.4))}else{f.vy-=14*dt;f.x+=f.vx*dt;f.z+=f.vz*dt;f.y+=f.vy*dt;f.a+=dt*Math.hypot(f.vx,f.vz)*1.1;const g=ground(f.x,f.z)+.16;if(f.y<g&&f.vy<0){f.y=g;f.vy*=-.25;f.vx*=.45;f.vz*=.45;if(Math.abs(f.vy)<.6)f.vy=0}}Q.setFromAxisAngle(f.ax,f.a).multiply(f.r);f.q[0].compose(P.set(f.x,f.y,f.z),Q,f.sc);if(f.t>4||f.w>3&&f.a>=1.45)this.flying.splice(i,1)}}
+ props(){const S=this.scene,B=(n,k,o)=>{if(n==='subway')kit.subway=kit.subway.filter(p=>p.name!=='Tyre');const b=new Batch(S,n,k,o);b.kind=n;this.pb.push(b);return b};this.pb=[];
   const lamp=B('lamp',544),sig=B('signal',102),hyd=B('hydrant',153),bag=B('bags',102),mail=B('mailbox',102),tree=[B('tree0',153),B('tree1',153)],bench=B('bench',68),bar=this.bar=B('barricade',280),bas=B('basket',187),shed=B('shed',102),news=B('newsstand',40),cart=B('cart',20),food=B('cartfood',20),trunk=B('trunk',306),dock=B('dock',68),ki=B('kiosk',20),sub=B('subway',20);this.tree=tree;for(const b of tree){const add=b.add;b.add=m=>{trunk.add(m);return add.call(b,m)}}this.bench=bench;
   const lampAt=(x,z,s)=>{lamp.add(mtx(x,.15,z,s<0?0:Math.PI));this.lamps.push({x:x-s*2.1,z,y:7.6});box(x-.14,z-.14,x+.14,z+.14)};
-  const keep=[...RUN.bikes,...RUN.carts,...RUN.subs],near=(a,r,z,s)=>keep.some(o=>o.a===a&&(o.r===r)&&o.side===s&&Math.abs(o.z-z)<5),stat=RUN.blocks;
+  const keep=[...RUN.bikes,...RUN.carts,...RUN.subs],inSub=(x,z)=>RUN.subs.some(o=>[o.z,o.z-2*ROW].some(q=>Math.abs(x-AX(o.a)-o.side*8)<2.2&&z<q+2.5&&z>q-6.2)),near=(a,r,z,s)=>keep.some(o=>o.a===a&&(o.r===r)&&o.side===s&&Math.abs(o.z-z)<5),stat=RUN.blocks;
   for(let a=0;a<AVES;a++)for(let r=0;r<ROWS;r++){const X=AX(a),Z=ZS(r),dens=rr(.3,.75),jam=rr(.25,.7),rb=stat.find(b=>b.a===a&&b.r===r);
    const tz=[];for(const s of[-1,1]){for(const k of[8,30,52])lampAt(X+s*6.6,Z-k-(s>0?5:0),s);for(let z=Z-5;z>Z-BLOCK+4;z-=6.4)if(rnd()<dens&&!near(a,r,z,s))this.car(X+s*4.9,z,s<0?Math.PI:0);
-    if(rnd()<.6){const z=Z-10-rnd()*44,q=rnd()*3;hyd.add(mtx(X+s*7,.15,z,s<0?q*.2:Math.PI+q*.2));this.hyd.push({x:X+s*7,z})}if(rnd()<.35)bag.add(mtx(X+s*7.1,.15,Z-6-rnd()*52,rnd()*6));if(rnd()<.3){const z=Z-4-rnd()*50;if(!near(a,r,z,s)){mail.add(mtx(X+s*7.1,.15,z,s*Math.PI/2));box(X+s*7.1-.3,z-.3,X+s*7.1+.3,z+.3,1.3)}}
+    if(rnd()<.6){const z=Z-10-rnd()*44,q=rnd()*3;if(!inSub(X+s*7,z)){hyd.add(mtx(X+s*7,.15,z,s<0?q*.2:Math.PI+q*.2));this.hyd.push({x:X+s*7,z})}}if(rnd()<.35){const z=Z-6-rnd()*52,q=rnd()*6;if(!inSub(X+s*7.1,z))bag.add(mtx(X+s*7.1,.15,z,q))}if(rnd()<.3){const z=Z-4-rnd()*50;if(!near(a,r,z,s)){mail.add(mtx(X+s*7.1,.15,z,s*Math.PI/2));box(X+s*7.1-.3,z-.3,X+s*7.1+.3,z+.3,1.3)}}
     bas.add(mtx(X+s*7,.15,Z-BLOCK+2));
     for(const k of[18,42])if(rnd()<.5){const z=Z-k-(s>0?4:0);if(!near(a,r,z,s)){tz.push([s,z]);tree[(rnd()*2)|0].add(mtx(X+s*7.3,.15,z,rnd()*6));box(X+s*7.3-.2,z-.2,X+s*7.3+.2,z+.2)}}
     if(rnd()<.3){const k=1+((rnd()*5)|0),z=Z-k*8;if(!keep.some(o=>o.a===a&&o.r===r&&o.side===s)){const n=1+((rnd()*2)|0);for(let i=0;i<n;i++){if(tz.some(q=>q[0]===s&&q[1]<z-i*8+1.2&&q[1]>z-i*8-9.2))continue; // no scaffold over a tree; tall enough to clear the awnings
@@ -129,7 +145,7 @@ const ty=r>(v.wh||v.off?75:26)&&this.vb[v.ty+'_lo']?v.ty+'_lo':v.ty;if(n[ty]>=th
   // things you can use
   for(const o of RUN.bikes){const x=AX(o.a)+o.side*7.6;for(let i=0;i<3;i++)dock.add(mtx(x,.15,o.z-1.3*i,o.side*Math.PI/2));const km=mtx(x,.15,o.z+2,o.side*Math.PI/2);ki.add(km);this.decal(0,km,[[-.37,.92,.14],[.37,.92,.14],[.37,1.78,.14],[-.37,1.78,.14]]);this.decal(0,km,[[.37,.92,-.14],[-.37,.92,-.14],[-.37,1.78,-.14],[.37,1.78,-.14]]);const m=this.one('ebike',x-o.side*.5,.15,o.z,o.side*Math.PI/2);this.use.push({t:'bike',x:x-o.side*.5,z:o.z,m,charge:o.charge})}
   for(const o of RUN.carts){const x=AX(o.a)+o.side*7.6;const cm=mtx(x,.15,o.z,Math.PI/2);cart.add(cm);food.add(cm);for(const s of[-1,1])this.decal(1,cm,[[-s*.82,.38,s*.52],[s*.82,.38,s*.52],[s*.82,1.03,s*.52],[-s*.82,1.03,s*.52]]);box(x-.6,o.z-.9,x+.6,o.z+.9,1.1);this.use.push({t:'cart',x,z:o.z,side:o.side})}
-  for(const o of RUN.subs){const x=AX(o.a)+o.side*8,z2=o.z-2*ROW;for(const z of[o.z,z2]){sub.add(mtx(x,.15,z,0));for(const s of[-1,1])box(x+s*1.3-.1,z,x+s*1.3+.1,z-5,1.2);box(x-1.3,z-4.9,x+1.3,z-5.1,1.2)}this.use.push({t:'sub',x,z:o.z-.4,a:o.a,z2:z2+1.6,z1:o.z})}
+  for(const o of RUN.subs){const x=AX(o.a)+o.side*8,z2=o.z-2*ROW;for(const z of[o.z,z2]){sub.add(mtx(x,.15,z,0));this.stairs(x,z);for(const s of[-1,1])box(x+s*1.3-.1,z,x+s*1.3+.1,z-5,1.2);box(x-1.3,z-4.9,x+1.3,z-5.1,1.2)}this.use.push({t:'sub',x,z:o.z-.4,a:o.a,z2:z2+1.6,z1:o.z})}
   this.decals=new THREE.Mesh(this.D.geo(),decalM);this.decals.frustumCulled=false;this.decals.receiveShadow=true;S.add(this.decals);
   // an animated emergency screen on the corner towers
   const cv=this.scr=document.createElement('canvas');cv.width=512;cv.height=288;this.scrT=new THREE.CanvasTexture(cv);this.scrT.colorSpace=THREE.SRGBColorSpace;const bm=this.scrM=new THREE.MeshBasicMaterial({map:this.scrT});bm.color.setScalar(.95);
