@@ -7,6 +7,7 @@ A first-person browser game. You are an ordinary person in Midtown Manhattan whe
 **Play in your browser, on a computer or a phone:**
 
 - Newest version: https://kyrob321.github.io/second-earth/latest/ (`tools/publish.sh` updates it)
+- Saved version from before the 30 Dec 2026 upgrade (stage 42, git tag `stage-42`): https://kyrob321.github.io/second-earth/stage-42/ (never changes)
 - Saved version from 26 Dec 2026: https://kyrob321.github.io/second-earth/ (git branch `public-v1.1`: the same game as `public-v1`, plus the phone memory fix from 27 Dec so iPhones stop crashing)
 
 **Play on a Mac:** double-click `Play Second Earth.command` and use a keyboard and mouse.
@@ -92,6 +93,7 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - Craters have torn outlines: `lobe` in `world.js` and the same sums in `surface.js` must stay equal, or your feet and the picture disagree.
 - Health does not come back by itself (`main.js`, `hurt` scales ordinary hits by .62 to make up for it). Nothing can hurt you on the ramp or in the ship (`aboard`).
 - People can be knocked down for good by blasts and cars (`people.js`, `floor`), and blasts throw or fell street furniture (`world.js`, `smash`). Fireballs fall from wherever the other Earth hangs (`hook.from`).
+- The ark (`ark.js`): once a run, during the eclipse (`Ark.at`), a huge ship tears its way out from between the worlds and flies over the avenue. It waits until you are outside. The hull is built in code, with its own shader, and hidden behind a cutting plane until it is through the tear. `space.js` (`flee`) flies the same ship across the menus. It is an original design. `__game.ark.go(__game.pl)` starts it by hand.
 - Subway stairs are real openings (`world.js`, `stairs`, `WELL`). People run down them, and so can you.
 - A fallen building only leaves a way past if a person really fits (`events.js`, `fits`).
 - What a fireball leaves (`crater.js`, `crD` in `surface.js`): a real hole in the street you can run through, modelled in Blender (`blender/crater.py`) with layers of earth, heaved asphalt and a snapped pipe. It glows, smokes and cools. Shop fronts within about 9 m lose their glass, ones further off crack, some catch fire or lose power, glass flies out over the pavement, and people nearby drop to the ground, then run away from it.
