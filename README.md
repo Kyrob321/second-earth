@@ -86,9 +86,17 @@ Where you start, where the ship is, which streets are closed, which buildings fa
 - The nearest food cart has a vendor until things get bad (`people`, `vendor`).
 - Open delis (`store.js`, `blender/deli.py`, `RUN.delis`): up to eleven walk-ups each run have a real room you can run into. Its light is worked out in Blender and stored in the corner colours. Nothing falling reaches you inside, the owner fills health and breath, people shelter there, the TV follows the clock, and the lights flicker with every shock and die near the end. `world.lots` opens the wall and `parts.cut` cuts the building.
 - The homes upstairs (`surface.js`, `room`): behind every upper window is one of eight homes or four offices modelled in Blender (`blender/homes.py`), with people at the glass waving, pointing or filming, and cats, plants, lamps, candles, telescopes and signs on the sills. TVs flicker with the news. `tools/window_people_page.js` photographs the people and `tools/pack_homes.py` packs it all into `homes.jpg` and `homes_f.webp`.
+- Light from the sky (`hdri.js`, `tools/pack_hdri.py`): three real HDRI photographs light the city, one for the day, one for the eclipse and one for the fire, and blend as the run goes on.
+- Contact shadows (`post.js`, `mAO`): horizon-based ambient occlusion, applied only to soft light. `__game.post.gr.sa.value=1` shows it alone.
+- Broken ground (`surface.js`, `WRECK`; `tools/pack_wreck.py`): slabs, cracks and their walls come from noise baked into a height picture and a normal map, and each pixel traces its way down into them. `wkd` says how broken a place is: it follows the clock, and every crater and rift. `SNOW` does the frozen world.
+- Craters have torn outlines: `lobe` in `world.js` and the same sums in `surface.js` must stay equal, or your feet and the picture disagree.
+- Health does not come back by itself (`main.js`, `hurt` scales ordinary hits by .62 to make up for it). Nothing can hurt you on the ramp or in the ship (`aboard`).
+- People can be knocked down for good by blasts and cars (`people.js`, `floor`), and blasts throw or fell street furniture (`world.js`, `smash`). Fireballs fall from wherever the other Earth hangs (`hook.from`).
+- Subway stairs are real openings (`world.js`, `stairs`, `WELL`). People run down them, and so can you.
+- A fallen building only leaves a way past if a person really fits (`events.js`, `fits`).
 - What a fireball leaves (`crater.js`, `crD` in `surface.js`): a real hole in the street you can run through, modelled in Blender (`blender/crater.py`) with layers of earth, heaved asphalt and a snapped pipe. It glows, smokes and cools. Shop fronts within about 9 m lose their glass, ones further off crack, some catch fire or lose power, glass flies out over the pavement, and people nearby drop to the ground, then run away from it.
 - What a falling building does (`cols` in `fx.js`, `dust.js`): windows burst floor by floor, it leans, breaks up and drops into the street, then a wall of dust rolls up to 66 m both ways along the avenue. The dust is a real volume drawn in `post.js`. Outrun it, turn a corner or go into a deli; caught in it, you cannot get your breath back. It thins out in about 15 seconds and leaves the street and people grey.
-- People in the other shops: `tools/shoppers_page.js` photographs the game's own civilians, `tools/pack_shoppers.py` cuts them out into `shoppers.webp`, and the shop shader in `surface.js` stands up to three behind each window.
+- Locked shops are empty: everyone has left. The open ones are the delis (`store.js`, `RUN.delis` in `layout.js`), up to 17 a run.
 - Scattered rubble is turned nearly flat and set on its lowest corners (`fx`, `lay`).
 - Cross-town traffic (`traffic.js`): each cross street gets a short line of cars that drives one way across town as you come near. They brake for you, for people and for anything in the lane, honk, and queue behind the buses at the far end.
 - People on the cross streets (`people.js`, `spawn` and `held`): some come out of the side streets toward the avenue, and runners wait for a passing car.
@@ -110,6 +118,7 @@ The first playable version (23 December 2026) is kept in `../second-earth-first-
 
 ## Credits
 - three.js r187, MIT.
-- Poly Haven scans, CC0: red_brick, factory_brick, brick_wall_003, brick_wall_10, concrete_wall_008, asphalt_02, concrete_pavement.
+- Poly Haven scans, CC0: red_brick, factory_brick, brick_wall_003, brick_wall_10, concrete_wall_008, asphalt_02, concrete_pavement, concrete_debris.
+- Poly Haven HDRI skies, CC0: urban_street_04, rathaus, the_sky_is_on_fire.
 - People made with MPFB / MakeHuman and its asset packs, CC0.
 - Everything else was made for this project. Inspired by the Avengers: Doomsday trailer; no footage, characters or art from it is included.

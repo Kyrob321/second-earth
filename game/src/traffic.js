@@ -8,7 +8,7 @@ export class Traffic{constructor(o){Object.assign(this,o);this.on=new Set();this
   for(let u=15;k<n&&a*d-u>-END+2;u+=7.2){const x=a-d*u;if(Math.abs(x-AX(aveOf(x)))<10||B.some(b=>x>b.x0-3&&x<b.x1+3))continue;
    const ty=Math.random()<.62?{type:'sedan',cab:Math.random()<.65}:{type:'suv'},v=this.world.car(x,z,-d*Math.PI/2,ty);this.l.push({v,d,z,s:0,wait:t,top:R(8,11.5),p:0,horn:R(.5,3),pass:0});t+=R(1.1,4);k++}}
  // metres of clear road ahead, and whether it is a person in the way
- ahead(c,p,race){const{v,d,z}=c,nose=v.x*d+LEN;let g=END+4.6-nose,who=0;const see=(x,r,w)=>{const q=x*d-r-nose;if(q>-1.2&&q<g){g=q;who=w}};
+ ahead(c,p,race){const{v,d,z}=c,nose=v.x*d+LEN;let g=END+4.6-nose,who=0,wild=(this.G.e||0)>.10&&!c.calm;const see=(x,r,w)=>{const q=x*d-r-nose;if(q>-1.2&&q<g){if(w&&wild){if(q<16)who=w;return}g=q;who=w}};
   for(const b of boxes)if(b.on&&b.v!==v&&b.z0<z+1.08&&b.z1>z-1.08){const q=(d>0?b.x0:-b.x1)-nose;if(q>-1.2&&q<g){g=q;who=0}}
   for(const o of this.l)if(o!==c&&o.z===z&&(o.v.x-v.x)*d>0)see(o.v.x,LEN,0);
   if(p.y<4.2&&!this.G.under&&!this.G.carry){const f=p.z+(p.vz||0)*.7;if(Math.abs(p.z-z)<2.4||Math.min(Math.abs(f-z),(p.z-z)*(f-z)<0?0:9)<1.9)see(p.x,1.3,1)}
@@ -21,9 +21,9 @@ export class Traffic{constructor(o){Object.assign(this,o);this.on=new Set();this
    c.s=Math.max(0,c.s+a*dt);if(g<.25)c.s=Math.min(c.s,.0+Math.max(0,c.s-14*dt));const dx=v.x-p.x,dz=c.z-p.z,dist=Math.hypot(dx,dz),pan=Math.max(-1,Math.min(1,(dx*Math.cos(p.yaw)-dz*Math.sin(p.yaw))/(dist+4)));
    c.p+=((c.s>.05||a<0&&c.s>0?-a*.0045:0)-c.p)*Math.min(1,dt*6);
    if(c.s>.02||Math.abs(c.p)>.0008){any=1;v.x+=c.d*c.s*dt;v.roll=((v.roll||0)+c.s*dt/.36)%6.2832;v.box.on=false;v.q.setFromAxisAngle(Y1,-c.d*Math.PI/2).multiply(Q.setFromAxisAngle(X1,c.p))}
-   const over=Math.abs(dx)<LEN+.36&&Math.abs(dz)<1.36;if(c.s<=.02&&!v.box.on)Object.assign(v.box,{x0:v.x-LEN,x1:v.x+LEN,z0:c.z-1,z1:c.z+1,on:!over});
-   if(over&&c.s>3.2&&p.y<2.6&&!c.hit&&!G.under&&!G.carry){c.hit=1;c.s*=.3;this.hurt(22,v.top?'A taxi':'A car',1)}
-   if((c.horn-=dt)<0){c.horn=R(2.5,7);if(who&&g<9||g<3&&Math.random()<.35)this.au.honk(dist,pan,c.top)}
+   const over=Math.abs(dx)<LEN+.36&&Math.abs(dz)<1.36;Object.assign(v.box,{x0:v.x-LEN,x1:v.x+LEN,z0:c.z-1,z1:c.z+1,on:c.s<3.2});if(c.s>3.2)this.ppl.struck(v.x+c.d*1.2,c.z,1.5,c.d*c.s,0,0);
+   if(over&&c.s>3.2&&p.y<2.6&&!c.hit&&!G.under&&!G.carry){c.hit=1;c.s*=.75;this.hurt(Math.min(40,16+c.s*2.2),v.top?'A taxi':'A car',1)}
+   if((c.horn-=dt)<0){c.horn=R(2.5,7);if(who||g<3&&Math.random()<.35)this.au.honk(dist,pan,c.top)}
    if(!c.pass&&dist<13&&c.s>4){c.pass=1;this.au.burst(.34,900,1.1,pan)}
-   if(dist<34&&c.s>4&&!this.told&&G.state==='run'&&!G.under&&!G.carry&&Math.abs(dz)<30){this.told=1;this.say('Traffic is still moving across town. Look before you cross.',3.6)}}
+   if(dist<34&&c.s>4&&!this.told&&G.state==='run'&&!G.under&&!G.carry&&Math.abs(dz)<30){this.told=1;this.say('Nobody is stopping for anybody now. Look before you cross.',3.6)}}
   return any}}

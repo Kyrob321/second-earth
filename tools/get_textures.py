@@ -3,7 +3,7 @@ import json,urllib.request,os
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 H=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); S=H+'/textures/polyhaven/'; O=H+'/game/assets/ph/'; os.makedirs(S,exist_ok=True); os.makedirs(O,exist_ok=True)
-SETS={'red_brick':1024,'factory_brick':1024,'brick_wall_003':2048,'brick_wall_10':1024,'concrete_wall_008':1024,'asphalt_02':2048,'concrete_pavement':2048}
+SETS={'red_brick':1024,'factory_brick':1024,'brick_wall_003':2048,'brick_wall_10':1024,'concrete_wall_008':1024,'asphalt_02':2048,'concrete_pavement':2048,'concrete_debris':1024}
 def g(u):
     for t in range(3):
         try: return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'texture-fetch/1.0'}),timeout=40).read()
