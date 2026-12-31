@@ -23,7 +23,7 @@ export class Traffic{constructor(o){Object.assign(this,o);this.on=new Set();this
    if(c.s>.02||Math.abs(c.p)>.0008){any=1;v.x+=c.d*c.s*dt;v.roll=((v.roll||0)+c.s*dt/.36)%6.2832;v.box.on=false;v.q.setFromAxisAngle(Y1,-c.d*Math.PI/2).multiply(Q.setFromAxisAngle(X1,c.p))}
    const over=Math.abs(dx)<LEN+.36&&Math.abs(dz)<1.36;Object.assign(v.box,{x0:v.x-LEN,x1:v.x+LEN,z0:c.z-1,z1:c.z+1,on:c.s<3.2});if(c.s>3.2)this.ppl.struck(v.x+c.d*1.2,c.z,1.5,c.d*c.s,0,0);
    if(over&&c.s>3.2&&p.y<2.6&&!c.hit&&!G.under&&!G.carry){c.hit=1;c.s*=.75;this.hurt(Math.min(40,16+c.s*2.2),v.top?'A taxi':'A car',1)}
-   if((c.horn-=dt)<0){c.horn=R(2.5,7);if(who||g<3&&Math.random()<.35)this.au.honk(dist,pan,c.top)}
+   if((c.horn-=dt)<0){c.horn=R(6,14);if((who||g<3&&Math.random()<.2)&&(who===1||G.t>(this.hkT||0))){this.hkT=G.t+5;this.au.honk(dist,pan,c.top,who===1?1:.45)}} // one horn at a time, unless it is you in the way
    if(!c.pass&&dist<13&&c.s>4){c.pass=1;this.au.burst(.34,900,1.1,pan)}
    if(dist<34&&c.s>4&&!this.told&&G.state==='run'&&!G.under&&!G.carry&&Math.abs(dz)<30){this.told=1;this.say('Nobody is stopping for anybody now. Look before you cross.',3.6)}}
   return any}}
